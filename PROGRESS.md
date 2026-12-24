@@ -24,9 +24,38 @@ unchanged and downloads nothing.
 - CLDR 49.1 gives Kannada and Urdu Western digit grouping. The number checker will only
   flag what CLDR backs, so it will accept both groupings there.
 
+## 2. Design system and viewer shell
+
+**Built.** Design tokens for both themes, 16 components on Radix primitives, and the app
+shell: top bar, hash routing, theme switch, command palette, shortcuts sheet, focus handling
+and view transitions. `scripts/build-fonts.ts` makes 23 web fonts from the pinned Noto files.
+
+**The look.** Devanagari letters hang from a line called the shirorekha. The viewer uses the
+same idea: the top bar, tabs, dialogs and messages hang from a strong line, and the active
+item thickens it.
+
+**Try it.** `pnpm build:fonts`, then `pnpm --filter @akshar/viewer dev` or
+`pnpm --filter @akshar/viewer storybook`.
+
+**Tested.** 32 stories are checked in both themes for visual changes and with axe (no
+violations). 15 browser tests cover navigation, focus, the palette, shortcuts, the theme and
+five widths from 360 to 2560 px. A unit test checks the contrast of every text and background
+pair, and another fails on any colour, size or duration that is not a token. First load is
+137 KB of gzipped JavaScript; the budget is 200 KB. Lighthouse gives 100 for performance,
+accessibility and best practices, on both desktop and mobile settings.
+
+**What went wrong.** axe found an empty listbox in the command palette when nothing matches.
+The message now stands outside the list. Tooltips also opened behind dialogs.
+
+**Screenshots.** [360 light](docs/screenshots/shell/360-light.webp),
+[360 dark](docs/screenshots/shell/360-dark.webp),
+[1440 light](docs/screenshots/shell/1440-light.webp),
+[1440 dark](docs/screenshots/shell/1440-dark.webp).
+
 ## Needs you
 
-Nothing yet.
+1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
+   images in `apps/viewer/e2e/__screenshots__`. Later parts build on it.
 
 ## Blocked
 

@@ -14,3 +14,5 @@ playwright-report/
 coverage/
 *.log
 .DS_Store
+apps/viewer/src/design/fonts/
+apps/bugbazaar/src/fonts/*.woff2

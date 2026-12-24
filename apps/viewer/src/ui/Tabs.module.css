@@ -1,0 +1,52 @@
+/* Tabs hang from a headline, the way letters hang from the top bar in Devanagari. */
+.list {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  border-top: var(--hairline) solid var(--line-strong);
+}
+
+.tab {
+  flex: none;
+  position: relative;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.tab::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--headline);
+  background: transparent;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab[data-state='active'] {
+  font-weight: var(--weight-bold);
+  color: var(--text);
+}
+
+.tab[data-state='active']::before {
+  background: var(--accent);
+}
+
+.tab:focus-visible {
+  outline-offset: calc(-1 * var(--ring));
+}
+
+.tab:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.panel {
+  padding-top: var(--space-4);
+}

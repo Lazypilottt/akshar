@@ -1,0 +1,71 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  background: var(--scrim);
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  flex-direction: column;
+  width: min(var(--dialog-width), calc(100vw - var(--space-6)));
+  height: fit-content;
+  max-height: calc(100dvh - var(--space-12));
+  margin: auto;
+  overflow: auto;
+  border-top: var(--headline) solid var(--accent);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-3);
+}
+
+.dialog:focus-visible {
+  outline: none;
+}
+
+.top {
+  margin-top: var(--space-12);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) 0 var(--space-6);
+}
+
+.title {
+  padding-top: var(--space-1);
+  font-size: var(--text-xl);
+}
+
+.body {
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog {
+    animation: arrive var(--normal) var(--ease);
+  }
+
+  .scrim {
+    animation: fade var(--normal) var(--ease);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-2)));
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

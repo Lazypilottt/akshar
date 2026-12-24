@@ -18,18 +18,37 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/cache@v4
-        with:
-          path: data/cache
-          key: data-${{ hashFiles('data/manifest.json') }}
-      - run: pnpm fetch-data
+      - uses: ./.github/actions/setup
       - run: pnpm gen:check
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+
+  viewer:
+    name: Viewer (${{ matrix.part }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [stories, app]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
+      - run: pnpm build:fonts
+      - if: matrix.part == 'stories'
+        run: pnpm build:stories && pnpm test:stories
+      - if: matrix.part == 'app'
+        run: |
+          pnpm --filter @akshar/viewer build
+          pnpm size
+          pnpm test:viewer
+          pnpm lighthouse
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-${{ matrix.part }}
+          path: |
+            playwright-report
+            test-results

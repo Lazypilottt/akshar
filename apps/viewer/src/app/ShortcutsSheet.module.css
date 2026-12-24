@@ -1,0 +1,36 @@
+.group + .group {
+  margin-top: var(--space-6);
+}
+
+.heading {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.setting {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.setting input {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  margin: var(--space-half) 0 0;
+  accent-color: var(--accent);
+}
+
+.hint {
+  color: var(--text-muted);
+}
