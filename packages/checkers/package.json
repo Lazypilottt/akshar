@@ -1,0 +1,21 @@
+{
+  "name": "@akshar/checkers",
+  "version": "0.0.0",
+  "description": "Finds layout and script bugs in captured screens",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./messages": "./src/messages/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@akshar/capture": "workspace:*",
+    "@akshar/script": "workspace:*"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

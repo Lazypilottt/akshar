@@ -17,6 +17,12 @@
         "pseudo"
       ]
     },
+    "allowWords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "configHash": {
       "type": "string"
     },
@@ -223,6 +229,7 @@
     "schemaVersion",
     "name",
     "mode",
+    "allowWords",
     "configHash",
     "startedAt",
     "baseURL",

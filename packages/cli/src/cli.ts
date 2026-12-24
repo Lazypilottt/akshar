@@ -1,6 +1,8 @@
 import { Command, Option } from 'commander';
 import { join, resolve } from 'node:path';
 import { captureRun, loadConfig, type ResolvedConfig } from '@akshar/capture';
+import { checkRun } from '@akshar/checkers';
+import { SEVERITIES } from '@akshar/capture/schema';
 import { buildReport } from './report';
 
 const PLANNED: [name: string, description: string][] = [
@@ -79,7 +81,7 @@ export function createProgram(): Command {
     .showHelpAfterError();
   program
     .command('run')
-    .description('capture every screen in every language and build the report')
+    .description('capture and check every screen in every language, and build the report')
     .option('-c, --config <file>', 'config file', 'akshar.config.ts')
     .option('-o, --out <folder>', 'folder for the results')
     .option('--languages <codes>', 'only these languages, for example hi,ta', list)
@@ -107,6 +109,11 @@ export function createProgram(): Command {
       console.log(
         `${run.screens.length - failed.length} screens captured in ${((Date.now() - started) / 1000).toFixed(0)} s: ${config.out}/run`,
       );
+      const { findings } = await checkRun(join(config.out, 'run'));
+      const counts = SEVERITIES.map(
+        (severity) => `${findings.filter((item) => item.severity === severity).length} ${severity}`,
+      );
+      console.log(`${findings.length} findings: ${counts.join(', ')}`);
       await buildReport(join(config.out, 'run'), join(config.out, 'report'));
       console.log(`Report: ${config.out}/report`);
       if (failed.length > 0) process.exitCode = 1;

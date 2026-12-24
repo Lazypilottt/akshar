@@ -146,6 +146,47 @@ stops everything it started, by force if needed, and a test checks that.
 
 **Not tested.** macOS and Windows. Firefox and WebKit come in part 12.
 
+## 5. The first four checkers
+
+**Built.** `akshar run` now also checks what it captured and writes `findings.json`. It finds:
+
+1. text that is wider than its place: cut off, shortened with "…", running over the edge of a
+   button, or making the page scroll sideways;
+2. letters, marks or whole lines cut off at the top or bottom, and lines so close that marks
+   touch;
+3. text that is not translated, in the wrong script, or a mix of scripts;
+4. numbers, amounts and dates that are not written the way the pinned CLDR data describes.
+
+Each finding names the element, the language, the measured cause and a fix. The same place on
+several viewports is one finding. Its fingerprint uses the screen, the message key or
+selector, the language and the kind of bug, never a position.
+
+**Try it.** `pnpm akshar run -c apps/bugbazaar/akshar.config.ts`, then open
+`apps/bugbazaar/.akshar/run/findings.json`.
+
+**Tested.** 27 tests, nearly all on small pages in Chromium, include many cases that must stay
+silent: names, units, scrolling lists, hidden labels, parts with their own `lang`. On
+BugBazaar all 48 planted bugs of these four classes are found, with no false alarm. With the
+planted bugs turned off there is no finding on 156 screens. I looked at the marked area of all
+24 layout findings on their screenshots; every box sits on the damage.
+
+**Choices.**
+
+- A cut that also happens in English is only a minor finding, because the design allows it.
+- Kannada and Urdu numbers may be grouped in thousands or in lakhs, because CLDR groups them
+  in thousands. A date such as 5/6/2026 is left alone, because either order is possible.
+- Names that stay in Latin letters go into `allowWords`. Short words in capitals, such as UPI,
+  are accepted without it.
+
+**What went wrong.** The first version found every bug but explained some of them badly, for
+example "needs 103 px, but there is room for 120 px". It had ignored the padding of the button.
+
+**Limits.** How far letters reach above and below the line is an estimate per script, measured
+from the words of MediaWiki's translations with Noto Sans. Some texts need less than the
+estimate, so there can be false alarms in tight boxes until part 9 measures the letters
+themselves. These numbers come from a shop whose bugs were planted by the same project. Other
+apps will be harder.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
@@ -160,4 +201,6 @@ Nothing.
 
 ## Ideas
 
-Nothing yet.
+- Assamese and Bengali share a script. Bengali text on an Assamese screen could be recognised
+  by the letter র, which Assamese writes as ৰ.
+- Report a page whose `lang` attribute does not match its text.

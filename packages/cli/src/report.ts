@@ -35,7 +35,7 @@ export async function buildReport(run: string, out: string): Promise<void> {
   // Marks the folder as ours, so that a later build may replace it.
   await writeFile(join(out, 'akshar-report'), '');
   await cp(viewer, out, { recursive: true });
-  for (const part of ['run.json', 'captures', 'screenshots']) {
+  for (const part of ['run.json', 'findings.json', 'captures', 'screenshots']) {
     await cp(join(run, part), join(out, 'data', part), { recursive: true });
   }
 }

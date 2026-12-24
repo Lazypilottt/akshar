@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@akshar/capture": "workspace:*",
+    "@akshar/checkers": "workspace:*",
     "@akshar/script": "workspace:*",
     "commander": "^15.1.0"
   },

@@ -185,6 +185,7 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
       schemaVersion: SCHEMA_VERSION,
       name: config.name ?? new URL(config.baseURL).host,
       mode,
+      allowWords: config.allowWords,
       configHash: hash,
       startedAt: earlier?.startedAt ?? new Date().toISOString(),
       baseURL: config.baseURL,

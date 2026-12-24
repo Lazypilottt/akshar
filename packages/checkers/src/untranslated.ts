@@ -1,0 +1,82 @@
+import { checkFormats, getLanguage, LANGUAGES, words, type Word } from '@akshar/script';
+import { params, type Checker, type Problem } from './types';
+
+/** Web and mail addresses, handles, and words with digits in them, such as 4K or A4. */
+const ADDRESSES =
+  /\S+@\S+|@\w+|https?:\/\/\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b(?:\/\S*)?|\b\w*\d\w*\b/giu;
+/** Units are written in Latin letters in all languages. */
+const UNITS = /^(?:kg|g|mg|km|m|cm|mm|l|ml|kb|mb|gb|tb|kbps|mbps|px|am|pm)$/i;
+/** Short words in capitals are names or abbreviations: UPI, OTP, PIN. */
+const ABBREVIATION = /^\p{Lu}{1,5}s?$/u;
+
+const LANGUAGE_NAMES = new Set(['English', ...LANGUAGES.flatMap((l) => [l.name, l.nativeName])]);
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Class 7: text that is not translated, in the wrong script, or a mix of scripts. */
+export const untranslated: Checker = ({ capture, language, sourceOf, allowWords }) => {
+  const allowed = allowWords.length
+    ? new RegExp(
+        `(?<![\\p{L}\\p{M}])(?:${allowWords.map(escape).join('|')})(?![\\p{L}\\p{M}])`,
+        'giu',
+      )
+    : undefined;
+  // Same length, so that offsets stay right.
+  const blank = (text: string) => ' '.repeat(text.length);
+  const problems: Problem[] = [];
+
+  for (const text of capture.texts) {
+    // A part marked with its own lang attribute is in another language on purpose.
+    const own = getLanguage(text.lang)?.code ?? text.lang;
+    if (text.lang !== capture.lang && own !== language.code) continue;
+    if (LANGUAGE_NAMES.has(text.text)) continue;
+
+    let rest = text.text.replace(ADDRESSES, blank);
+    if (allowed) rest = rest.replace(allowed, blank);
+    // English month names are reported once, as a wrong date.
+    for (const issue of checkFormats(text.text, language.code)) {
+      if (issue.problem === 'english-month') {
+        rest = rest.slice(0, issue.start) + blank(issue.found) + rest.slice(issue.end);
+      }
+    }
+    const all = words(rest);
+    const native = all.filter((word) => word.script === language.script);
+    const foreign = all.filter((word) => word.script !== language.script && !harmless(word));
+    if (foreign.length === 0) continue;
+
+    const other = foreign.find((word) => word.script !== 'Latn');
+    const add = (
+      id: `untranslated.${'source' | 'latin' | 'script' | 'mixed'}`,
+      severity: Problem['severity'],
+      values: Record<string, string> = {},
+    ) =>
+      problems.push({
+        class: 'untranslated',
+        severity,
+        text,
+        area: text.box,
+        message: {
+          id,
+          params: params({
+            ...{ role: text.role, text: text.text, key: text.key },
+            ...{ language: language.code, script: language.script, ...values },
+          }),
+        },
+      });
+
+    if (native.length > 0) {
+      const share = foreign.length / (foreign.length + native.length);
+      const list = [...new Set(foreign.map((word) => word.text))].join(', ');
+      add('untranslated.mixed', other || share >= 0.5 ? 'serious' : 'minor', { words: list });
+    } else if (other) {
+      add('untranslated.script', 'serious', { foundScript: other.script });
+    } else {
+      const same = sourceOf(text)?.text === text.text;
+      add(same ? 'untranslated.source' : 'untranslated.latin', 'serious');
+    }
+  }
+  return problems;
+};
+
+const harmless = ({ text, script }: Word) =>
+  script === 'Latn' && (text.length < 2 || UNITS.test(text) || ABBREVIATION.test(text));

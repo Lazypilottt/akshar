@@ -72,10 +72,12 @@ export function probe(options: ProbeOptions): ProbeResult {
 
   /* Clipping: walk up the ancestors and keep the tightest area on each axis. */
 
+  type Container = NonNullable<CapturedText['frame']>;
   interface Box {
     clipX?: { from: number; to: number; selector: string };
     clipY?: { from: number; to: number; selector: string };
-    frame?: { box: Rect; selector: string; painted: boolean };
+    frame?: Container;
+    panel?: Container;
   }
   const parentOf = (element: Element): Element | null =>
     element.assignedSlot ??
@@ -83,6 +85,22 @@ export function probe(options: ProbeOptions): ProbeResult {
     (element.getRootNode() instanceof ShadowRoot
       ? (element.getRootNode() as ShadowRoot).host
       : null);
+  const painted = (style: CSSStyleDeclaration) =>
+    !/^(transparent|rgba\(.*, 0\))$/.test(style.backgroundColor) ||
+    style.backgroundImage !== 'none' ||
+    (parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== 'none');
+  function containerOf(element: Element, style: CSSStyleDeclaration): Container {
+    const outer = element.getBoundingClientRect();
+    const inset = (side: 'Left' | 'Right' | 'Top' | 'Bottom') =>
+      parseFloat(style[`border${side}Width`]) + parseFloat(style[`padding${side}`]);
+    const inner = {
+      left: outer.left + inset('Left'),
+      top: outer.top + inset('Top'),
+      width: Math.max(0, outer.width - inset('Left') - inset('Right')),
+      height: Math.max(0, outer.height - inset('Top') - inset('Bottom')),
+    };
+    return { box: pageRect(outer), inner: pageRect(inner), selector: selectorOf(element) };
+  }
   const boxes = new Map<Element, Box>();
   function boxOf(start: Element): Box {
     const known = boxes.get(start);
@@ -103,13 +121,8 @@ export function probe(options: ProbeOptions): ProbeResult {
       const root = element === document.documentElement || element === document.body;
       if (inline || root) continue;
       const outer = element.getBoundingClientRect();
-      if (!result.frame) {
-        const painted =
-          !/^(transparent|rgba\(.*, 0\))$/.test(style.backgroundColor) ||
-          style.backgroundImage !== 'none' ||
-          (parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== 'none');
-        result.frame = { box: pageRect(outer), selector: selectorOf(element), painted };
-      }
+      if (!result.frame) result.frame = containerOf(element, style);
+      if (!result.panel && painted(style)) result.panel = containerOf(element, style);
       const html = element as HTMLElement;
       const left = outer.left + element.clientLeft;
       const top = outer.top + element.clientTop;
@@ -277,7 +290,7 @@ export function probe(options: ProbeOptions): ProbeResult {
     });
     const pageBox = pageRect(size(box));
     if (pageBox.width === 0 || pageBox.height === 0) return;
-    const { clipX, clipY, frame } = boxOf(element);
+    const { clipX, clipY, frame, panel } = boxOf(element);
     // Text that is hidden on purpose, such as labels for screen readers, or slides out of view.
     const shownX = clipX
       ? Math.min(clipX.to, pageBox.x + pageBox.width) - Math.max(clipX.from, pageBox.x)
@@ -321,9 +334,16 @@ export function probe(options: ProbeOptions): ProbeResult {
       ...(clipX && { clipX }),
       ...(clipY && { clipY }),
       ...(frame && { frame }),
+      ...(panel && { panel }),
       style,
     };
-    if (style.textOverflow === 'ellipsis') {
+    const shortener = ellipsisOwner(element);
+    if (shortener) {
+      // An ellipsis stands inside the padding, so the content box is what limits the text.
+      const { inner, selector } = containerOf(shortener, getComputedStyle(shortener));
+      const area = { from: inner.x, to: round(inner.x + inner.width), selector };
+      if (entry.clipX && entry.box.x + entry.box.width > area.to + 0.5) entry.clipX = area;
+      if (entry.clipX && entry.box.x < area.from - 0.5) entry.clipX = area;
       const visibleEnd = endOfVisible(entry, run, text);
       if (visibleEnd < trimmed.length) entry.visibleEnd = visibleEnd;
     }
@@ -339,7 +359,7 @@ export function probe(options: ProbeOptions): ProbeResult {
     );
     if (!line || !clipX) return entry.text.length;
     const lastLine = line === entry.lines.at(-1);
-    const overflows = line.box.x < clipX.from - 1 || line.box.x + line.box.width > clipX.to + 1;
+    const overflows = line.box.x < clipX.from - 0.5 || line.box.x + line.box.width > clipX.to + 0.5;
     if (lastLine && !overflows) return entry.text.length;
     if (run.length > 1 || run[0]!.data.length < text.length) return line.end;
     const room = canvas.measureText('…').width;
@@ -373,7 +393,7 @@ export function probe(options: ProbeOptions): ProbeResult {
     const right = outer.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
     const width = canvas.measureText(text).width;
     const rtl = style.direction === 'rtl';
-    const { frame } = boxOf(input);
+    const { frame, panel } = boxOf(input);
     const area = {
       left: rtl ? right - width : left,
       top: outer.top + (outer.height - ascent - descent) / 2,
@@ -401,6 +421,7 @@ export function probe(options: ProbeOptions): ProbeResult {
         selector: selectorOf(input),
       },
       ...(frame && { frame }),
+      ...(panel && { panel }),
       style: styleOf(input, ascent + descent),
     });
     nodes.push(input);

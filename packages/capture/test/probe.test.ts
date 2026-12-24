@@ -71,7 +71,7 @@ test('finds the tightest area that cuts text off, per axis', async () => {
   expect(cut!.clipX).toEqual({ from: 1, to: 101, selector: '#outer' });
   expect(cut!.clipY).toEqual({ from: 1, to: 21, selector: '#outer' });
   expect(cut!.frame!.selector).toBe('#inner');
-  expect(cut!.frame!.painted).toBe(false);
+  expect(cut!.panel!.selector).toBe('#outer');
   expect(scrolls!.clipX).toBeUndefined();
   expect(free!.clipX).toBeUndefined();
 });

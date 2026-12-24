@@ -62,6 +62,8 @@ export const run = z.object({
   schemaVersion: version,
   name: z.string(),
   mode: z.enum(['translations', 'pseudo']),
+  /** Names and words that may stay in Latin letters. */
+  allowWords: z.array(z.string()),
   /** Hash of everything that decides the result, used to continue an interrupted run. */
   configHash: z.string(),
   startedAt: z.iso.datetime(),
@@ -86,6 +88,12 @@ export const line = z.object({
 });
 
 const edges = z.object({ from: z.number(), to: z.number(), selector: z.string() });
+
+const container = z.object({
+  box: rect.describe('The border box'),
+  inner: rect.describe('The room for content: without borders and padding'),
+  selector: z.string(),
+});
 
 export const textStyle = z.object({
   fontFamily: z.string(),
@@ -121,8 +129,9 @@ export const text = z.object({
   /** The tightest area outside which the text is cut off, per axis. */
   clipX: edges.optional(),
   clipY: edges.optional(),
-  /** The nearest box around the text, which it should not run out of. */
-  frame: z.object({ box: rect, selector: z.string(), painted: z.boolean() }).optional(),
+  /** The nearest block around the text, and the nearest box that a reader can see. */
+  frame: container.optional(),
+  panel: container.optional(),
   /** Set when the browser shortened the text with an ellipsis: how much of it is visible. */
   visibleEnd: z.int().optional(),
   style: textStyle,
@@ -157,6 +166,71 @@ export const capture = z.object({
   texts: z.array(text),
 });
 
+/** The ten kinds of bugs, in the order of the numbers used in lists of planted bugs. */
+export const FAILURE_CLASSES = [
+  'overflow',
+  'clipping',
+  'shaping',
+  'missing-glyphs',
+  'cut-syllable',
+  'broken-syllable',
+  'untranslated',
+  'format',
+  'concatenated',
+  'length-risk',
+] as const;
+export const failureClass = z.enum(FAILURE_CLASSES);
+
+/** Worst first. */
+export const SEVERITIES = ['critical', 'serious', 'minor'] as const;
+export const severity = z.enum(SEVERITIES);
+
+/** A sentence from the message catalogue, so that a report can be read in any language. */
+export const message = z.object({
+  id: z.string(),
+  params: z.record(z.string(), z.union([z.string(), z.number()])),
+});
+
+export const finding = z.object({
+  /** Fingerprint: stays the same when only pixel positions change. */
+  id: z.string(),
+  class: failureClass,
+  severity,
+  route: z.string(),
+  language: z.string(),
+  selector: z.string(),
+  key: z.string().optional(),
+  text: z.string(),
+  /** The same place in the source language. */
+  sourceText: z.string().optional(),
+  message,
+  /** The message in English. */
+  title: z.string(),
+  cause: z.string(),
+  fix: z.string(),
+  /** Every screen and place where it happens, worst first. */
+  occurrences: z.array(
+    z.object({
+      screen: z.string(),
+      /** Index of the text in the capture. */
+      text: z.int(),
+      area: rect.describe('The part of the page that is affected'),
+      severity,
+      message,
+    }),
+  ),
+});
+
+export const findings = z.object({
+  schemaVersion: version,
+  findings: z.array(finding),
+});
+
+export type FailureClass = z.infer<typeof failureClass>;
+export type Severity = z.infer<typeof severity>;
+export type Message = z.infer<typeof message>;
+export type Finding = z.infer<typeof finding>;
+export type Findings = z.infer<typeof findings>;
 export type Rect = z.infer<typeof rect>;
 export type Engine = z.infer<typeof engine>;
 export type Viewport = z.infer<typeof viewport>;

@@ -54,7 +54,7 @@ test('a report never replaces a folder that holds other things', async () => {
   await writeFile(
     join(folder, 'run/run.json'),
     JSON.stringify({
-      ...{ schemaVersion: '1.0', name: 'x', mode: 'translations', configHash: 'x' },
+      ...{ schemaVersion: '1.0', name: 'x', mode: 'translations', allowWords: [], configHash: 'x' },
       ...{ startedAt: new Date().toISOString(), baseURL: 'x', sourceLanguage: 'en' },
       ...{ languages: [], viewports: [], engines: [], fontProfiles: [], systemFonts: {} },
       ...{ routes: [], screens: [] },

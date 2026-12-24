@@ -11,8 +11,8 @@
   "scripts": {
     "akshar": "tsx packages/cli/src/bin.ts",
     "fetch-data": "tsx scripts/fetch-data.ts",
-    "gen": "tsx scripts/gen-unicode.ts && tsx scripts/gen-cldr.ts && tsx scripts/gen-schema.ts",
-    "gen:check": "tsx scripts/gen-unicode.ts --check && tsx scripts/gen-cldr.ts --check && tsx scripts/gen-schema.ts --check",
+    "gen": "tsx scripts/gen-unicode.ts && tsx scripts/gen-cldr.ts && tsx scripts/gen-ink.ts && tsx scripts/gen-schema.ts",
+    "gen:check": "tsx scripts/gen-unicode.ts --check && tsx scripts/gen-cldr.ts --check && tsx scripts/gen-ink.ts --check && tsx scripts/gen-schema.ts --check",
     "lint": "eslint . --max-warnings 0 && prettier --check . --log-level warn --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude",
     "format": "prettier --write . --log-level warn --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude",
     "typecheck": "tsc -p . && pnpm -r --parallel --aggregate-output typecheck",
