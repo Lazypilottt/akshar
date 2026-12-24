@@ -54,7 +54,8 @@ jobs:
       - if: matrix.part == 'capture'
         run: |
           pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build
-          pnpm akshar run --config apps/bugbazaar/akshar.config.ts --languages hi,ta,ur
+          pnpm akshar run --config apps/bugbazaar/akshar.config.ts
+          pnpm akshar eval --planted apps/bugbazaar/planted.yaml --run apps/bugbazaar/.akshar/run --require 95
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

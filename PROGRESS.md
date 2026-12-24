@@ -187,6 +187,18 @@ estimate, so there can be false alarms in tight boxes until part 9 measures the 
 themselves. These numbers come from a shop whose bugs were planted by the same project. Other
 apps will be harder.
 
+## 6. Measuring the checkers
+
+**Built.** `akshar eval` compares a run with the list of planted bugs and prints recall,
+precision, every miss and every false alarm. With `--require 95` it fails below 95 %. CI does
+that on every push. The results are in [docs/accuracy.md](docs/accuracy.md).
+
+**Try it.** `pnpm akshar eval --planted apps/bugbazaar/planted.yaml --run
+apps/bugbazaar/.akshar/run`, after a run.
+
+**Tested.** Unit tests cover matches, misses, false alarms, side effects and bugs that a run
+cannot show.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the

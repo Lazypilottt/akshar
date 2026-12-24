@@ -1,12 +1,12 @@
 import { Command, Option } from 'commander';
 import { join, resolve } from 'node:path';
 import { captureRun, loadConfig, type ResolvedConfig } from '@akshar/capture';
-import { checkRun } from '@akshar/checkers';
+import { CHECKED, checkRun } from '@akshar/checkers';
 import { SEVERITIES } from '@akshar/capture/schema';
+import { evaluateRun, formatEvaluation } from './eval';
 import { buildReport } from './report';
 
 const PLANNED: [name: string, description: string][] = [
-  ['eval', 'score a run against a list of planted bugs'],
   ['strings', 'check translation files and source code for concatenated sentences'],
   ['fix', 'suggest CSS fixes and shorter translations'],
   ['baseline', 'accept known findings, with a reason and an expiry date'],
@@ -126,6 +126,18 @@ export function createProgram(): Command {
     .action(async (flags: { run: string; out: string }) => {
       await buildReport(resolve(flags.run), resolve(flags.out));
       console.log(`Report: ${resolve(flags.out)}`);
+    });
+  program
+    .command('eval')
+    .description('score a run against a list of planted bugs')
+    .requiredOption('--planted <file>', 'list of planted bugs')
+    .option('--run <folder>', 'folder of the run', '.akshar/run')
+    .option('--require <percent>', 'fail when recall or precision is lower', Number)
+    .action(async (flags: { planted: string; run: string; require?: number }) => {
+      const result = await evaluateRun(resolve(flags.run), resolve(flags.planted), CHECKED);
+      console.log(formatEvaluation(result));
+      const { recall = 1, precision = 1 } = result.total;
+      if (Math.min(recall, precision) * 100 < (flags.require ?? 0)) process.exitCode = 1;
     });
   for (const [name, description] of PLANNED) {
     program
