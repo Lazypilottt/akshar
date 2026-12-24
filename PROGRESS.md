@@ -111,6 +111,41 @@ impossible to see in the first pictures and were changed.
 [1440 light](docs/screenshots/bugbazaar/product-ta-1440-light.webp),
 [1440 dark](docs/screenshots/bugbazaar/product-ta-1440-dark.webp).
 
+## 4. Capturing every screen
+
+**Built.** `akshar run` opens every screen of an app in every language and viewport in
+Chromium and saves, for each one: a full-page picture, the page's HTML, and a JSON file with
+every visible text, its lines, its box, what cuts it off, its style, and the fonts that really
+drew it. `akshar report` puts the run and the viewer into one folder that any file server can
+show. The viewer does not read the data yet; that is part 6.
+
+**Try it.** Build the shop and the viewer with `pnpm build`, then run
+`pnpm akshar run -c apps/bugbazaar/akshar.config.ts --languages hi,ta`. Leave out
+`--languages` for all twelve.
+
+**Tested.** A full run of BugBazaar takes about two minutes on this machine (4 cores): 624
+screens, none failed, 14,508 texts, all files valid against the schema. A second full run gave
+the same files, byte for byte, apart from the start and end time in `run.json`. Tests run real
+pages in Chromium: selectors, lines, clipping, ellipses, right-to-left text, shadow DOM,
+continuing an interrupted run, failed pages, and folders that hold other files.
+
+**Choices.**
+
+- Languages can be switched by query, path, cookie, localStorage, header or your own steps.
+- The full run has 13 languages (English is needed for comparison), 12 screens and 3
+  viewports, plus one viewport with the fonts of a low-end Android phone.
+- On Linux the browser sees only a chosen set of system fonts, so results do not depend on the
+  computer. On macOS and Windows it uses the fonts that are installed.
+- A new run moves the last one to `.akshar/previous`. A folder that holds anything else is
+  never touched.
+- Sites that are not on your own machine or network are visited one page at a time, with a
+  pause, and only where their robots.txt allows it.
+
+**What went wrong.** The first version left the shop's server running after a run. It now
+stops everything it started, by force if needed, and a test checks that.
+
+**Not tested.** macOS and Windows. Firefox and WebKit come in part 12.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the

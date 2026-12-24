@@ -1,0 +1,190 @@
+import { createHash } from 'node:crypto';
+import { stat } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import type { Page } from 'playwright';
+import { z } from 'zod';
+import { FONT_PROFILES, type FontProfile } from './font-profiles';
+import { SCHEMA_VERSION, viewport, type Engine, type Viewport } from './schema';
+
+export type Steps = (page: Page) => Promise<void>;
+
+export interface RouteConfig {
+  path: string;
+  /** Shown in the report. The path is used when there is no name. */
+  name?: string;
+  /** Screens that need a few steps after the page opens, for example an open menu. */
+  states?: { name: string; steps: Steps }[];
+}
+
+/** How the app is told which language to show. `values` maps a code such as hi to the app's own. */
+export type LanguageSwitch =
+  | { by: 'query'; name: string; values?: Record<string, string> }
+  /** `template` uses {language} and {path}. The default is /{language}{path}. */
+  | { by: 'path'; template?: string; values?: Record<string, string> }
+  | { by: 'cookie'; name: string; values?: Record<string, string> }
+  | { by: 'localStorage'; key: string; values?: Record<string, string> }
+  /** The Accept-Language header and navigator.language. These are always set, too. */
+  | { by: 'header' }
+  | { by: 'steps'; steps: (page: Page, language: string) => Promise<void> };
+
+export interface AksharConfig {
+  /** Name of the app in the report. */
+  name?: string;
+  baseURL: string;
+  /** Starts the app when nothing answers at baseURL yet. */
+  server?: { command: string; cwd?: string; timeout?: number };
+  routes?: (string | RouteConfig)[];
+  /** Address of a running or static Storybook. Every story becomes a route. */
+  storybook?: string;
+  /** Language codes to check, for example hi, ta, ur. */
+  languages: string[];
+  /** The language the app is written in. It is captured as well, to compare with. */
+  sourceLanguage?: string;
+  switchLanguage: LanguageSwitch;
+  viewports?: (Omit<Viewport, 'scale'> & { scale?: number })[];
+  engines?: Engine[];
+  /** System fonts the browser can see. A profile may be limited to some viewports. */
+  fontProfiles?: (FontProfile | { name: FontProfile; viewports: string[] })[];
+  /** Wait for this selector before a screen is captured. */
+  ready?: string;
+  /** Attribute that holds the message key of an element, for example data-i18n. */
+  keyAttribute?: string;
+  /** Attributes that make good selectors, best first. */
+  stableAttributes?: string[];
+  /** Translation files, for example src/messages/{language}.json. */
+  messages?: string;
+  /** Words that may stay in Latin letters: brand names, units, codes. */
+  allowWords?: string[];
+  /** Freezes the page's clock, so that dates do not change from run to run. */
+  now?: string;
+  colorScheme?: 'light' | 'dark';
+  /** Pages open at the same time. Sites that are not on this machine always get one at a time. */
+  concurrency?: number;
+  /** Folder for the results. The default is .akshar next to the config file. */
+  out?: string;
+}
+
+/** Gives the config file types and completion. */
+export const defineConfig = (config: AksharConfig): AksharConfig => config;
+
+const steps = z.custom<Steps>((value) => typeof value === 'function', 'must be a function');
+const values = z.record(z.string(), z.string()).optional();
+const code = z
+  .string()
+  .regex(/^[a-z]{2,3}(-[A-Za-z0-9]+)*$/, 'must be a language code such as "hi"');
+const profile = z.enum(Object.keys(FONT_PROFILES) as [FontProfile, ...FontProfile[]]);
+
+const schema = z.strictObject({
+  name: z.string().optional(),
+  baseURL: z.url({ protocol: /^https?$/, error: 'must be an http or https address' }),
+  server: z
+    .strictObject({
+      command: z.string(),
+      cwd: z.string().optional(),
+      timeout: z.number().optional(),
+    })
+    .optional(),
+  routes: z
+    .array(
+      z.union([
+        z.string().startsWith('/'),
+        z.strictObject({
+          path: z.string().startsWith('/'),
+          name: z.string().optional(),
+          states: z.array(z.strictObject({ name: z.string(), steps })).optional(),
+        }),
+      ]),
+    )
+    .default([]),
+  storybook: z.url().optional(),
+  languages: z.array(code).min(1),
+  sourceLanguage: code.default('en'),
+  switchLanguage: z.discriminatedUnion('by', [
+    z.strictObject({ by: z.literal('query'), name: z.string(), values }),
+    z.strictObject({ by: z.literal('path'), template: z.string().optional(), values }),
+    z.strictObject({ by: z.literal('cookie'), name: z.string(), values }),
+    z.strictObject({ by: z.literal('localStorage'), key: z.string(), values }),
+    z.strictObject({ by: z.literal('header') }),
+    z.strictObject({
+      by: z.literal('steps'),
+      steps: z.custom<(page: Page, language: string) => Promise<void>>(
+        (value) => typeof value === 'function',
+        'must be a function',
+      ),
+    }),
+  ]),
+  viewports: z
+    .array(viewport.partial({ scale: true }))
+    .min(1)
+    .default([
+      { name: 'phone-small', width: 360, height: 800 },
+      { name: 'phone', width: 390, height: 844 },
+      { name: 'desktop', width: 1280, height: 800 },
+    ])
+    .transform((list) => list.map((item) => ({ scale: item.width < 600 ? 2 : 1, ...item }))),
+  engines: z
+    .array(z.enum(['chromium', 'firefox', 'webkit']))
+    .min(1)
+    .default(['chromium']),
+  fontProfiles: z
+    .array(z.union([profile, z.strictObject({ name: profile, viewports: z.array(z.string()) })]))
+    .min(1)
+    .default(['noto'])
+    .transform((list) => list.map((item) => (typeof item === 'string' ? { name: item } : item))),
+  ready: z.string().optional(),
+  keyAttribute: z.string().optional(),
+  stableAttributes: z.array(z.string()).default(['data-testid', 'data-test', 'data-cy']),
+  messages: z.string().includes('{language}').optional(),
+  allowWords: z.array(z.string()).default([]),
+  now: z.iso.datetime({ offset: true }).optional(),
+  colorScheme: z.enum(['light', 'dark']).default('light'),
+  concurrency: z.int().min(1).max(16).default(4),
+  out: z.string().default('.akshar'),
+});
+
+export type ResolvedConfig = z.infer<typeof schema> & { folder: string };
+
+/** Checks a config and fills in the defaults. Paths are resolved against `folder`. */
+export function resolveConfig(config: unknown, folder: string): ResolvedConfig {
+  const result = schema.safeParse(config);
+  if (!result.success) {
+    const problems = result.error.issues.map(
+      (issue) => `  ${issue.path.join('.') || 'config'}: ${issue.message}`,
+    );
+    throw new Error(`The config has a problem:\n${problems.join('\n')}`);
+  }
+  const { data } = result;
+  if (data.routes.length === 0 && !data.storybook) {
+    throw new Error('The config needs at least one route, or a Storybook address.');
+  }
+  for (const profile of data.fontProfiles) {
+    for (const name of 'viewports' in profile ? profile.viewports : []) {
+      if (!data.viewports.some((item) => item.name === name)) {
+        throw new Error(`fontProfiles: there is no viewport called "${name}".`);
+      }
+    }
+  }
+  const languages = data.languages.filter((language) => language !== data.sourceLanguage);
+  return { ...data, languages, folder, out: resolve(folder, data.out) };
+}
+
+export async function loadConfig(path: string): Promise<ResolvedConfig> {
+  const file = resolve(path);
+  if (!(await stat(file).catch(() => undefined))) {
+    throw new Error(`There is no config file at ${file}.`);
+  }
+  // Node runs TypeScript files directly, so the config needs no build step.
+  const module = (await import(pathToFileURL(file).href)) as { default?: unknown };
+  if (!module.default) throw new Error(`${file} has no default export.`);
+  return resolveConfig(module.default, dirname(file));
+}
+
+/** Changes when anything changes that decides what a run captures. */
+export function configHash(config: ResolvedConfig, mode: string): string {
+  const { concurrency: _, out: __, folder: ___, server: ____, ...rest } = config;
+  const text = JSON.stringify([SCHEMA_VERSION, mode, rest], (_key, value: unknown) =>
+    typeof value === 'function' ? String(value) : value,
+  );
+  return createHash('sha256').update(text).digest('hex').slice(0, 16);
+}

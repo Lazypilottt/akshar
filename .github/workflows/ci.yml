@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
       - run: pnpm gen:check
       - run: pnpm lint
       - run: pnpm typecheck
@@ -30,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [stories, viewer, bugbazaar]
+        part: [stories, viewer, bugbazaar, capture]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -49,6 +51,10 @@ jobs:
         run: |
           pnpm --filter @akshar/bugbazaar build
           pnpm test:bugbazaar
+      - if: matrix.part == 'capture'
+        run: |
+          pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build
+          pnpm akshar run --config apps/bugbazaar/akshar.config.ts --languages hi,ta,ur
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

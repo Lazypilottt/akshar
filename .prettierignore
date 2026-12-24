@@ -10,3 +10,4 @@ test-results
 playwright-report
 CHANGELOG.md
 .changeset/*.md
+packages/capture/schema

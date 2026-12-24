@@ -1,0 +1,114 @@
+import { chromium, type Browser, type Page } from 'playwright';
+import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+import { inPage, probe } from '../src/probe';
+
+let browser: Browser;
+let page: Page;
+beforeAll(async () => {
+  browser = await chromium.launch();
+});
+beforeEach(async () => {
+  const context = await browser.newContext({ viewport: { width: 400, height: 600 } });
+  page = await context.newPage();
+});
+afterAll(() => browser.close());
+
+type Result = ReturnType<typeof probe>;
+async function measure(body: string): Promise<Result> {
+  await page.setContent(
+    `<!doctype html><html lang="hi"><style>body{margin:0;font:20px/30px sans-serif}</style>${body}</html>`,
+  );
+  const options = { keyAttribute: 'data-key', stableAttributes: ['data-key', 'data-testid'] };
+  return (await page.evaluate(inPage(probe, options))) as Result;
+}
+
+test('reads visible text once, with white space the way it is drawn', async () => {
+  const { texts, lang } = await measure(`
+    <h1>  नमस्ते\n  दुनिया </h1>
+    <p>एक <b>दो</b> तीन</p>
+    <p hidden>x</p><p style="visibility:hidden">x</p><p style="opacity:0">x</p>
+    <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">x</span>
+    <script>'x'</script>`);
+  expect(lang).toBe('hi');
+  expect(texts.map((text) => text.text)).toEqual(['नमस्ते दुनिया', 'एक', 'दो', 'तीन']);
+  expect(texts.map((text) => text.role)).toEqual(['heading', 'text', 'text', 'text']);
+});
+
+test('selectors use ids and stable attributes, and find exactly one element', async () => {
+  const { texts } = await measure(`
+    <main id="main"><p>a</p><p>b</p></main>
+    <div id=":r1:"><i data-testid="total">c</i></div>
+    <ul><li><i data-key="remove">d</i></li><li><i data-key="remove">e</i></li></ul>`);
+  const found: Record<string, string> = {};
+  for (const { text, selector } of texts) {
+    found[text] = selector;
+    expect(await page.locator(selector).allInnerTexts(), selector).toEqual([text]);
+  }
+  expect(found).toEqual({
+    a: '#main > p:nth-of-type(1)',
+    b: '#main > p:nth-of-type(2)',
+    c: '[data-testid="total"]',
+    d: 'body > ul > li:nth-of-type(1) [data-key="remove"]',
+    e: 'body > ul > li:nth-of-type(2) [data-key="remove"]',
+  });
+});
+
+test('finds the lines and which characters are on them', async () => {
+  const { texts } = await measure(`<p style="width:60px">नमस्ते दुनिया<br>तीन</p>`);
+  const lines = texts.map(({ text, lines }) => lines.map((l) => text.slice(l.start, l.end)));
+  expect(lines).toEqual([['नमस्ते ', 'दुनिया'], ['तीन']]);
+  expect(texts[0]!.lines[1]!.box.y - texts[0]!.lines[0]!.box.y).toBe(30);
+});
+
+test('finds the tightest area that cuts text off, per axis', async () => {
+  const { texts } = await measure(`
+    <div id="outer" style="overflow:hidden;width:100px;height:20px;border:1px solid">
+      <div id="inner" style="overflow-x:clip;width:200px;white-space:nowrap">लंबा नाम वाला बटन</div>
+    </div>
+    <div id="scroll" style="overflow:auto;width:100px;white-space:nowrap">लंबा नाम वाला बटन</div>
+    <div style="overflow:hidden;width:50px"><p id="free" style="position:absolute;margin:0">लंबा नाम वाला</p></div>`);
+  const [cut, scrolls, free] = texts;
+  expect(cut!.clipX).toEqual({ from: 1, to: 101, selector: '#outer' });
+  expect(cut!.clipY).toEqual({ from: 1, to: 21, selector: '#outer' });
+  expect(cut!.frame!.selector).toBe('#inner');
+  expect(cut!.frame!.painted).toBe(false);
+  expect(scrolls!.clipX).toBeUndefined();
+  expect(free!.clipX).toBeUndefined();
+});
+
+test('knows how much of a text is left before an ellipsis', async () => {
+  const css = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+  const { texts } = await measure(`
+    <p style="${css};width:120px">एक बहुत लंबा शीर्षक यहाँ है</p>
+    <p style="${css};width:380px">छोटा</p>
+    <p dir="rtl" style="${css};width:120px">ایک بہت لمبا عنوان یہاں ہے</p>
+    <p style="overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;width:80px">एक दो तीन चार पाँच छह सात आठ नौ दस</p>`);
+  const [long, short, rtl, clamped] = texts;
+  for (const text of [long!, rtl!, clamped!]) {
+    expect(text.style.textOverflow).toBe('ellipsis');
+    expect(text.visibleEnd, text.text).toBeGreaterThan(3);
+    expect(text.visibleEnd, text.text).toBeLessThan(text.text.length);
+  }
+  expect(short!.visibleEnd).toBeUndefined();
+  expect(clamped!.visibleEnd).toBeLessThanOrEqual(clamped!.lines[1]!.end);
+});
+
+test('reads placeholders, button values and shadow roots', async () => {
+  const { texts } = await measure(`
+    <input placeholder="नाम" data-key="name" /><input value="aditya" placeholder="x" />
+    <input type="submit" value="भेजें" /><x-box id="box"></x-box>
+    <script>box.attachShadow({mode:'open'}).innerHTML='<p>छाया</p>'</script>`);
+  expect(texts.map(({ text, kind, role, key }) => [text, kind, role, key])).toEqual([
+    ['नाम', 'placeholder', 'field', 'name'],
+    ['भेजें', 'value', 'button', undefined],
+    ['छाया', 'text', 'text', undefined],
+  ]);
+  expect(texts[2]!.selector).toBe('#box >>> p');
+});
+
+test('changes nothing on the page', async () => {
+  await measure('<p>एक</p><input placeholder="दो" />');
+  const before = await page.content();
+  await page.evaluate(inPage(probe, { keyAttribute: null, stableAttributes: [] }));
+  expect(await page.content()).toBe(before);
+});

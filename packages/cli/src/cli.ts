@@ -1,8 +1,9 @@
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
+import { join, resolve } from 'node:path';
+import { captureRun, loadConfig, type ResolvedConfig } from '@akshar/capture';
+import { buildReport } from './report';
 
 const PLANNED: [name: string, description: string][] = [
-  ['run', 'capture every screen in every language and check it'],
-  ['report', 'build the static report for a run'],
   ['eval', 'score a run against a list of planted bugs'],
   ['strings', 'check translation files and source code for concatenated sentences'],
   ['fix', 'suggest CSS fixes and shorter translations'],
@@ -10,11 +11,115 @@ const PLANNED: [name: string, description: string][] = [
   ['compare', 'compare two runs: new, fixed and unchanged findings'],
 ];
 
+const list = (value: string) => value.split(',').map((item) => item.trim());
+
+interface RunFlags {
+  config: string;
+  out?: string;
+  languages?: string[];
+  routes?: string[];
+  viewports?: string[];
+  engines?: ResolvedConfig['engines'];
+  concurrency?: number;
+  fresh?: boolean;
+}
+
+/** Narrows a config to what the flags ask for, and explains names that do not exist. */
+export function applyFlags(config: ResolvedConfig, flags: RunFlags): ResolvedConfig {
+  const pick = <T>(
+    what: string,
+    all: T[],
+    wanted: string[] | undefined,
+    nameOf: (item: T) => string,
+  ) => {
+    if (!wanted) return all;
+    for (const name of wanted) {
+      if (!all.some((item) => nameOf(item) === name)) {
+        throw new Error(
+          `The config has no ${what} "${name}". It has: ${all.map(nameOf).join(', ')}.`,
+        );
+      }
+    }
+    return all.filter((item) => wanted.includes(nameOf(item)));
+  };
+  const viewports = pick('viewport', config.viewports, flags.viewports, (item) => item.name);
+  const kept = (name: string) => viewports.some((viewport) => viewport.name === name);
+  return {
+    ...config,
+    languages: pick('language', config.languages, flags.languages, (code) => code),
+    routes: pick('route', config.routes, flags.routes, (route) =>
+      typeof route === 'string' ? route : route.path,
+    ),
+    viewports,
+    fontProfiles: config.fontProfiles.filter(
+      (profile) => !('viewports' in profile) || profile.viewports.some(kept),
+    ),
+    engines: flags.engines ?? config.engines,
+    concurrency: flags.concurrency ?? config.concurrency,
+    out: flags.out ?? config.out,
+  };
+}
+
+function progressPrinter() {
+  let shown = -1;
+  return ({ done, total }: { done: number; total: number }) => {
+    if (process.stderr.isTTY) {
+      process.stderr.write(`\r${done} of ${total} screens${done === total ? '\n' : ''}`);
+    } else if (Math.floor((done / total) * 10) > shown) {
+      shown = Math.floor((done / total) * 10);
+      console.error(`${done} of ${total} screens`);
+    }
+  };
+}
+
 export function createProgram(): Command {
   const program = new Command('akshar')
     .description('Finds layout and script bugs in web apps that speak Indian languages.')
     .version('0.0.0')
     .showHelpAfterError();
+  program
+    .command('run')
+    .description('capture every screen in every language and build the report')
+    .option('-c, --config <file>', 'config file', 'akshar.config.ts')
+    .option('-o, --out <folder>', 'folder for the results')
+    .option('--languages <codes>', 'only these languages, for example hi,ta', list)
+    .option('--routes <paths>', 'only these routes, for example /,/cart', list)
+    .option('--viewports <names>', 'only these viewports', list)
+    .addOption(new Option('--engines <names>', 'chromium, firefox, webkit').argParser(list))
+    .option('--concurrency <n>', 'pages open at the same time', Number)
+    .option('--fresh', 'start again instead of continuing an unfinished run')
+    .action(async (flags: RunFlags) => {
+      const config = applyFlags(await loadConfig(flags.config), flags);
+      const started = Date.now();
+      const run = await captureRun(config, {
+        fresh: flags.fresh ?? false,
+        onProgress: progressPrinter(),
+        onNote: (note) => console.error(note),
+      });
+      const failed = run.screens.filter((screen) => screen.status === 'failed');
+      const reasons = Map.groupBy(failed, (screen) => screen.error ?? 'unknown reason');
+      for (const [reason, screens] of reasons) {
+        const names = screens.slice(0, 3).map((screen) => screen.id);
+        const more =
+          screens.length > names.length ? ` and ${screens.length - names.length} more` : '';
+        console.error(`Failed: ${reason}\n  ${names.join('\n  ')}${more}`);
+      }
+      console.log(
+        `${run.screens.length - failed.length} screens captured in ${((Date.now() - started) / 1000).toFixed(0)} s: ${config.out}/run`,
+      );
+      await buildReport(join(config.out, 'run'), join(config.out, 'report'));
+      console.log(`Report: ${config.out}/report`);
+      if (failed.length > 0) process.exitCode = 1;
+    });
+  program
+    .command('report')
+    .description('build the static report for a run')
+    .option('--run <folder>', 'folder of the run', '.akshar/run')
+    .option('-o, --out <folder>', 'folder for the report', '.akshar/report')
+    .action(async (flags: { run: string; out: string }) => {
+      await buildReport(resolve(flags.run), resolve(flags.out));
+      console.log(`Report: ${resolve(flags.out)}`);
+    });
   for (const [name, description] of PLANNED) {
     program
       .command(name)

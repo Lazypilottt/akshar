@@ -1,0 +1,404 @@
+{
+  "title": "Akshar capture",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.\\d+$"
+    },
+    "screen": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "lang": {
+      "type": "string"
+    },
+    "dir": {
+      "type": "string"
+    },
+    "width": {
+      "type": "number"
+    },
+    "height": {
+      "type": "number"
+    },
+    "fontFaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          },
+          "unicodeRange": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "file": {
+            "description": "Copy of the font file in the run folder",
+            "type": "string"
+          }
+        },
+        "required": [
+          "family",
+          "weight",
+          "style",
+          "unicodeRange",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "texts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "text": {
+            "type": "string",
+            "description": "White space is collapsed the way the browser draws it"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "placeholder",
+              "value"
+            ]
+          },
+          "selector": {
+            "type": "string"
+          },
+          "key": {
+            "description": "Message key, when the app marks it with an attribute",
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "heading",
+              "button",
+              "link",
+              "label",
+              "field",
+              "item",
+              "text"
+            ]
+          },
+          "lang": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "string",
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          },
+          "box": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "box": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    },
+                    "height": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "additionalProperties": false
+                },
+                "start": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "end": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "box",
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ascent": {
+            "type": "number"
+          },
+          "descent": {
+            "type": "number"
+          },
+          "clipX": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "number"
+              },
+              "to": {
+                "type": "number"
+              },
+              "selector": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "selector"
+            ],
+            "additionalProperties": false
+          },
+          "clipY": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "number"
+              },
+              "to": {
+                "type": "number"
+              },
+              "selector": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "selector"
+            ],
+            "additionalProperties": false
+          },
+          "frame": {
+            "type": "object",
+            "properties": {
+              "box": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              },
+              "selector": {
+                "type": "string"
+              },
+              "painted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "box",
+              "selector",
+              "painted"
+            ],
+            "additionalProperties": false
+          },
+          "visibleEnd": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "style": {
+            "type": "object",
+            "properties": {
+              "fontFamily": {
+                "type": "string"
+              },
+              "fontSize": {
+                "type": "number"
+              },
+              "fontWeight": {
+                "type": "string"
+              },
+              "fontStyle": {
+                "type": "string"
+              },
+              "lineHeight": {
+                "type": "number",
+                "description": "In pixels; \"normal\" is resolved from the font"
+              },
+              "letterSpacing": {
+                "type": "string"
+              },
+              "textTransform": {
+                "type": "string"
+              },
+              "textOverflow": {
+                "type": "string"
+              },
+              "whiteSpace": {
+                "type": "string"
+              },
+              "wordBreak": {
+                "type": "string"
+              },
+              "overflowWrap": {
+                "type": "string"
+              },
+              "hyphens": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fontFamily",
+              "fontSize",
+              "fontWeight",
+              "fontStyle",
+              "lineHeight",
+              "letterSpacing",
+              "textTransform",
+              "textOverflow",
+              "whiteSpace",
+              "wordBreak",
+              "overflowWrap",
+              "hyphens"
+            ],
+            "additionalProperties": false
+          },
+          "fonts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "family": {
+                  "type": "string"
+                },
+                "postScriptName": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "web",
+                    "system"
+                  ]
+                },
+                "glyphs": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "family",
+                "postScriptName",
+                "source",
+                "glyphs"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "index",
+          "text",
+          "kind",
+          "selector",
+          "tag",
+          "role",
+          "lang",
+          "dir",
+          "box",
+          "lines",
+          "ascent",
+          "descent",
+          "style",
+          "fonts"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "screen",
+    "title",
+    "lang",
+    "dir",
+    "width",
+    "height",
+    "fontFaces",
+    "texts"
+  ],
+  "additionalProperties": false
+}

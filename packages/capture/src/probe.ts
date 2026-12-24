@@ -1,0 +1,481 @@
+import type { Capture, CapturedText, FontFace, Rect } from './schema';
+
+export interface ProbeOptions {
+  /** Attribute that holds the message key, for example data-i18n. */
+  keyAttribute: string | null;
+  /** Attributes that make good, stable selectors, best first. */
+  stableAttributes: string[];
+}
+
+type ProbeResult = Pick<Capture, 'title' | 'lang' | 'dir' | 'width' | 'height'> & {
+  fontFaces: FontFace[];
+  texts: Omit<CapturedText, 'fonts'>[];
+  /** Style sheets from other sites, which a page may not read. The runner reads them instead. */
+  unreadableSheets: string[];
+};
+
+/**
+ * Runs inside the page and only reads from it. The function is sent as source text, so it may not
+ * use anything from outside its own body. It leaves the text nodes in `__aksharNodes`, for the
+ * runner to ask Chromium which fonts drew them.
+ */
+export function probe(options: ProbeOptions): ProbeResult {
+  const round = (value: number) => Math.round(value * 100) / 100;
+  const pageRect = (box: { left: number; top: number; width: number; height: number }): Rect => ({
+    x: round(box.left + scrollX),
+    y: round(box.top + scrollY),
+    width: round(box.width),
+    height: round(box.height),
+  });
+
+  /* Selectors: anchored at an id or a stable attribute, otherwise the path of elements. */
+
+  const selectors = new Map<Element, string>();
+  const scopeOf = (element: Element) => element.getRootNode() as Document | ShadowRoot;
+  const only = (scope: ParentNode, selector: string) =>
+    scope.querySelectorAll(selector).length === 1;
+  function selectorOf(element: Element): string {
+    const known = selectors.get(element);
+    if (known) return known;
+    const selector = findSelector(element);
+    selectors.set(element, selector);
+    return selector;
+  }
+  function findSelector(element: Element): string {
+    const scope = scopeOf(element);
+    const host = scope instanceof ShadowRoot ? `${selectorOf(scope.host)} >>> ` : '';
+    // Generated ids such as :r1: or radix-12 change from one build to the next.
+    if (/^[a-z][a-z_-]*$/i.test(element.id) && only(scope, `#${element.id}`)) {
+      return `${host}#${element.id}`;
+    }
+    for (const name of options.stableAttributes) {
+      const value = element.getAttribute(name);
+      if (!value) continue;
+      const own = `[${name}="${value.replace(/["\\]/g, '\\$&')}"]`;
+      if (only(scope, own)) return host + own;
+      // Repeated, as in a list: name the nearest ancestor that contains it once.
+      let ancestor = element.parentElement;
+      while (ancestor && only(ancestor, own)) {
+        if (!ancestor.parentElement || !only(ancestor.parentElement, own)) {
+          return `${selectorOf(ancestor)} ${own}`;
+        }
+        ancestor = ancestor.parentElement;
+      }
+    }
+    const tag = element.localName;
+    const parent = element.parentElement;
+    if (!parent || tag === 'body') return host + tag;
+    const twins = [...parent.children].filter((child) => child.localName === tag);
+    const position = twins.length > 1 ? `:nth-of-type(${twins.indexOf(element) + 1})` : '';
+    return `${selectorOf(parent)} > ${tag}${position}`;
+  }
+
+  /* Clipping: walk up the ancestors and keep the tightest area on each axis. */
+
+  interface Box {
+    clipX?: { from: number; to: number; selector: string };
+    clipY?: { from: number; to: number; selector: string };
+    frame?: { box: Rect; selector: string; painted: boolean };
+  }
+  const parentOf = (element: Element): Element | null =>
+    element.assignedSlot ??
+    element.parentElement ??
+    (element.getRootNode() instanceof ShadowRoot
+      ? (element.getRootNode() as ShadowRoot).host
+      : null);
+  const boxes = new Map<Element, Box>();
+  function boxOf(start: Element): Box {
+    const known = boxes.get(start);
+    if (known) return known;
+    const result: Box = {};
+    let openX = true;
+    let openY = true;
+    let position = getComputedStyle(start).position;
+    for (let element: Element | null = start; element; element = parentOf(element)) {
+      const style = getComputedStyle(element);
+      // Text in an absolutely positioned box is not cut off by a static ancestor.
+      const skipped =
+        element !== start &&
+        ((position === 'absolute' && style.position === 'static') || position === 'fixed');
+      if (skipped) continue;
+      if (element !== start) position = style.position;
+      const inline = style.display === 'inline' || style.display === 'contents';
+      const root = element === document.documentElement || element === document.body;
+      if (inline || root) continue;
+      const outer = element.getBoundingClientRect();
+      if (!result.frame) {
+        const painted =
+          !/^(transparent|rgba\(.*, 0\))$/.test(style.backgroundColor) ||
+          style.backgroundImage !== 'none' ||
+          (parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== 'none');
+        result.frame = { box: pageRect(outer), selector: selectorOf(element), painted };
+      }
+      const html = element as HTMLElement;
+      const left = outer.left + element.clientLeft;
+      const top = outer.top + element.clientTop;
+      // clientWidth is rounded, so the borders and scroll bars are taken off the exact size.
+      const right = left + outer.width - (html.offsetWidth - html.clientWidth);
+      const bottom = top + outer.height - (html.offsetHeight - html.clientHeight);
+      // A scroll container cuts nothing off, because the reader can scroll to it.
+      const scrollsX = /auto|scroll/.test(style.overflowX) && html.scrollWidth > html.clientWidth;
+      const scrollsY = /auto|scroll/.test(style.overflowY) && html.scrollHeight > html.clientHeight;
+      if (scrollsX) openX = false;
+      if (scrollsY) openY = false;
+      if (openX && style.overflowX !== 'visible') {
+        const from = round(left + scrollX);
+        const to = round(right + scrollX);
+        result.clipX = narrower(result.clipX, { from, to, selector: selectorOf(element) });
+      }
+      if (openY && style.overflowY !== 'visible') {
+        const from = round(top + scrollY);
+        const to = round(bottom + scrollY);
+        result.clipY = narrower(result.clipY, { from, to, selector: selectorOf(element) });
+      }
+    }
+    boxes.set(start, result);
+    return result;
+  }
+  type Edges = NonNullable<Box['clipX']>;
+  function narrower(inner: Edges | undefined, outer: Edges): Edges {
+    if (!inner) return outer;
+    const from = Math.max(inner.from, outer.from);
+    const to = Math.min(inner.to, outer.to);
+    return {
+      from,
+      to,
+      selector: outer.to < inner.to || outer.from > inner.from ? outer.selector : inner.selector,
+    };
+  }
+
+  /* Text. */
+
+  const canvas = document.createElement('canvas').getContext('2d')!;
+  const range = document.createRange();
+  const WHITE = /[ \t\n\r\f]/;
+
+  function roleOf(element: Element): CapturedText['role'] {
+    const near = element.closest(
+      'button,[role=button],a,h1,h2,h3,h4,h5,h6,[role=heading],label,li,dt,dd',
+    );
+    if (!near) return 'text';
+    if (near.matches('button,[role=button]')) return 'button';
+    if (near.matches('a')) return 'link';
+    if (near.matches('label')) return 'label';
+    if (near.matches('li,dt,dd')) return 'item';
+    return 'heading';
+  }
+
+  function styleOf(element: Element, normalHeight: number): CapturedText['style'] {
+    const style = getComputedStyle(element);
+    return {
+      fontFamily: style.fontFamily,
+      fontSize: parseFloat(style.fontSize),
+      fontWeight: style.fontWeight,
+      fontStyle: style.fontStyle,
+      lineHeight: round(
+        style.lineHeight === 'normal' ? normalHeight : parseFloat(style.lineHeight),
+      ),
+      letterSpacing: style.letterSpacing,
+      textTransform: style.textTransform,
+      textOverflow: ellipsisOwner(element) ? 'ellipsis' : 'clip',
+      whiteSpace: style.whiteSpace,
+      wordBreak: style.wordBreak,
+      overflowWrap: style.overflowWrap,
+      hyphens: style.hyphens,
+    };
+  }
+
+  /** The block that shortens the text with an ellipsis or a line clamp, if there is one. */
+  function ellipsisOwner(element: Element): Element | null {
+    for (let node: Element | null = element; node; node = parentOf(node)) {
+      const style = getComputedStyle(node);
+      if (style.display === 'inline') continue;
+      const clamp = style.getPropertyValue('-webkit-line-clamp');
+      const shortens = style.textOverflow === 'ellipsis' || (clamp !== 'none' && clamp !== '');
+      return shortens && style.overflowX !== 'visible' ? node : null;
+    }
+    return null;
+  }
+
+  function langOf(element: Element): string {
+    for (let node: Element | null = element; node; node = parentOf(node)) {
+      if (node.hasAttribute('lang')) return node.getAttribute('lang')!;
+    }
+    return '';
+  }
+
+  function measure(element: Element) {
+    const style = getComputedStyle(element);
+    canvas.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const metrics = canvas.measureText('x');
+    return { ascent: metrics.fontBoundingBoxAscent, descent: metrics.fontBoundingBoxDescent };
+  }
+
+  const visible = (element: Element) =>
+    element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+
+  const texts: ProbeResult['texts'] = [];
+  const nodes: Node[] = [];
+
+  /** One entry per run of neighbouring text nodes, which is what a reader sees as one string. */
+  function addText(run: Text[]) {
+    const element = run[0]!.parentElement ?? (run[0]!.getRootNode() as ShadowRoot).host;
+    if (!element || !visible(element)) return;
+    if (/^(script|style|noscript|template|title|textarea|option)$/.test(element.localName)) return;
+    const { whiteSpace } = getComputedStyle(element);
+    const keepsSpace = /pre|break-spaces/.test(whiteSpace) && whiteSpace !== 'pre-line';
+    const keepsBreak = /pre|break-spaces/.test(whiteSpace);
+    let text = '';
+    const lines: {
+      box: { left: number; top: number; right: number; bottom: number };
+      start: number;
+      end: number;
+    }[] = [];
+    for (const node of run) {
+      const data = node.data;
+      for (let i = 0; i < data.length; i++) {
+        const char = data[i]!;
+        const white = WHITE.test(char);
+        if (white && !keepsSpace && !(keepsBreak && char === '\n')) {
+          if (text !== '' && !/[ \n]$/.test(text)) text += ' ';
+          continue;
+        }
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const box = range.getClientRects()[0];
+        const at = text.length;
+        text += char;
+        if (!box) continue;
+        const last = lines.at(-1);
+        if (last && Math.abs(last.box.top - box.top) <= 1) {
+          last.end = at + 1;
+          last.box.left = Math.min(last.box.left, box.left);
+          last.box.right = Math.max(last.box.right, box.right);
+        } else if (box.height > 0) {
+          const { left, top, right, bottom } = box;
+          lines.push({ box: { left, top, right, bottom }, start: at, end: at + 1 });
+        }
+      }
+    }
+    const trimmed = text.trimEnd();
+    if (trimmed === '' || lines.length === 0) return;
+    const drawn = lines.filter((line) => line.start < trimmed.length);
+    // Spaces between lines belong to the line before.
+    drawn.forEach((line, index) => {
+      line.end = drawn[index + 1]?.start ?? trimmed.length;
+    });
+    const box = {
+      left: Math.min(...drawn.map((line) => line.box.left)),
+      top: Math.min(...drawn.map((line) => line.box.top)),
+      right: Math.max(...drawn.map((line) => line.box.right)),
+      bottom: Math.max(...drawn.map((line) => line.box.bottom)),
+    };
+    const size = (area: typeof box) => ({
+      ...area,
+      width: area.right - area.left,
+      height: area.bottom - area.top,
+    });
+    const pageBox = pageRect(size(box));
+    if (pageBox.width === 0 || pageBox.height === 0) return;
+    const { clipX, clipY, frame } = boxOf(element);
+    // Text that is hidden on purpose, such as labels for screen readers, or slides out of view.
+    const shownX = clipX
+      ? Math.min(clipX.to, pageBox.x + pageBox.width) - Math.max(clipX.from, pageBox.x)
+      : 3;
+    const shownY = clipY
+      ? Math.min(clipY.to, pageBox.y + pageBox.height) - Math.max(clipY.from, pageBox.y)
+      : 3;
+    if (
+      shownX <= 2 ||
+      shownY <= 2 ||
+      pageBox.x + pageBox.width <= 0 ||
+      pageBox.y + pageBox.height <= 0
+    )
+      return;
+
+    const { ascent, descent } = measure(element);
+    const style = styleOf(element, ascent + descent);
+    const dir = getComputedStyle(element).direction as 'ltr' | 'rtl';
+    const key = options.keyAttribute
+      ? (element.closest(`[${options.keyAttribute}]`)?.getAttribute(options.keyAttribute) ??
+        undefined)
+      : undefined;
+    const entry: ProbeResult['texts'][number] = {
+      index: texts.length,
+      text: trimmed,
+      kind: 'text',
+      selector: selectorOf(element),
+      ...(key !== undefined && { key }),
+      tag: element.localName,
+      role: roleOf(element),
+      lang: langOf(element),
+      dir,
+      box: pageBox,
+      lines: drawn.map((line) => ({
+        box: pageRect(size(line.box)),
+        start: line.start,
+        end: line.end,
+      })),
+      ascent: round(ascent),
+      descent: round(descent),
+      ...(clipX && { clipX }),
+      ...(clipY && { clipY }),
+      ...(frame && { frame }),
+      style,
+    };
+    if (style.textOverflow === 'ellipsis') {
+      const visibleEnd = endOfVisible(entry, run, text);
+      if (visibleEnd < trimmed.length) entry.visibleEnd = visibleEnd;
+    }
+    texts.push(entry);
+    nodes.push(run[0]!);
+  }
+
+  /** How many characters fit before the ellipsis. */
+  function endOfVisible(entry: ProbeResult['texts'][number], run: Text[], text: string): number {
+    const { clipX, clipY, dir } = entry;
+    const line = entry.lines.findLast(
+      (item) => !clipY || item.box.y + entry.ascent * 0.5 < clipY.to,
+    );
+    if (!line || !clipX) return entry.text.length;
+    const lastLine = line === entry.lines.at(-1);
+    const overflows = line.box.x < clipX.from - 1 || line.box.x + line.box.width > clipX.to + 1;
+    if (lastLine && !overflows) return entry.text.length;
+    if (run.length > 1 || run[0]!.data.length < text.length) return line.end;
+    const room = canvas.measureText('…').width;
+    const offset = run[0]!.data.indexOf(entry.text.slice(0, 1));
+    let end = line.start;
+    for (let i = line.start; i < line.end; i++) {
+      range.setStart(run[0]!, offset + i);
+      range.setEnd(run[0]!, offset + i + 1);
+      const box = range.getClientRects()[0];
+      if (!box) continue;
+      const fits =
+        dir === 'rtl'
+          ? box.left + scrollX >= clipX.from + room - 0.5
+          : box.right + scrollX <= clipX.to - room + 0.5;
+      if (!fits) break;
+      end = i + 1;
+    }
+    return end;
+  }
+
+  /** Placeholders and the values of input buttons, which are not text nodes. */
+  function addField(input: HTMLInputElement | HTMLTextAreaElement) {
+    if (!visible(input)) return;
+    const button = /^(submit|button|reset)$/.test(input.type);
+    const text = (button ? input.value : input.value === '' ? input.placeholder : '').trim();
+    if (!text) return;
+    const style = getComputedStyle(input);
+    const { ascent, descent } = measure(input);
+    const outer = input.getBoundingClientRect();
+    const left = outer.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+    const right = outer.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+    const width = canvas.measureText(text).width;
+    const rtl = style.direction === 'rtl';
+    const { frame } = boxOf(input);
+    const area = {
+      left: rtl ? right - width : left,
+      top: outer.top + (outer.height - ascent - descent) / 2,
+      width,
+      height: ascent + descent,
+    };
+    const key = options.keyAttribute ? input.getAttribute(options.keyAttribute) : null;
+    texts.push({
+      index: texts.length,
+      text,
+      kind: button ? 'value' : 'placeholder',
+      selector: selectorOf(input),
+      ...(key && { key }),
+      tag: input.localName,
+      role: button ? 'button' : 'field',
+      lang: langOf(input),
+      dir: rtl ? 'rtl' : 'ltr',
+      box: pageRect(area),
+      lines: [],
+      ascent: round(ascent),
+      descent: round(descent),
+      clipX: {
+        from: round(left + scrollX),
+        to: round(right + scrollX),
+        selector: selectorOf(input),
+      },
+      ...(frame && { frame }),
+      style: styleOf(input, ascent + descent),
+    });
+    nodes.push(input);
+  }
+
+  function visit(parent: Node) {
+    let run: Text[] = [];
+    const flush = () => {
+      if (run.length > 0) addText(run);
+      run = [];
+    };
+    for (const node of parent.childNodes) {
+      if (node instanceof Text) {
+        run.push(node);
+      } else if (node instanceof Element) {
+        flush();
+        if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) addField(node);
+        else visit(node.shadowRoot ?? node);
+        if (node.shadowRoot) visit(node);
+      }
+    }
+    flush();
+  }
+  visit(document.body);
+
+  /* Font faces, with their addresses, so that the font files can be matched to the text. */
+
+  const fontFaces: FontFace[] = [];
+  const unreadableSheets: string[] = [];
+  function readRules(rules: CSSRuleList, base: string) {
+    for (const rule of rules) {
+      if (rule instanceof CSSFontFaceRule) {
+        const { style } = rule;
+        const source = /url\((["']?)(.+?)\1\)/.exec(style.getPropertyValue('src'));
+        if (!source) continue;
+        fontFaces.push({
+          family: style.getPropertyValue('font-family').replace(/^["']|["']$/g, ''),
+          weight: style.getPropertyValue('font-weight') || '400',
+          style: style.getPropertyValue('font-style') || 'normal',
+          unicodeRange: style.getPropertyValue('unicode-range') || 'U+0-10FFFF',
+          url: new URL(source[2]!, base).href,
+        });
+      } else if (rule instanceof CSSImportRule && rule.styleSheet) {
+        readSheet(rule.styleSheet);
+      } else if ('cssRules' in rule) {
+        readRules((rule as CSSGroupingRule).cssRules, base);
+      }
+    }
+  }
+  function readSheet(sheet: CSSStyleSheet) {
+    try {
+      readRules(sheet.cssRules, sheet.href ?? document.baseURI);
+    } catch {
+      if (sheet.href) unreadableSheets.push(sheet.href);
+    }
+  }
+  for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) readSheet(sheet);
+
+  (globalThis as unknown as { __aksharNodes: Node[] }).__aksharNodes = nodes;
+  const root = document.documentElement;
+  return {
+    title: document.title,
+    lang: root.lang,
+    dir: getComputedStyle(root).direction,
+    width: root.scrollWidth,
+    height: root.scrollHeight,
+    fontFaces,
+    texts,
+    unreadableSheets,
+  };
+}
+
+/**
+ * Turns a function into a script for the page. Bundlers wrap named functions in a helper called
+ * __name, which the page does not have, so the script brings its own.
+ */
+export const inPage = <A>(run: (argument: A) => unknown, argument: A) =>
+  `(() => { const __name = (value) => value; return (${run.toString()})(${JSON.stringify(argument)}); })()`;

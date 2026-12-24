@@ -1,0 +1,29 @@
+import { defineConfig } from '@akshar/capture';
+
+export default defineConfig({
+  name: 'BugBazaar',
+  baseURL: 'http://localhost:4173',
+  server: { command: 'pnpm preview' },
+  routes: [
+    { path: '/', name: 'Home' },
+    { path: '/search', name: 'All products' },
+    { path: '/search/none', name: 'Nothing found' },
+    { path: '/product', name: 'Product' },
+    { path: '/cart', name: 'Cart' },
+    { path: '/cart/empty', name: 'Empty cart' },
+    { path: '/checkout', name: 'Checkout' },
+    { path: '/done', name: 'Order placed' },
+    { path: '/profile', name: 'Profile' },
+    { path: '/orders', name: 'Orders' },
+    { path: '/order', name: 'One order' },
+    { path: '/settings', name: 'Settings' },
+  ],
+  languages: ['hi', 'mr', 'bn', 'as', 'pa', 'gu', 'or', 'ta', 'te', 'kn', 'ml', 'ur'],
+  switchLanguage: { by: 'query', name: 'lang' },
+  ready: 'main h1',
+  keyAttribute: 'data-i18n',
+  messages: 'src/messages/{language}.json',
+  allowWords: ['BugBazaar', 'UPI'],
+  // Serif system fonts, so that text that fell out of the web fonts is easy to see.
+  fontProfiles: ['contrast', { name: 'low-end-android', viewports: ['phone-small'] }],
+});
