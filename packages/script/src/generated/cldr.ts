@@ -10,6 +10,8 @@ export interface LocaleFormats {
   group: string;
   decimalPattern: string;
   currencyPattern: string;
+  /** The same settings for the language as used in India. */
+  india: { numberingSystem: string; decimalPattern: string; currencyPattern: string };
   dateFormats: Record<string, string>;
   months: { wide: readonly string[]; abbreviated: readonly string[] };
 }
@@ -36,6 +38,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##0.###",
     "currencyPattern": "¤#,##0.00",
+    "india": {
+      "numberingSystem": "latn",
+      "decimalPattern": "#,##0.###",
+      "currencyPattern": "¤#,##0.00"
+    },
     "dateFormats": {
       "full": "EEEE, MMMM d, y",
       "long": "MMMM d, y",
@@ -80,6 +87,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##,##0.###",
     "currencyPattern": "¤#,##,##0.00",
+    "india": {
+      "numberingSystem": "latn",
+      "decimalPattern": "#,##,##0.###",
+      "currencyPattern": "¤#,##,##0.00"
+    },
     "dateFormats": {
       "full": "EEEE, d MMMM y",
       "long": "d MMMM y",
@@ -126,6 +138,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##,##0.###",
     "currencyPattern": "¤#,##0.00",
+    "india": {
+      "numberingSystem": "deva",
+      "decimalPattern": "#,##,##0.###",
+      "currencyPattern": "¤#,##0.00"
+    },
     "dateFormats": {
       "full": "EEEE, d MMMM, y",
       "long": "d MMMM, y",
@@ -170,6 +187,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##,##0.###",
     "currencyPattern": "#,##,##0.00¤",
+    "india": {
+      "numberingSystem": "latn",
+      "decimalPattern": "#,##,##0.###",
+      "currencyPattern": "¤#,##,##0.00"
+    },
     "dateFormats": {
       "full": "EEEE, d MMMM, y",
       "long": "d MMMM, y",
@@ -218,6 +240,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##,##0.###",
     "currencyPattern": "¤ #,##,##0.00",
+    "india": {
+      "numberingSystem": "beng",
+      "decimalPattern": "#,##,##0.###",
+      "currencyPattern": "¤ #,##,##0.00"
+    },
     "dateFormats": {
       "full": "y MMMM d, EEEE",
       "long": "d MMMM, y",
@@ -262,6 +289,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##,##0.###",
     "currencyPattern": "¤#,##,##0.00",
+    "india": {
+      "numberingSystem": "latn",
+      "decimalPattern": "#,##,##0.###",
+      "currencyPattern": "¤#,##,##0.00"
+    },
     "dateFormats": {
       "full": "EEEE, d MMMM y",
       "long": "d MMMM y",
@@ -306,6 +338,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##,##0.###",
     "currencyPattern": "¤#,##,##0.00",
+    "india": {
+      "numberingSystem": "latn",
+      "decimalPattern": "#,##,##0.###",
+      "currencyPattern": "¤#,##,##0.00"
+    },
     "dateFormats": {
       "full": "EEEE, d MMMM, y",
       "long": "d MMMM, y",
@@ -350,6 +387,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##,##0.###",
     "currencyPattern": "¤#,##0.00",
+    "india": {
+      "numberingSystem": "latn",
+      "decimalPattern": "#,##,##0.###",
+      "currencyPattern": "¤#,##0.00"
+    },
     "dateFormats": {
       "full": "EEEE, MMMM d, y",
       "long": "MMMM d, y",
@@ -394,6 +436,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##,##0.###",
     "currencyPattern": "¤ #,##0.00",
+    "india": {
+      "numberingSystem": "latn",
+      "decimalPattern": "#,##,##0.###",
+      "currencyPattern": "¤ #,##0.00"
+    },
     "dateFormats": {
       "full": "EEEE, d MMMM, y",
       "long": "d MMMM, y",
@@ -438,6 +485,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##,##0.###",
     "currencyPattern": "¤#,##,##0.00",
+    "india": {
+      "numberingSystem": "latn",
+      "decimalPattern": "#,##,##0.###",
+      "currencyPattern": "¤#,##,##0.00"
+    },
     "dateFormats": {
       "full": "d, MMMM y, EEEE",
       "long": "d MMMM, y",
@@ -482,6 +534,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##0.###",
     "currencyPattern": "¤#,##0.00",
+    "india": {
+      "numberingSystem": "latn",
+      "decimalPattern": "#,##0.###",
+      "currencyPattern": "¤#,##0.00"
+    },
     "dateFormats": {
       "full": "EEEE, MMMM d, y",
       "long": "MMMM d, y",
@@ -526,6 +583,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##,##0.###",
     "currencyPattern": "¤#,##0.00",
+    "india": {
+      "numberingSystem": "latn",
+      "decimalPattern": "#,##,##0.###",
+      "currencyPattern": "¤#,##0.00"
+    },
     "dateFormats": {
       "full": "y MMMM d, EEEE",
       "long": "y MMMM d",
@@ -570,6 +632,11 @@ export const LOCALES: Readonly<Record<string, LocaleFormats>> = {
     "group": ",",
     "decimalPattern": "#,##0.###",
     "currencyPattern": "¤#,##0.00",
+    "india": {
+      "numberingSystem": "arabext",
+      "decimalPattern": "#,##0.###",
+      "currencyPattern": "¤#,##0.00"
+    },
     "dateFormats": {
       "full": "EEEE، d MMMM، y",
       "long": "d MMMM، y",

@@ -1,8 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
-const PORTS = { stories: 4801, viewer: 4802 };
-const serve = (folder: string, port: number) => ({
-  command: `tsx scripts/serve.ts ${folder} ${port}`,
+const PORTS = { stories: 4801, viewer: 4802, bugbazaar: 4803 };
+const serve = (folder: string, port: number, flags = '') => ({
+  command: `tsx scripts/serve.ts ${folder} ${port} ${flags}`,
   port,
   reuseExistingServer: !process.env['CI'],
 });
@@ -35,9 +35,15 @@ export default defineConfig({
       testIgnore: 'stories.spec.ts',
       use: { baseURL: `http://127.0.0.1:${PORTS.viewer}`, viewport: { width: 1280, height: 800 } },
     },
+    {
+      name: 'bugbazaar',
+      testDir: 'apps/bugbazaar/e2e',
+      use: { baseURL: `http://127.0.0.1:${PORTS.bugbazaar}` },
+    },
   ],
   webServer: [
     serve('apps/viewer/storybook-static', PORTS.stories),
     serve('apps/viewer/dist', PORTS.viewer),
+    serve('apps/bugbazaar/dist', PORTS.bugbazaar, '--spa'),
   ],
 });

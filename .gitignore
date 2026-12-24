@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-fixed/
 .astro/
 *.tsbuildinfo
 .env
@@ -16,3 +17,4 @@ coverage/
 .DS_Store
 apps/viewer/src/design/fonts/
 apps/bugbazaar/src/fonts/*.woff2
+apps/bugbazaar/src/plants/fonts/

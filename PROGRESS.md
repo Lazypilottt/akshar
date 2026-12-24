@@ -52,10 +52,72 @@ The message now stands outside the list. Tooltips also opened behind dialogs.
 [1440 light](docs/screenshots/shell/1440-light.webp),
 [1440 dark](docs/screenshots/shell/1440-dark.webp).
 
+## 3. BugBazaar, the demo shop
+
+**Built.** A small React shop with 12 screens in English and 12 Indian languages, light and
+dark. `apps/bugbazaar/planted.yaml` lists 120 bugs that are there on purpose: ten per
+language, one for each failure class. In every language five of the twelve screens are clean,
+60 in all. `?plants=off` or `pnpm --filter @akshar/bugbazaar build:fixed` turns the bugs off.
+
+**Try it.** `pnpm build:fonts`, `pnpm --filter @akshar/bugbazaar dev`, then open
+`/cart?lang=te` and `/cart?lang=te&plants=off`.
+
+**Tested.** Unit tests check the list: the counts, that no two bugs share a place, that
+every cut falls inside a syllable, and that every translation is complete. 20 browser tests
+open all 12 screens in all 12 languages with the bugs on and off, and check that exactly the
+listed places differ. axe finds nothing in English, Tamil and Urdu in both themes. No screen
+scrolls sideways from 360 to 2560 px.
+
+**The bugs, by eye.** Each picture shows the correct text next to the planted bug:
+[Hindi](docs/screenshots/bugbazaar/plants-hi.webp),
+[Marathi](docs/screenshots/bugbazaar/plants-mr.webp),
+[Bengali](docs/screenshots/bugbazaar/plants-bn.webp),
+[Assamese](docs/screenshots/bugbazaar/plants-as.webp),
+[Punjabi](docs/screenshots/bugbazaar/plants-pa.webp),
+[Gujarati](docs/screenshots/bugbazaar/plants-gu.webp),
+[Odia](docs/screenshots/bugbazaar/plants-or.webp),
+[Tamil](docs/screenshots/bugbazaar/plants-ta.webp),
+[Telugu](docs/screenshots/bugbazaar/plants-te.webp),
+[Kannada](docs/screenshots/bugbazaar/plants-kn.webp),
+[Malayalam](docs/screenshots/bugbazaar/plants-ml.webp),
+[Urdu](docs/screenshots/bugbazaar/plants-ur.webp).
+The 12 bugs of class 10 are boxes with no room to spare. They do no harm until the text gets
+longer, so the pictures show only the tight box.
+
+**Choices.**
+
+- Messages use FormatJS. Its ICU format has plural and select rules, which is also what the
+  checker for glued sentences will suggest as the fix.
+- Numbers and dates come from the pinned CLDR data, not from the browser. Chromium has no
+  data for Assamese and Odia, and writes Punjabi dates as "2026 M12 24".
+- Every bug is limited to one language, so the list is an exact answer key.
+- Chromium keeps joined Urdu letters joined when letter-spacing is set, and does not break a
+  Kannada conjunct with `word-break: break-all`. Neither works as a planted bug, so those two
+  use other mistakes.
+
+**What went wrong.** In Urdu sentences the rupee sign jumped to the wrong side of the number.
+Amounts now start with a left-to-right mark. Five planted bugs were hard or
+impossible to see in the first pictures and were changed.
+
+**Not checked.** The translations are machine-made and marked `unreviewed` in
+`apps/bugbazaar/src/messages/reviews.json`.
+
+**Screenshots.** Home in Hindi: [360 light](docs/screenshots/bugbazaar/home-hi-360-light.webp),
+[360 dark](docs/screenshots/bugbazaar/home-hi-360-dark.webp),
+[1440 light](docs/screenshots/bugbazaar/home-hi-1440-light.webp),
+[1440 dark](docs/screenshots/bugbazaar/home-hi-1440-dark.webp). Product in Tamil:
+[360 light](docs/screenshots/bugbazaar/product-ta-360-light.webp),
+[360 dark](docs/screenshots/bugbazaar/product-ta-360-dark.webp),
+[1440 light](docs/screenshots/bugbazaar/product-ta-1440-light.webp),
+[1440 dark](docs/screenshots/bugbazaar/product-ta-1440-dark.webp).
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
    images in `apps/viewer/e2e/__screenshots__`. Later parts build on it.
+2. Ask one fluent reader per language to check `apps/bugbazaar/src/messages/<language>.json`
+   and the picture of that language's planted bugs. Then set the status in `reviews.json`.
+   Name a reader only if they agree.
 
 ## Blocked
 

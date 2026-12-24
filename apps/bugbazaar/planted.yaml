@@ -1,0 +1,910 @@
+# Every bug that is planted in BugBazaar: ten per language, one for each failure class.
+# The shop reads this file to break itself, and `akshar eval` reads it to mark the findings.
+#
+#   class     1 overflow, 2 clipped marks, 3 broken shaping, 4 missing glyphs or fallback,
+#             5 cut inside a syllable, 6 line break inside a syllable, 7 untranslated or mixed text,
+#             8 number, date or money format, 9 glued sentence, 10 no room for longer text
+#   how       the mistake that src/plants/mechanisms.ts makes at this place
+#   also      other classes that the same mistake causes at the same place
+#   profile   the bug shows only with this set of system fonts
+#   mode      the bug shows only in stress text
+#
+# Every other screen is clean. In each language five of the twelve screens have no bug at all;
+# they are listed under `clean`.
+plants:
+  # Hindi
+  - id: hi-01
+    class: 1
+    language: hi
+    route: /profile
+    selector: '[data-i18n="profile.signOut"]'
+    description: 'The button has a fixed width, so the end of the label is cut off.'
+    how: { mechanism: fixed-width, px: 86 }
+  - id: hi-02
+    class: 2
+    language: hi
+    route: /
+    selector: '[data-i18n="home.title"]'
+    description: 'The headline has a line height of 0.9, so vowel signs above the line are cut off.'
+    how: { mechanism: tight-line }
+  - id: hi-03
+    class: 3
+    language: hi
+    route: /product
+    selector: '[data-i18n="p.cabinet.text"]'
+    description: 'The vowel sign ि is typed before its consonant, as in old non-Unicode fonts, so a dotted circle appears.'
+    how: { mechanism: text, text: 'गंभीर संग्रह के िलए चालीस दराज़।' }
+  - id: hi-04
+    class: 4
+    language: hi
+    route: /
+    selector: '[data-i18n="home.offerTitle"]'
+    description: 'The display font has Latin letters only, so the heading falls back to a system font.'
+    how: { mechanism: font, family: "'Bazaar Display', serif" }
+  - id: hi-05
+    class: 5
+    language: hi
+    route: /orders
+    selector: '[data-i18n="p.brooch.name"]'
+    description: 'The name is shortened by counting characters, which cuts the conjunct ब्रो in half.'
+    how: { mechanism: slice, at: 12 }
+  - id: hi-06
+    class: 6
+    language: hi
+    route: /settings
+    selector: '[data-i18n="settings.offers"]'
+    description: 'The label is wrapped after a fixed number of characters, which breaks the conjunct त्पा.'
+    how: { mechanism: hard-wrap, at: [14] }
+  - id: hi-07
+    class: 7
+    language: hi
+    route: /checkout
+    selector: '[data-i18n="checkout.cod"]'
+    description: '"Cash on delivery" was never translated.'
+    how: { mechanism: language, from: en }
+  - id: hi-08
+    class: 8
+    language: hi
+    route: /product
+    selector: '[data-i18n="price.cabinet"]'
+    description: 'The price is grouped in thousands, 145,000, not in lakhs, 1,45,000.'
+    how: { mechanism: number, style: western }
+  - id: hi-09
+    class: 9
+    language: hi
+    route: /cart
+    selector: '[data-i18n="cart.savings"]'
+    description: 'The sentence is glued together from two pieces and an amount, in English word order.'
+    how: { mechanism: concatenated }
+  - id: hi-10
+    class: 10
+    language: hi
+    route: /profile
+    selector: '[data-i18n="profile.edit"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 110 }
+    mode: pseudo
+
+  # Marathi
+  - id: mr-01
+    class: 1
+    language: mr
+    route: /product
+    selector: '[data-i18n="product.buy"]'
+    description: 'The button is too narrow for the label, so it ends in an ellipsis.'
+    how: { mechanism: ellipsis, px: 122 }
+  - id: mr-02
+    class: 2
+    language: mr
+    route: /done
+    selector: '[data-i18n="done.title"]'
+    description: 'The headline has a line height of 0.9, so vowel signs above and below are cut off.'
+    how: { mechanism: tight-line }
+  - id: mr-03
+    class: 3
+    language: mr
+    route: /search
+    selector: '[data-i18n="p.magnifier.text"]'
+    description: 'The web font lost its shaping rules, so conjuncts and vowel signs do not form.'
+    how: { mechanism: font, family: "'Bazaar Plain'" }
+  - id: mr-04
+    class: 4
+    language: mr
+    route: /product
+    selector: '[data-i18n="product.about"]'
+    description: 'The display font has Latin letters only, so the heading falls back to a system font.'
+    how: { mechanism: font, family: "'Bazaar Display', serif" }
+  - id: mr-05
+    class: 5
+    language: mr
+    route: /profile
+    selector: '[data-i18n="profile.address"]'
+    description: 'The address is shortened by counting characters, which cuts the vowel sign off पू.'
+    how: { mechanism: slice, at: 19 }
+  - id: mr-06
+    class: 6
+    language: mr
+    route: /checkout
+    selector: '[data-i18n="checkout.terms"]'
+    description: 'The text is wrapped after a fixed number of characters, which breaks the conjunct म्ही.'
+    how: { mechanism: hard-wrap, at: [15] }
+  - id: mr-07
+    class: 7
+    language: mr
+    route: /product
+    selector: '[data-i18n="product.returns"]'
+    description: 'The return policy was never translated.'
+    how: { mechanism: language, from: en }
+  - id: mr-08
+    class: 8
+    language: mr
+    route: /profile
+    selector: '[data-i18n="profile.pointsValue"]'
+    description: 'The number mixes Devanagari and Latin digits.'
+    how: { mechanism: number, style: mixed-digits }
+  - id: mr-09
+    class: 9
+    language: mr
+    route: /
+    selector: '[data-i18n="home.offerText"]'
+    description: 'The sentence is glued together from two pieces and an amount, in English word order.'
+    how: { mechanism: concatenated }
+  - id: mr-10
+    class: 10
+    language: mr
+    route: /order
+    selector: '[data-i18n="order.invoice"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 163 }
+    mode: pseudo
+
+  # Bengali
+  - id: bn-01
+    class: 1
+    language: bn
+    route: /settings
+    selector: '[data-i18n="settings.save"]'
+    description: 'The button has a fixed width, so the end of the label is cut off.'
+    how: { mechanism: fixed-width, px: 128 }
+  - id: bn-02
+    class: 2
+    language: bn
+    route: /cart
+    selector: '[data-i18n="cart.title"]'
+    description: 'The headline has a fixed height, so the parts below the line are cut off.'
+    how: { mechanism: fixed-height, em: 1.08 }
+  - id: bn-03
+    class: 3
+    language: bn
+    route: /orders
+    selector: '[data-i18n="orders.title"]'
+    description: 'The web font lost its shaping rules, so the reph in র্ডা does not form.'
+    how: { mechanism: font, family: "'Bazaar Plain'" }
+  - id: bn-04
+    class: 4
+    language: bn
+    route: /search
+    selector: '[data-i18n="search.title"]'
+    description: 'The web font was cut down too far and has no ব and ণ, so parts of the headline are in another font.'
+    how: { mechanism: font, family: "'Bazaar Subset', serif" }
+  - id: bn-05
+    class: 5
+    language: bn
+    route: /
+    selector: '[data-i18n="home.letter"]'
+    description: 'The heading is shortened by counting characters, which cuts the vowel sign off চি.'
+    how: { mechanism: slice, at: 27 }
+  - id: bn-06
+    class: 6
+    language: bn
+    route: /product
+    selector: '[data-i18n="p.cabinet.text"]'
+    description: 'The text is wrapped after a fixed number of characters, which breaks the conjunct ল্লি.'
+    how: { mechanism: hard-wrap, at: [21] }
+  - id: bn-07
+    class: 7
+    language: bn
+    route: /settings
+    selector: '[data-i18n="settings.notifications"]'
+    description: 'The heading shows the Hindi translation.'
+    how: { mechanism: language, from: hi }
+  - id: bn-08
+    class: 8
+    language: bn
+    route: /done
+    selector: '[data-i18n="done.arrives"]'
+    description: 'The date is in the US order, month first.'
+    how: { mechanism: date, style: us }
+  - id: bn-09
+    class: 9
+    language: bn
+    route: /product
+    selector: '[data-i18n="product.delivery"]'
+    description: 'The date is glued to the end of the sentence, where Bengali needs it first.'
+    how: { mechanism: concatenated }
+  - id: bn-10
+    class: 10
+    language: bn
+    route: /cart
+    selector: '[data-i18n="cart.remove"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 78 }
+    mode: pseudo
+
+  # Assamese
+  - id: as-01
+    class: 1
+    language: as
+    route: /product
+    selector: '[data-i18n="product.add"]'
+    description: 'The button has a fixed width, so the label runs over its edge.'
+    how: { mechanism: spill, px: 109 }
+  - id: as-02
+    class: 2
+    language: as
+    route: /profile
+    selector: '[data-i18n="profile.title"]'
+    description: 'The headline has a fixed height, so the bottoms of the letters are cut off.'
+    how: { mechanism: fixed-height, em: 1.02 }
+  - id: as-03
+    class: 3
+    language: as
+    route: /order
+    selector: '[data-i18n="order.giftText"]'
+    description: 'A stray space before the vowel sign ি leaves it without a consonant, so a dotted circle appears.'
+    how: { mechanism: text, text: 'শুভ জন্মদিন! আপোনাৰ বাগিচা পখিলাৰে ভৰ ি পৰক।' }
+  - id: as-04
+    class: 4
+    language: as
+    route: /settings
+    selector: '[data-i18n="settings.textSize"]'
+    description: 'The heading relies on system fonts, so a phone without a Bengali-script font shows boxes.'
+    how: { mechanism: font, family: 'system-ui' }
+    profile: low-end-android
+  - id: as-05
+    class: 5
+    language: as
+    route: /cart
+    selector: '[data-i18n="p.scarf.name"]'
+    description: 'The name is shortened by counting characters, which cuts the conjunct স্কা in half.'
+    how: { mechanism: slice, at: 13 }
+  - id: as-06
+    class: 6
+    language: as
+    route: /search
+    selector: '[data-i18n="p.polish.text"]'
+    description: 'The text is wrapped after a fixed number of characters, which breaks the conjunct জ্জ্ব.'
+    how: { mechanism: hard-wrap, at: [26] }
+  - id: as-07
+    class: 7
+    language: as
+    route: /checkout
+    selector: '[data-i18n="checkout.cod"]'
+    description: '"Cash on delivery" was never translated.'
+    how: { mechanism: language, from: en }
+  - id: as-08
+    class: 8
+    language: as
+    route: /cart
+    selector: '[data-i18n="price.total"]'
+    description: 'The rupee sign stands after the amount.'
+    how: { mechanism: number, style: symbol-after }
+  - id: as-09
+    class: 9
+    language: as
+    route: /product
+    selector: '[data-i18n="product.seller"]'
+    description: 'The seller is glued to the end of the sentence, in English word order.'
+    how: { mechanism: concatenated }
+  - id: as-10
+    class: 10
+    language: as
+    route: /settings
+    selector: '[data-i18n="settings.save"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 130 }
+    mode: pseudo
+
+  # Punjabi
+  - id: pa-01
+    class: 1
+    language: pa
+    route: /profile
+    selector: '[data-i18n="profile.signOut"]'
+    description: 'The button has a fixed width, so the label runs over its edge.'
+    how: { mechanism: spill, px: 86 }
+  - id: pa-02
+    class: 2
+    language: pa
+    route: /
+    selector: '[data-i18n="home.offerTitle"]'
+    description: 'The heading has a fixed height, so the vowel signs below the line are cut off.'
+    how: { mechanism: fixed-height, em: 1.1 }
+  - id: pa-03
+    class: 3
+    language: pa
+    route: /done
+    selector: '[data-i18n="done.title"]'
+    description: 'The vowel sign ਿ is typed before its consonant, as in old non-Unicode fonts, so a dotted circle appears.'
+    how: { mechanism: text, text: 'ਧੰਨਵਾਦ, ਤੁਹਾਡਾ ਆਰਡਰ ਹੋ ਿਗਆ ਹੈ' }
+  - id: pa-04
+    class: 4
+    language: pa
+    route: /checkout
+    selector: '[data-i18n="checkout.payment"]'
+    description: 'The display font has Latin letters only, so the heading falls back to a system font.'
+    how: { mechanism: font, family: "'Bazaar Display', serif" }
+  - id: pa-05
+    class: 5
+    language: pa
+    route: /orders
+    selector: '[data-i18n="p.cabinet.name"]'
+    description: 'The name is shortened by counting characters, which cuts the vowel sign off ਰੀ.'
+    how: { mechanism: slice, at: 20 }
+  - id: pa-06
+    class: 6
+    language: pa
+    route: /checkout
+    selector: '[data-i18n="checkout.card"]'
+    description: 'The label is wrapped after a fixed number of characters, which breaks the conjunct ਕ੍ਰੈ.'
+    how: { mechanism: hard-wrap, at: [2] }
+  - id: pa-07
+    class: 7
+    language: pa
+    route: /profile
+    selector: '[data-i18n="profile.points"]'
+    description: '"Reward points" was never translated.'
+    how: { mechanism: language, from: en }
+  - id: pa-08
+    class: 8
+    language: pa
+    route: /orders
+    selector: '[data-i18n="orders.placed"]'
+    description: 'The date is written the way computers store it, 2026-11-18.'
+    how: { mechanism: date, style: iso }
+  - id: pa-09
+    class: 9
+    language: pa
+    route: /search
+    selector: '[data-i18n="search.count"]'
+    description: 'The plural is made by adding an ending to the singular, as English does with "s".'
+    how: { mechanism: concatenated }
+  - id: pa-10
+    class: 10
+    language: pa
+    route: /product
+    selector: '[data-i18n="product.buy"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 90 }
+    mode: pseudo
+
+  # Gujarati
+  - id: gu-01
+    class: 1
+    language: gu
+    route: /profile
+    selector: '[data-i18n="profile.signOut"]'
+    description: 'The button is too narrow for the label, so it ends in an ellipsis.'
+    how: { mechanism: ellipsis, px: 120 }
+  - id: gu-02
+    class: 2
+    language: gu
+    route: /product
+    selector: '[data-i18n="product.about"]'
+    description: 'The heading has a line height of 0.9, so marks above the line are cut off.'
+    how: { mechanism: tight-line }
+  - id: gu-03
+    class: 3
+    language: gu
+    route: /profile
+    selector: '[data-i18n="profile.address"]'
+    description: 'The web font lost its shaping rules, so the conjunct સ્ટે does not form.'
+    how: { mechanism: font, family: "'Bazaar Plain'" }
+  - id: gu-04
+    class: 4
+    language: gu
+    route: /
+    selector: '[data-i18n="home.letter"]'
+    description: 'The web font was cut down too far and has no જ, વ and પ, so parts of the heading are in another font.'
+    how: { mechanism: font, family: "'Bazaar Subset', serif" }
+  - id: gu-05
+    class: 5
+    language: gu
+    route: /order
+    selector: '[data-i18n="order.help"]'
+    description: 'The label is shortened by counting characters, which cuts the syllable ર્ડ in half.'
+    how: { mechanism: slice, at: 5 }
+  - id: gu-06
+    class: 6
+    language: gu
+    route: /
+    selector: '[data-i18n="home.offerText"]'
+    description: 'The text is wrapped after a fixed number of characters, which breaks the syllable ર્ડ.'
+    how: { mechanism: hard-wrap, at: [17] }
+  - id: gu-07
+    class: 7
+    language: gu
+    route: /done
+    selector: '[data-i18n="done.continue"]'
+    description: 'The button shows the Hindi translation.'
+    how: { mechanism: language, from: hi }
+  - id: gu-08
+    class: 8
+    language: gu
+    route: /cart
+    selector: '[data-i18n="price.total"]'
+    description: 'The amount mixes Gujarati and Latin digits.'
+    how: { mechanism: number, style: mixed-digits }
+  - id: gu-09
+    class: 9
+    language: gu
+    route: /cart
+    selector: '[data-i18n="cart.items"]'
+    description: 'The plural is made by adding an ending in brackets to the singular.'
+    how: { mechanism: concatenated }
+  - id: gu-10
+    class: 10
+    language: gu
+    route: /settings
+    selector: '[data-i18n="settings.save"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 130 }
+    mode: pseudo
+
+  # Odia
+  - id: or-01
+    class: 1
+    language: or
+    route: /search
+    selector: '[data-i18n="search.sort"]'
+    description: 'The button has a fixed width, so the end of the label is cut off.'
+    how: { mechanism: fixed-width, px: 108 }
+  - id: or-02
+    class: 2
+    language: or
+    route: /checkout
+    selector: '[data-i18n="checkout.title"]'
+    description: 'The headline has a fixed height, so the bottoms of the letters are cut off.'
+    how: { mechanism: fixed-height, em: 1.02 }
+  - id: or-03
+    class: 3
+    language: or
+    route: /
+    selector: '[data-i18n="home.intro"]'
+    description: 'The vowel sign େ is typed before its consonant, as in old non-Unicode fonts, so a dotted circle appears.'
+    how: { mechanism: text, text: 'େରଶମ, ମହୁ, ଲାଖ ଓ ଉପକରଣ, ଛୋଟ ଜୀବ ଭଲ ପାଉଥିବା ଲୋକଙ୍କ ପାଇଁ।' }
+  - id: or-04
+    class: 4
+    language: or
+    route: /cart
+    selector: '[data-i18n="cart.title"]'
+    description: 'The display font has Latin letters only, so the headline falls back to a system font.'
+    how: { mechanism: font, family: "'Bazaar Display', serif" }
+  - id: or-05
+    class: 5
+    language: or
+    route: /order
+    selector: '[data-i18n="order.giftText"]'
+    description: 'The note is shortened by counting characters, which cuts the conjunct ପ୍ର in half.'
+    how: { mechanism: slice, at: 34 }
+  - id: or-06
+    class: 6
+    language: or
+    route: /search
+    selector: '[data-i18n="p.honey.text"]'
+    description: 'The text is wrapped after a fixed number of characters, which breaks the conjunct ନ୍ଦ.'
+    how: { mechanism: hard-wrap, at: [12] }
+  - id: or-07
+    class: 7
+    language: or
+    route: /cart
+    selector: '[data-i18n="cart.delivery"]'
+    description: '"Delivery" was never translated.'
+    how: { mechanism: language, from: en }
+  - id: or-08
+    class: 8
+    language: or
+    route: /checkout
+    selector: '[data-i18n="price.total"]'
+    description: 'The total is grouped in thousands, 150,540, not in lakhs, 1,50,540.'
+    how: { mechanism: number, style: western }
+  - id: or-09
+    class: 9
+    language: or
+    route: /done
+    selector: '[data-i18n="done.arrives"]'
+    description: 'The date is glued between two pieces, in English word order.'
+    how: { mechanism: concatenated }
+  - id: or-10
+    class: 10
+    language: or
+    route: /orders
+    selector: '[data-i18n="orders.view"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 99 }
+    mode: pseudo
+
+  # Tamil
+  - id: ta-01
+    class: 1
+    language: ta
+    route: /order
+    selector: '[data-i18n="order.help"]'
+    description: 'The button is too narrow for the label, so it ends in an ellipsis.'
+    how: { mechanism: ellipsis, px: 243 }
+  - id: ta-02
+    class: 2
+    language: ta
+    route: /
+    selector: '[data-i18n="home.title"]'
+    description: 'The headline has a fixed height, so everything below the first line is cut off.'
+    how: { mechanism: fixed-height, em: 1.55 }
+  - id: ta-03
+    class: 3
+    language: ta
+    route: /orders
+    selector: '[data-i18n="orders.title"]'
+    description: 'A stray space before the pulli leaves it without a consonant, so a dotted circle appears.'
+    how: { mechanism: text, text: 'உங்கள் ஆர்டர்கள ்' }
+  - id: ta-04
+    class: 4
+    language: ta
+    route: /settings
+    selector: '[data-i18n="settings.title"]'
+    description: 'The web font was cut down too far and has no ப, so two letters are in another font.'
+    how: { mechanism: font, family: "'Bazaar Subset', serif" }
+  - id: ta-05
+    class: 5
+    language: ta
+    route: /product
+    selector: '[data-i18n="product.seller"]'
+    description: 'The seller is shortened by counting characters, which cuts the conjunct க்ஷே in half.'
+    how: { mechanism: slice, at: 12 }
+  - id: ta-06
+    class: 6
+    language: ta
+    route: /search
+    selector: '[data-i18n="p.scarf.text"]'
+    description: 'The text is wrapped after a fixed number of characters, which parts the consonant ந from its vowel sign.'
+    how: { mechanism: hard-wrap, at: [33] }
+    also: [3]
+  - id: ta-07
+    class: 7
+    language: ta
+    route: /profile
+    selector: '[data-i18n="profile.edit"]'
+    description: '"Edit profile" was never translated.'
+    how: { mechanism: language, from: en }
+  - id: ta-08
+    class: 8
+    language: ta
+    route: /profile
+    selector: '[data-i18n="profile.pointsValue"]'
+    description: 'The number is grouped in thousands, 125,400, not in lakhs, 1,25,400.'
+    how: { mechanism: number, style: western }
+  - id: ta-09
+    class: 9
+    language: ta
+    route: /profile
+    selector: '[data-i18n="profile.member"]'
+    description: 'The date is glued to the end of the sentence, in English word order.'
+    how: { mechanism: concatenated }
+  - id: ta-10
+    class: 10
+    language: ta
+    route: /search
+    selector: '[data-i18n="search.sort"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 174 }
+    mode: pseudo
+
+  # Telugu
+  - id: te-01
+    class: 1
+    language: te
+    route: /cart
+    selector: '[data-i18n="cart.remove"]'
+    description: 'The remove buttons have a fixed width, so the label runs over the edge.'
+    how: { mechanism: spill, px: 76 }
+  - id: te-02
+    class: 2
+    language: te
+    route: /search
+    selector: '[data-i18n="search.title"]'
+    description: 'The headline has a line height of 0.9, so letters joined below the line are cut off.'
+    how: { mechanism: tight-line }
+  - id: te-03
+    class: 3
+    language: te
+    route: /product
+    selector: '[data-i18n="p.cabinet.text"]'
+    description: 'The web font lost its shaping rules, so letters do not join below each other.'
+    how: { mechanism: font, family: "'Bazaar Plain'" }
+  - id: te-04
+    class: 4
+    language: te
+    route: /
+    selector: '[data-i18n="home.offerTitle"]'
+    description: 'The heading relies on system fonts, so a phone without a Telugu font shows boxes.'
+    how: { mechanism: font, family: 'system-ui' }
+    profile: low-end-android
+  - id: te-05
+    class: 5
+    language: te
+    route: /settings
+    selector: '[data-i18n="settings.offers"]'
+    description: 'The label is shortened by counting characters, which cuts the conjunct త్త in half.'
+    how: { mechanism: slice, at: 12 }
+  - id: te-06
+    class: 6
+    language: te
+    route: /checkout
+    selector: '[data-i18n="checkout.terms"]'
+    description: 'The text is wrapped after a fixed number of characters, which breaks the conjunct స్తా.'
+    how: { mechanism: hard-wrap, at: [47] }
+  - id: te-07
+    class: 7
+    language: te
+    route: /
+    selector: '[data-i18n="home.letter"]'
+    description: 'The heading of the newsletter was never translated.'
+    how: { mechanism: language, from: en }
+  - id: te-08
+    class: 8
+    language: te
+    route: /settings
+    selector: '[data-i18n="settings.saved"]'
+    description: 'The name of the month is in English.'
+    how: { mechanism: date, style: english-month }
+  - id: te-09
+    class: 9
+    language: te
+    route: /orders
+    selector: '[data-i18n="orders.placed"]'
+    description: 'The date is glued to a label with a colon, in English word order.'
+    how: { mechanism: concatenated }
+  - id: te-10
+    class: 10
+    language: te
+    route: /checkout
+    selector: '[data-i18n="checkout.place"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 117 }
+    mode: pseudo
+
+  # Kannada
+  - id: kn-01
+    class: 1
+    language: kn
+    route: /done
+    selector: '[data-i18n="done.track"]'
+    description: 'The button has a fixed width, so the end of the label is cut off.'
+    how: { mechanism: fixed-width, px: 145 }
+  - id: kn-02
+    class: 2
+    language: kn
+    route: /checkout
+    selector: '[data-i18n="checkout.address"]'
+    description: 'The heading has a fixed height, so the parts below the line are cut off.'
+    how: { mechanism: fixed-height, em: 1.02 }
+  - id: kn-03
+    class: 3
+    language: kn
+    route: /cart
+    selector: '[data-i18n="cart.title"]'
+    description: 'A stray space before the vowel sign ಾ leaves it without a consonant, so a dotted circle appears.'
+    how: { mechanism: text, text: 'ನಿಮ್ಮ ಕ ಾರ್ಟ್' }
+  - id: kn-04
+    class: 4
+    language: kn
+    route: /profile
+    selector: '[data-i18n="profile.addresses"]'
+    description: 'The heading relies on system fonts, so a phone without a Kannada font shows boxes.'
+    how: { mechanism: font, family: 'system-ui' }
+    profile: low-end-android
+  - id: kn-05
+    class: 5
+    language: kn
+    route: /search
+    selector: '[data-i18n="p.cabinet.name"]'
+    description: 'The name is shortened by counting characters, which cuts the vowel sign off ಟು.'
+    how: { mechanism: slice, at: 13 }
+  - id: kn-06
+    class: 6
+    language: kn
+    route: /search
+    selector: '[data-i18n="p.polish.text"]'
+    description: 'The text is wrapped after a fixed number of characters, which breaks the conjunct ರ್ಷ.'
+    how: { mechanism: hard-wrap, at: [22] }
+  - id: kn-07
+    class: 7
+    language: kn
+    route: /order
+    selector: '[data-i18n="order.out"]'
+    description: '"Out for delivery" was never translated.'
+    how: { mechanism: language, from: en }
+  - id: kn-08
+    class: 8
+    language: kn
+    route: /product
+    selector: '[data-i18n="product.delivery"]'
+    description: 'The date mixes Kannada and Latin digits.'
+    how: { mechanism: date, style: mixed-digits }
+  - id: kn-09
+    class: 9
+    language: kn
+    route: /order
+    selector: '[data-i18n="order.title"]'
+    description: 'The headline is glued together from three pieces without a space, so letters of two words join.'
+    how: { mechanism: concatenated }
+  - id: kn-10
+    class: 10
+    language: kn
+    route: /profile
+    selector: '[data-i18n="profile.edit"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 144 }
+    mode: pseudo
+
+  # Malayalam
+  - id: ml-01
+    class: 1
+    language: ml
+    route: /
+    selector: '[data-i18n="home.shopAll"]'
+    description: 'The button is too narrow for the label, so it ends in an ellipsis.'
+    how: { mechanism: ellipsis, px: 130 }
+  - id: ml-02
+    class: 2
+    language: ml
+    route: /product
+    selector: '[data-i18n="product.add"]'
+    description: 'The button has a fixed height, so the bottoms of the letters are cut off.'
+    how: { mechanism: fixed-height, em: 1.25 }
+  - id: ml-03
+    class: 3
+    language: ml
+    route: /done
+    selector: '[data-i18n="done.title"]'
+    description: 'The web font lost its shaping rules, so conjuncts do not form.'
+    how: { mechanism: font, family: "'Bazaar Plain'" }
+  - id: ml-04
+    class: 4
+    language: ml
+    route: /order
+    selector: '[data-i18n="order.gift"]'
+    description: 'The heading relies on system fonts, so a phone without a Malayalam font shows boxes.'
+    how: { mechanism: font, family: 'system-ui' }
+    profile: low-end-android
+  - id: ml-05
+    class: 5
+    language: ml
+    route: /orders
+    selector: '[data-i18n="p.brooch.name"]'
+    description: 'The name is shortened by counting characters, which cuts the conjunct ബ്രൂ in half.'
+    how: { mechanism: slice, at: 12 }
+  - id: ml-06
+    class: 6
+    language: ml
+    route: /order
+    selector: '[data-i18n="order.giftText"]'
+    description: 'The note is wrapped after a fixed number of characters, which breaks the conjunct ങ്ങ.'
+    how: { mechanism: hard-wrap, at: [19] }
+  - id: ml-07
+    class: 7
+    language: ml
+    route: /cart
+    selector: '[data-i18n="cart.quantity"]'
+    description: '"Quantity" was never translated.'
+    how: { mechanism: language, from: en }
+  - id: ml-08
+    class: 8
+    language: ml
+    route: /cart
+    selector: '[data-i18n="price.total"]'
+    description: 'The rupee sign stands after the amount.'
+    how: { mechanism: number, style: symbol-after }
+  - id: ml-09
+    class: 9
+    language: ml
+    route: /settings
+    selector: '[data-i18n="settings.saved"]'
+    description: 'The date is glued between two pieces, in English word order.'
+    how: { mechanism: concatenated }
+  - id: ml-10
+    class: 10
+    language: ml
+    route: /orders
+    selector: '[data-i18n="orders.view"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 153 }
+    mode: pseudo
+
+  # Urdu
+  - id: ur-01
+    class: 1
+    language: ur
+    route: /search
+    selector: '[data-i18n="search.sort"]'
+    description: 'The button has a fixed width, so the end of the label is cut off.'
+    how: { mechanism: fixed-width, px: 108 }
+  - id: ur-02
+    class: 2
+    language: ur
+    route: /
+    selector: '[data-i18n="home.title"]'
+    description: 'The headline has a fixed height, so the letters are cut off.'
+    how: { mechanism: fixed-height, em: 1.7 }
+  - id: ur-03
+    class: 3
+    language: ur
+    route: /orders
+    selector: '[data-i18n="orders.title"]'
+    description: 'The text is stored as separate letter forms, as in text copied from a PDF, so the letters do not join.'
+    how: { mechanism: text, text: 'ﺁﭖ ﮎﮮ ﺁﺭﮈﺭ' }
+    also: [4]
+  - id: ur-04
+    class: 4
+    language: ur
+    route: /product
+    selector: '[data-i18n="product.about"]'
+    description: 'The display font has Latin letters only, so the heading falls back to a system font.'
+    how: { mechanism: font, family: "'Bazaar Display', serif" }
+  - id: ur-05
+    class: 5
+    language: ur
+    route: /settings
+    selector: '[data-i18n="settings.notifications"]'
+    description: 'The heading is shortened by counting characters, which cuts the joined letters لا in half.'
+    how: { mechanism: slice, at: 3 }
+  - id: ur-06
+    class: 6
+    language: ur
+    route: /profile
+    selector: '[data-i18n="profile.address"]'
+    description: 'The address is wrapped after a fixed number of characters, which breaks a joined word.'
+    how: { mechanism: hard-wrap, at: [7] }
+  - id: ur-07
+    class: 7
+    language: ur
+    route: /search
+    selector: '[data-i18n="search.food"]'
+    description: '"Food" was never translated.'
+    how: { mechanism: language, from: en }
+  - id: ur-08
+    class: 8
+    language: ur
+    route: /profile
+    selector: '[data-i18n="profile.member"]'
+    description: 'The date is in the US order, month first.'
+    how: { mechanism: date, style: us }
+  - id: ur-09
+    class: 9
+    language: ur
+    route: /product
+    selector: '[data-i18n="product.reviews"]'
+    description: 'The plural is made by adding an ending to the singular, as English does with "s".'
+    how: { mechanism: concatenated }
+  - id: ur-10
+    class: 10
+    language: ur
+    route: /checkout
+    selector: '[data-i18n="checkout.place"]'
+    description: 'The button has a fixed width with almost no room to spare.'
+    how: { mechanism: tight-box, px: 112 }
+    mode: pseudo
+
+# Screens without a bug, per language.
+clean:
+  hi: [/search, /search/none, /cart/empty, /done, /order]
+  mr: [/search/none, /cart, /cart/empty, /orders, /settings]
+  bn: [/search/none, /cart/empty, /checkout, /profile, /order]
+  as: [/, /search/none, /cart/empty, /done, /orders]
+  or: [/search/none, /product, /cart/empty, /profile, /settings]
+  pa: [/search/none, /cart, /cart/empty, /order, /settings]
+  gu: [/search, /search/none, /cart/empty, /checkout, /orders]
+  ta: [/search/none, /cart, /cart/empty, /checkout, /done]
+  te: [/search/none, /cart/empty, /done, /profile, /order]
+  kn: [/, /search/none, /cart/empty, /orders, /settings]
+  ml: [/search, /search/none, /cart/empty, /checkout, /profile]
+  ur: [/search/none, /cart, /cart/empty, /done, /order]

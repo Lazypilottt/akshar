@@ -3,6 +3,8 @@ import { VERSIONS } from './sources';
 import { emit, readCache } from './lib';
 
 const LANGUAGES = ['en', 'hi', 'mr', 'bn', 'as', 'pa', 'gu', 'or', 'ta', 'te', 'kn', 'ml', 'ur'];
+/** Languages whose CLDR entry for India differs from the default. */
+const REGIONAL = new Set(['bn', 'ur']);
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- untyped upstream JSON */
 const systems = JSON.parse(readCache('cldr/numberingSystems.json')).supplemental.numberingSystems;
@@ -17,6 +19,10 @@ const locales = Object.fromEntries(
     const symbols = numbers[`symbols-numberSystem-${system}`];
     const months = (context: string, width: string) => values(calendar.months[context][width]);
     const pattern = (style: any): string => (typeof style === 'string' ? style : style._value);
+    const india = REGIONAL.has(lang)
+      ? JSON.parse(readCache(`cldr/${lang}-IN/numbers.json`)).main[`${lang}-IN`].numbers
+      : numbers;
+    const indiaSystem: string = india.defaultNumberingSystem;
     return [
       lang,
       {
@@ -26,6 +32,11 @@ const locales = Object.fromEntries(
         group: symbols.group as string,
         decimalPattern: numbers[`decimalFormats-numberSystem-${system}`].standard as string,
         currencyPattern: numbers[`currencyFormats-numberSystem-${system}`].standard as string,
+        india: {
+          numberingSystem: indiaSystem,
+          decimalPattern: india[`decimalFormats-numberSystem-${indiaSystem}`].standard as string,
+          currencyPattern: india[`currencyFormats-numberSystem-${indiaSystem}`].standard as string,
+        },
         dateFormats: Object.fromEntries(
           ['full', 'long', 'medium', 'short'].map((w) => [w, pattern(calendar.dateFormats[w])]),
         ),
@@ -67,6 +78,8 @@ export interface LocaleFormats {
   group: string;
   decimalPattern: string;
   currencyPattern: string;
+  /** The same settings for the language as used in India. */
+  india: { numberingSystem: string; decimalPattern: string; currencyPattern: string };
   dateFormats: Record<string, string>;
   months: { wide: readonly string[]; abbreviated: readonly string[] };
 }

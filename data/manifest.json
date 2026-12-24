@@ -308,6 +308,20 @@
       "bytes": 19582
     },
     {
+      "path": "cldr/bn-IN/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/bn-IN/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "7ecf52d4bf80bde317f6a01506bef0ea5a5354ab2c1fc17ca5ba44157679cafc",
+      "bytes": 18047
+    },
+    {
+      "path": "cldr/ur-IN/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/ur-IN/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "d8d4acae48bb1dd1466234cb43238282b8908d3c2f30eb1d963ba64e2cd8a5b9",
+      "bytes": 17025
+    },
+    {
       "path": "fonts/NotoSans-Regular.ttf",
       "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf",
       "licence": "OFL-1.1",
@@ -467,6 +481,146 @@
       "licence": "OFL-1.1",
       "sha256": "65b5e2b2c4a1fba9ae8be1f026cb35b03dcb8886d9b2a4147054fde12f7e767d",
       "bytes": 596428
+    },
+    {
+      "path": "fonts/NotoSerifDevanagari-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifDevanagari/hinted/ttf/NotoSerifDevanagari-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "0544878a7b09ea1dc16d9de1f7a1f8cf82beb255d66a287712bb05a24336bcc0",
+      "bytes": 298840
+    },
+    {
+      "path": "fonts/NotoSerifBengali-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifBengali/hinted/ttf/NotoSerifBengali-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "7a5a625899a77187518b46a9c9c174671a8b740cdbd88cd2d01766598e8cf6f2",
+      "bytes": 317612
+    },
+    {
+      "path": "fonts/NotoSerifGurmukhi-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifGurmukhi/hinted/ttf/NotoSerifGurmukhi-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "0a52407c35233c61305d64f5e7ca9e8113a1addc5141edc93dbd4837935f0e79",
+      "bytes": 54256
+    },
+    {
+      "path": "fonts/NotoSerifGujarati-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifGujarati/hinted/ttf/NotoSerifGujarati-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "85e32eec27cb59cb92e006f0d244241835cc341d51c87405c4796f4fe929c35c",
+      "bytes": 148572
+    },
+    {
+      "path": "fonts/NotoSerifOriya-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifOriya/hinted/ttf/NotoSerifOriya-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "a590010d4a5033daf5ec0e9a6c83eea879d9778767966bee8235ae10cdd468ef",
+      "bytes": 147812
+    },
+    {
+      "path": "fonts/NotoSerifTamil-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifTamil/hinted/ttf/NotoSerifTamil-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "0b3f994281fa5777e5a6fdefa51f0a98cf9b7ea3c25ccf7d448af5f1958fe0eb",
+      "bytes": 78376
+    },
+    {
+      "path": "fonts/NotoSerifTelugu-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifTelugu/hinted/ttf/NotoSerifTelugu-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "c3e590deff913f4e38803238c4508bed2e65dcb6759fe6c484362e839b26d7b1",
+      "bytes": 331876
+    },
+    {
+      "path": "fonts/NotoSerifKannada-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifKannada/hinted/ttf/NotoSerifKannada-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "1286a1fd0bad103672bbd9783c227cf806603dd744502b706f7a01f33345e424",
+      "bytes": 180648
+    },
+    {
+      "path": "fonts/NotoSerifMalayalam-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifMalayalam/hinted/ttf/NotoSerifMalayalam-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "a1f0d204ccb42fb22ee9f81d3b316b5b058891864bf9f3f5b2e16b2adf54f249",
+      "bytes": 113036
+    },
+    {
+      "path": "fonts/NotoNaskhArabic-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoNaskhArabic/hinted/ttf/NotoNaskhArabic-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "04017b0ccdd1156dcde3bc386734c1b03165261762f16a025c8afc9088ae76e9",
+      "bytes": 279468
+    },
+    {
+      "path": "fonts/NotoSerifDevanagari-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifDevanagari/hinted/ttf/NotoSerifDevanagari-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "e272d11d271c61a8d5d0f65764fd368ae53b9f9dabcce244a8941aa8f32ccc70",
+      "bytes": 280180
+    },
+    {
+      "path": "fonts/NotoSerifBengali-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifBengali/hinted/ttf/NotoSerifBengali-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "c1743dce480147e4563e479ddc31d5ff6544372437428622a54c7c867c50f55b",
+      "bytes": 324020
+    },
+    {
+      "path": "fonts/NotoSerifGurmukhi-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifGurmukhi/hinted/ttf/NotoSerifGurmukhi-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "5ef2d04a6d6fd22959989d14148dcf0ffbb970cc35e6316ba63cd5c146f32667",
+      "bytes": 53316
+    },
+    {
+      "path": "fonts/NotoSerifGujarati-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifGujarati/hinted/ttf/NotoSerifGujarati-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "b8961ff6faf8e5561e3d0109953c4a9798e9bb8e8d48f66c3d1ef038fe45c940",
+      "bytes": 146056
+    },
+    {
+      "path": "fonts/NotoSerifOriya-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifOriya/hinted/ttf/NotoSerifOriya-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "c674ab8038d1e51e783fdd7192fd39ae8a2aa48701589955bdabd627c0c3eb13",
+      "bytes": 148896
+    },
+    {
+      "path": "fonts/NotoSerifTamil-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifTamil/hinted/ttf/NotoSerifTamil-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "8a8cb015a3afec2998e01aabcb42fb365994132d95dbc2150208b4fefd8dc2e4",
+      "bytes": 79476
+    },
+    {
+      "path": "fonts/NotoSerifTelugu-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifTelugu/hinted/ttf/NotoSerifTelugu-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "2b376e0351fb140f2edad9c54e8977f4f1effc4fe72443e152b3f6ad392c6f5f",
+      "bytes": 311724
+    },
+    {
+      "path": "fonts/NotoSerifKannada-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifKannada/hinted/ttf/NotoSerifKannada-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "95a78c95359dc59b9ec56bdc5bdf8a9642394d2ef87ded945fb3885893b3eac6",
+      "bytes": 194376
+    },
+    {
+      "path": "fonts/NotoSerifMalayalam-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerifMalayalam/hinted/ttf/NotoSerifMalayalam-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "45c34ac8c169a37a4fbb5b8fbf507def328bbf36180b08095726d460d577ec1d",
+      "bytes": 111872
+    },
+    {
+      "path": "fonts/NotoNaskhArabic-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoNaskhArabic/hinted/ttf/NotoNaskhArabic-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "6f0a92031367b2f5a2078fe9d24f3433122b61a0bad57c423aad8f3c39aa2e6e",
+      "bytes": 247336
     },
     {
       "path": "corpus/mediawiki/en.json",

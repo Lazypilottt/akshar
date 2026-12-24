@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DIGITS, LOCALES } from '../src/generated/cldr';
-import { getLanguage, LANGUAGES } from '../src';
+import { DIGITS, getLanguage, LANGUAGES, LOCALES } from '../src';
 
 describe('language list', () => {
   it('covers 12 languages in 10 scripts', () => {

@@ -24,9 +24,12 @@
     "size": "size-limit",
     "lighthouse": "tsx scripts/lighthouse.ts apps/viewer/dist",
     "test:stories": "playwright test --project stories",
-    "test:viewer": "playwright test --project viewer"
+    "test:viewer": "playwright test --project viewer",
+    "test:bugbazaar": "playwright test --project bugbazaar"
   },
   "devDependencies": {
+    "@akshar/capture": "workspace:*",
+    "@akshar/script": "workspace:*",
     "@axe-core/playwright": "^4.14.1",
     "@changesets/cli": "^3.2.0",
     "@eslint/js": "^9.39.5",

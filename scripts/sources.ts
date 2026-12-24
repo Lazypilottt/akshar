@@ -47,6 +47,20 @@ const FONTS = [
   'NotoNastaliqUrdu',
 ];
 
+/** Serif companions stand in for the fonts a system falls back to when a web font fails. */
+const FALLBACK_FONTS = [
+  'NotoSerifDevanagari',
+  'NotoSerifBengali',
+  'NotoSerifGurmukhi',
+  'NotoSerifGujarati',
+  'NotoSerifOriya',
+  'NotoSerifTamil',
+  'NotoSerifTelugu',
+  'NotoSerifKannada',
+  'NotoSerifMalayalam',
+  'NotoNaskhArabic',
+];
+
 const ucd = (name: string, from = `${UCD}/${name}`): Source => ({
   path: `ucd/${name.split('/').at(-1)}`,
   url: from,
@@ -97,8 +111,16 @@ export const SOURCES: Source[] = [
       licence: 'Unicode-3.0',
     },
   ]),
+  // India's own number formats, where they differ from the language's default.
+  ...['bn-IN', 'ur-IN'].map((locale) => ({
+    path: `cldr/${locale}/numbers.json`,
+    url: `${CLDR}/cldr-numbers-full/main/${locale}/numbers.json`,
+    licence: 'Unicode-3.0',
+  })),
   ...FONTS.flatMap((family) => [font(family, 'Regular'), font(family, 'Bold')]),
   font('NotoSansMono', 'Regular'),
+  ...FALLBACK_FONTS.map((family) => font(family, 'Bold')),
+  ...FALLBACK_FONTS.map((family) => font(family, 'Regular')),
   ...WITH_ENGLISH.map((lang) => ({
     path: `corpus/mediawiki/${lang}.json`,
     url: `${MEDIAWIKI}/languages/i18n/${lang}.json`,

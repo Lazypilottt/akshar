@@ -24,13 +24,13 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
-  viewer:
-    name: Viewer (${{ matrix.part }})
+  browser:
+    name: Browser tests (${{ matrix.part }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        part: [stories, app]
+        part: [stories, viewer, bugbazaar]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -39,12 +39,16 @@ jobs:
       - run: pnpm build:fonts
       - if: matrix.part == 'stories'
         run: pnpm build:stories && pnpm test:stories
-      - if: matrix.part == 'app'
+      - if: matrix.part == 'viewer'
         run: |
           pnpm --filter @akshar/viewer build
           pnpm size
           pnpm test:viewer
           pnpm lighthouse
+      - if: matrix.part == 'bugbazaar'
+        run: |
+          pnpm --filter @akshar/bugbazaar build
+          pnpm test:bugbazaar
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

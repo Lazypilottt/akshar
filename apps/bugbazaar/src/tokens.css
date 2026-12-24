@@ -1,0 +1,86 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f1f5f0, #0e1411);
+  --card: light-dark(#ffffff, #17201b);
+  --well: light-dark(#e4ebe4, #0a0f0c);
+  --line: light-dark(#d2dcd3, #2a3830);
+  --line-strong: light-dark(#76877c, #71857a);
+  --ink: light-dark(#17211c, #e9f0ea);
+  --ink-soft: light-dark(#4a5a51, #aabbb0);
+  --leaf: light-dark(#0b5d42, #84dbb3);
+  --leaf-strong: light-dark(#07412e, #a9ebcc);
+  --leaf-soft: light-dark(#d6ebe0, #143c2d);
+  --on-leaf: light-dark(#ffffff, #06241a);
+  --lac: light-dark(#a3213a, #ff9ba8);
+  --lac-soft: light-dark(#f9e1e4, #451720);
+
+  /* Picture backgrounds; the drawings use the same fixed inks in both themes. */
+  --tile-1: light-dark(#f3c95f, #b98a1d);
+  --tile-2: light-dark(#a9d3c0, #3c7a61);
+  --tile-3: light-dark(#eda79c, #a8564a);
+  --tile-4: light-dark(#a8c4e6, #41648f);
+  --draw-ink: #1c2a24;
+  --draw-paper: #fdfbf4;
+  --draw-leaf: #0f7a56;
+  --draw-lac: #b8293f;
+  --draw-gold: #e7a92f;
+
+  --font:
+    'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Gurmukhi',
+    'Noto Sans Gujarati', 'Noto Sans Oriya', 'Noto Sans Tamil', 'Noto Sans Telugu',
+    'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Nastaliq Urdu', 'Noto Sans Fallback',
+    sans-serif;
+  --size-s: 0.875rem;
+  --size-m: 1rem;
+  --size-l: 1.25rem;
+  --size-xl: clamp(1.625rem, 1.2rem + 2vw, 2.5rem);
+  --lead: 1.5;
+  --lead-tight: 1.25;
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s6: 1.5rem;
+  --s8: 2rem;
+  --s12: 3rem;
+  --control: 2.75rem;
+  --tile: 11rem;
+  --thumb: 5rem;
+  --page-width: 70rem;
+  --radius: 0.75rem;
+  --radius-s: 0.375rem;
+  --round: 999px;
+  --hair: 1px;
+  --ring: 3px;
+  --shadow: 0 1px 3px light-dark(rgb(20 40 30 / 12%), rgb(0 0 0 / 40%));
+  --fast: 120ms;
+}
+
+/* Marks above and below the line need more room than Latin letters do. */
+:root:is(
+  :lang(hi),
+  :lang(mr),
+  :lang(bn),
+  :lang(as),
+  :lang(pa),
+  :lang(gu),
+  :lang(or),
+  :lang(ta),
+  :lang(te),
+  :lang(kn),
+  :lang(ml)
+) {
+  --lead: 1.75;
+  --lead-tight: 1.55;
+}
+
+:root:lang(ur) {
+  --lead: 2.6;
+  --lead-tight: 2.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fast: 0ms;
+  }
+}

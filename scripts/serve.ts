@@ -1,4 +1,7 @@
-/** A small static file server for tests and local reports: tsx scripts/serve.ts <folder> [port] */
+/**
+ * A small static file server for tests and local reports: tsx scripts/serve.ts <folder> [port] [--spa]
+ * With --spa, addresses that are not files open index.html, for apps with their own router.
+ */
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -16,6 +19,7 @@ const TYPES: Record<string, string> = {
   '.ttf': 'font/ttf',
   '.wasm': 'application/wasm',
 };
+const spa = process.argv.includes('--spa');
 const folder = resolve(process.argv[2] ?? '.');
 const port = Number(process.argv[3] ?? 4800);
 
@@ -26,6 +30,9 @@ createServer((request, response) => {
     if (statSync(file).isDirectory()) file = join(file, 'index.html');
     statSync(file);
   } catch {
+    file = spa && !extname(path) ? join(folder, 'index.html') : '';
+  }
+  if (!file) {
     response.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
     return;
   }

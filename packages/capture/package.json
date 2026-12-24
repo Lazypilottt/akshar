@@ -1,0 +1,16 @@
+{
+  "name": "@akshar/capture",
+  "version": "0.0.0",
+  "description": "Opens every screen of an app in every language and records what the browser drew",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@akshar/script": "workspace:*"
+  }
+}
