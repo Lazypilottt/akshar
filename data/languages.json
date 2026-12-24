@@ -1,0 +1,112 @@
+{
+  "languages": [
+    {
+      "code": "hi",
+      "name": "Hindi",
+      "nativeName": "हिन्दी",
+      "script": "Deva",
+      "direction": "ltr",
+      "font": "Noto Sans Devanagari",
+      "digits": "latn"
+    },
+    {
+      "code": "mr",
+      "name": "Marathi",
+      "nativeName": "मराठी",
+      "script": "Deva",
+      "direction": "ltr",
+      "font": "Noto Sans Devanagari",
+      "digits": "deva"
+    },
+    {
+      "code": "bn",
+      "name": "Bengali",
+      "nativeName": "বাংলা",
+      "script": "Beng",
+      "direction": "ltr",
+      "font": "Noto Sans Bengali",
+      "digits": "beng"
+    },
+    {
+      "code": "as",
+      "name": "Assamese",
+      "nativeName": "অসমীয়া",
+      "script": "Beng",
+      "direction": "ltr",
+      "font": "Noto Sans Bengali",
+      "digits": "beng"
+    },
+    {
+      "code": "pa",
+      "name": "Punjabi",
+      "nativeName": "ਪੰਜਾਬੀ",
+      "script": "Guru",
+      "direction": "ltr",
+      "font": "Noto Sans Gurmukhi",
+      "digits": "latn"
+    },
+    {
+      "code": "gu",
+      "name": "Gujarati",
+      "nativeName": "ગુજરાતી",
+      "script": "Gujr",
+      "direction": "ltr",
+      "font": "Noto Sans Gujarati",
+      "digits": "latn"
+    },
+    {
+      "code": "or",
+      "name": "Odia",
+      "nativeName": "ଓଡ଼ିଆ",
+      "script": "Orya",
+      "direction": "ltr",
+      "font": "Noto Sans Oriya",
+      "digits": "latn"
+    },
+    {
+      "code": "ta",
+      "name": "Tamil",
+      "nativeName": "தமிழ்",
+      "script": "Taml",
+      "direction": "ltr",
+      "font": "Noto Sans Tamil",
+      "digits": "latn"
+    },
+    {
+      "code": "te",
+      "name": "Telugu",
+      "nativeName": "తెలుగు",
+      "script": "Telu",
+      "direction": "ltr",
+      "font": "Noto Sans Telugu",
+      "digits": "latn"
+    },
+    {
+      "code": "kn",
+      "name": "Kannada",
+      "nativeName": "ಕನ್ನಡ",
+      "script": "Knda",
+      "direction": "ltr",
+      "font": "Noto Sans Kannada",
+      "digits": "latn"
+    },
+    {
+      "code": "ml",
+      "name": "Malayalam",
+      "nativeName": "മലയാളം",
+      "script": "Mlym",
+      "direction": "ltr",
+      "font": "Noto Sans Malayalam",
+      "digits": "latn"
+    },
+    {
+      "code": "ur",
+      "name": "Urdu",
+      "nativeName": "اردو",
+      "script": "Arab",
+      "direction": "rtl",
+      "font": "Noto Nastaliq Urdu",
+      "digits": "latn"
+    }
+  ]
+}

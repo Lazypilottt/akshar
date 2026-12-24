@@ -1,0 +1,563 @@
+{
+  "versions": {
+    "unicode": "18.0.0",
+    "cldr": "49.1.0",
+    "noto": "noto-monthly-release-2026.12.01",
+    "mediawiki": "1.46.0"
+  },
+  "files": [
+    {
+      "path": "ucd/GraphemeBreakProperty.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/data/ucd/dev/auxiliary/GraphemeBreakProperty.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "0839dcb79e4ac639ecd538b1abf7c9d22e3f9dd265b7e182d33627aa4d75b45a",
+      "bytes": 100009
+    },
+    {
+      "path": "ucd/GraphemeBreakTest.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/data/ucd/dev/auxiliary/GraphemeBreakTest.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "b0cf047ee94485bbdc846de2b902f5f8a815f6b674f9d04223cddadd91c9df31",
+      "bytes": 137090
+    },
+    {
+      "path": "ucd/IndicSyllabicCategory.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/data/ucd/dev/IndicSyllabicCategory.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "a2b3aacf6b3e7bad4ca351ef985d9543825e20280ff280c25f646d9bc4ce304c",
+      "bytes": 86842
+    },
+    {
+      "path": "ucd/IndicPositionalCategory.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/data/ucd/dev/IndicPositionalCategory.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "c9ad44d267c317ee0e1ec66cbd4d15033c2964f905d11fc8905915f9a5a9ae52",
+      "bytes": 52327
+    },
+    {
+      "path": "ucd/Scripts.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/data/ucd/dev/Scripts.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "0071fd81b6aeae25f6e8bce8efec3066a6476a91b49bdb2f52dc76e817862a6a",
+      "bytes": 196089
+    },
+    {
+      "path": "ucd/ScriptExtensions.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/data/ucd/dev/ScriptExtensions.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "5c9d34a922f687726f2a8bcf57d49f905987e51f1b21b58c95a00fbe255cec23",
+      "bytes": 21145
+    },
+    {
+      "path": "ucd/PropertyValueAliases.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/data/ucd/dev/PropertyValueAliases.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "06c4c8eaf7b0bf34abe73b113da1215bd784ac254d4c223600b90267caa4bbbd",
+      "bytes": 83536
+    },
+    {
+      "path": "ucd/DerivedCoreProperties.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/data/ucd/dev/DerivedCoreProperties.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "09c928886a178fcafd93c29e4bd59073a058e5a100b716d425cb563ab50f68c9",
+      "bytes": 1159889
+    },
+    {
+      "path": "ucd/emoji-data.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/data/ucd/dev/emoji/emoji-data.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "80d00f8e616a0ef27fd6b8de3b758c06383b5d917e2977709578e68baf733bf1",
+      "bytes": 108719
+    },
+    {
+      "path": "ucd/Segmenter-18.0.0.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/src/main/resources/org/unicode/tools/Segmenter-dev.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "626786205ac98ee80d76d14fcc4336be82c09f5df351c1791f26429f381cfba4",
+      "bytes": 16665
+    },
+    {
+      "path": "ucd/TestSegmenter-Bengali.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/src/test/resources/org/unicode/unittest/testData/TestSegmenter-Bengali.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "05f8ed36d7dbecbb374dbc26b5b2e9504db0d074acbe2eab6be3ec73ea97167e",
+      "bytes": 1679
+    },
+    {
+      "path": "ucd/TestSegmenter-Devanagari.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/src/test/resources/org/unicode/unittest/testData/TestSegmenter-Devanagari.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "6fd6c09fbfcbe81d52d9426842f4da9797256aec97b3f2d931f0824a1b1c050e",
+      "bytes": 6902
+    },
+    {
+      "path": "ucd/TestSegmenter-Gujarati.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/src/test/resources/org/unicode/unittest/testData/TestSegmenter-Gujarati.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "5fa24d7e91d6e5483dfd82516878750cb0e9db28373903fb83a23ca91a697484",
+      "bytes": 2143
+    },
+    {
+      "path": "ucd/TestSegmenter-Malayalam.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/src/test/resources/org/unicode/unittest/testData/TestSegmenter-Malayalam.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "8791c35fe55901a4cde60cad1af18e4411444a1aeeb0ca1d645d3bcdfc69f594",
+      "bytes": 1193
+    },
+    {
+      "path": "ucd/TestSegmenter-Odia.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/src/test/resources/org/unicode/unittest/testData/TestSegmenter-Odia.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "f4a0a0a705efd68de0766e57c9483748685d63f6fbcae36b157024b573f5c11f",
+      "bytes": 1712
+    },
+    {
+      "path": "ucd/TestSegmenter-Telugu.txt",
+      "url": "https://raw.githubusercontent.com/unicode-org/unicodetools/final-18.0-20260916/unicodetools/src/test/resources/org/unicode/unittest/testData/TestSegmenter-Telugu.txt",
+      "licence": "Unicode-3.0",
+      "sha256": "62092744ff651a9e5c0907beb9242558e144d6b8aa23ef68b625e887b4fe9aeb",
+      "bytes": 1959
+    },
+    {
+      "path": "cldr/numberingSystems.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-core/supplemental/numberingSystems.json",
+      "licence": "Unicode-3.0",
+      "sha256": "4ad27e2439638ffb5344772c8d3dc8502c94f3c898b9bf9ce1a2fe092ce082d8",
+      "bytes": 10695
+    },
+    {
+      "path": "cldr/en/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/en/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "8312505947caceb68a3d5d61084902ee82abb2d1a7da2e8b81a6926ce8a1940e",
+      "bytes": 8089
+    },
+    {
+      "path": "cldr/en/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/en/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "af4b5ba655c60273905d86bdd45dae8c75e991ad54878add76cee0b420294f94",
+      "bytes": 20994
+    },
+    {
+      "path": "cldr/hi/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/hi/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "8aa092c2e983e0c3d9deb5d6f95ed61f0070557a8ac7045e2bba7f93013d0efc",
+      "bytes": 17376
+    },
+    {
+      "path": "cldr/hi/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/hi/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "0276b7a5905fec5f380bcb22f746081e0240a452a8b6035c802da823a8d0b819",
+      "bytes": 20401
+    },
+    {
+      "path": "cldr/mr/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/mr/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "05f1a4799c698e858d0c22b8879c39e7ed1155bd9494994e6404ef23cc843111",
+      "bytes": 18096
+    },
+    {
+      "path": "cldr/mr/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/mr/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "e93aced94715a19c01cafecef89846da9fcb980703419cf04c5ed6fa9348b16c",
+      "bytes": 20953
+    },
+    {
+      "path": "cldr/bn/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/bn/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "98a625e83661664103705ec32cd36867b77e9dc44f93bfed1b5e387b3c7111ce",
+      "bytes": 18128
+    },
+    {
+      "path": "cldr/bn/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/bn/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "fea291cc4c1d433abec9bfa4458420d16889fe199797405d3da7392dc2768308",
+      "bytes": 20952
+    },
+    {
+      "path": "cldr/as/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/as/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "00667171bd67e94c2ed5e58eecef1aaad7accb428013edc006e9db3bca12c88f",
+      "bytes": 14523
+    },
+    {
+      "path": "cldr/as/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/as/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "91f084017f8727170efbd0137ed1595970f7b176b277e610ae485a3018224d73",
+      "bytes": 19489
+    },
+    {
+      "path": "cldr/pa/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/pa/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "cd4a91c96f3c63f5852701057f6a8ddf78b6b96013e9e3e1797178773e6e8a40",
+      "bytes": 17387
+    },
+    {
+      "path": "cldr/pa/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/pa/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "12e85935e8bb03b5bc744ea53de6e73f25ad691e87c53bacbf5992bfca389a84",
+      "bytes": 20195
+    },
+    {
+      "path": "cldr/gu/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/gu/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "7a87464916a5e07e8be2de3264677402e113dae963d290c9ff3bce548a9a55a4",
+      "bytes": 18580
+    },
+    {
+      "path": "cldr/gu/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/gu/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "d091f340d9b648f43e027c2c8e11074cb76fac7c92540b6d23a2d27b727dd59e",
+      "bytes": 20303
+    },
+    {
+      "path": "cldr/or/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/or/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "3056c2c27c7e0d3b7ce213fb4d05b9fd94b0028ad2702e7c9f1927759deed2af",
+      "bytes": 17141
+    },
+    {
+      "path": "cldr/or/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/or/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "c5a9d9412b0cb52b0d5c4a059a08c56ae01badd801f3a0e151ba46095b202b02",
+      "bytes": 18942
+    },
+    {
+      "path": "cldr/ta/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/ta/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "21bb965e868ec3c25223a884884a493605c6bdcf71005165b9d89b5d09935148",
+      "bytes": 16745
+    },
+    {
+      "path": "cldr/ta/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/ta/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "91848d5eceb53135b3d02d1a2fdf4c1f19948f805973c08f344910adea5b23e6",
+      "bytes": 21696
+    },
+    {
+      "path": "cldr/te/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/te/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "54a1e9b7d7fd52b27c35c48352bf533dd687a7c3da581f153f0312e5c68d5512",
+      "bytes": 17677
+    },
+    {
+      "path": "cldr/te/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/te/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "8e0506e27e27489a53e6e7d75353fbdd52996b037c6180f8f252788d418ff413",
+      "bytes": 20534
+    },
+    {
+      "path": "cldr/kn/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/kn/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "503397b104c980a9bd5dac8a4d26e106ae4dd0bdb192f211b40ad927d8744c95",
+      "bytes": 17718
+    },
+    {
+      "path": "cldr/kn/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/kn/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "de76972d68689fa6daa2720044879d9eeec648ec58a852eea77802ceb0cf324e",
+      "bytes": 20612
+    },
+    {
+      "path": "cldr/ml/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/ml/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "e5c536d776226f37817d9571886cceb3b244ca3ac2b225f92814510d8a793376",
+      "bytes": 15779
+    },
+    {
+      "path": "cldr/ml/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/ml/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "b8f3b1b1949db457a24e26bf3e40ef998f973996d2ef95b26f5c184c6b51fcdb",
+      "bytes": 22466
+    },
+    {
+      "path": "cldr/ur/numbers.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-numbers-full/main/ur/numbers.json",
+      "licence": "Unicode-3.0",
+      "sha256": "eb3357cc71504f0b030b3e0b9e2f26f76b7e372a3a263c1dcb12b14ac2ed03ab",
+      "bytes": 16996
+    },
+    {
+      "path": "cldr/ur/ca-gregorian.json",
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/49.1.0/cldr-json/cldr-dates-full/main/ur/ca-gregorian.json",
+      "licence": "Unicode-3.0",
+      "sha256": "994fd4c3f881abaeda12437a7d20c4fbb3d345cfbd2ac7dbc1550d1f17683147",
+      "bytes": 19582
+    },
+    {
+      "path": "fonts/NotoSans-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823",
+      "bytes": 621572
+    },
+    {
+      "path": "fonts/NotoSans-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "1df075a380fc7cb898acf64c1f7b3b4dd780de3caa860178bf929de35817a913",
+      "bytes": 631484
+    },
+    {
+      "path": "fonts/NotoSansDevanagari-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "4e3c66638958c3e2ab5d37f47a8deb89fffeb7be9985c665a519bbc7ba762313",
+      "bytes": 243520
+    },
+    {
+      "path": "fonts/NotoSansDevanagari-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "6a09c8d797cfc803d32cdc731e809424d74cbaff59f503de34ade421a08e5bc2",
+      "bytes": 250176
+    },
+    {
+      "path": "fonts/NotoSansBengali-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "b55c62ee531e3214da6c0701daecea89a52ba42db7d8206b92e6b51f397a3193",
+      "bytes": 143072
+    },
+    {
+      "path": "fonts/NotoSansBengali-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "923c6a4c2eb618a57ed83f4bca855b4f5287b87906a4d9df40a2ffa8ebd8c2e8",
+      "bytes": 144828
+    },
+    {
+      "path": "fonts/NotoSansGurmukhi-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansGurmukhi/hinted/ttf/NotoSansGurmukhi-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "658d0207da305a1411c539a8b0bbeda64d4146e54fb4827facddb890b6b90d74",
+      "bytes": 55172
+    },
+    {
+      "path": "fonts/NotoSansGurmukhi-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansGurmukhi/hinted/ttf/NotoSansGurmukhi-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "4f1bb4b1a05a0ebe1520678132a9448fce8f1741552c5292d7df7a7786d2c956",
+      "bytes": 55088
+    },
+    {
+      "path": "fonts/NotoSansGujarati-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansGujarati/hinted/ttf/NotoSansGujarati-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "9b5a7aaeeb649a2e75a49d8b006a1f87db1b61c0df3b001609f4e0725d88dbf6",
+      "bytes": 200704
+    },
+    {
+      "path": "fonts/NotoSansGujarati-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansGujarati/hinted/ttf/NotoSansGujarati-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "7c1da9cad53f83804a330bad413b015987f4b6520da54263b0e39b7b8736525b",
+      "bytes": 201032
+    },
+    {
+      "path": "fonts/NotoSansOriya-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansOriya/hinted/ttf/NotoSansOriya-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "a16645d056017927406546aa78e4ce15e782fd8783467267b75450453d007415",
+      "bytes": 131216
+    },
+    {
+      "path": "fonts/NotoSansOriya-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansOriya/hinted/ttf/NotoSansOriya-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "1c575e8aba40d6baf200e8abac534e9517f431d38cc8131715643037eec149da",
+      "bytes": 130104
+    },
+    {
+      "path": "fonts/NotoSansTamil-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansTamil/hinted/ttf/NotoSansTamil-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "3c0a186feb3c63c7f6d63e1511dcdc144e745ae09b98e217c83f3e317974f6f9",
+      "bytes": 73992
+    },
+    {
+      "path": "fonts/NotoSansTamil-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansTamil/hinted/ttf/NotoSansTamil-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "683682d585698b8b44da066d4903762d8aaa471bdffb919ac869753689ba3950",
+      "bytes": 77176
+    },
+    {
+      "path": "fonts/NotoSansTelugu-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansTelugu/hinted/ttf/NotoSansTelugu-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "b274780b69d1d23fe84b55e809a152cb2ac5306d33864b1f87622f6971871aae",
+      "bytes": 235176
+    },
+    {
+      "path": "fonts/NotoSansTelugu-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansTelugu/hinted/ttf/NotoSansTelugu-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "ec98c4f82abfe52ebe00be298d39c469deb86cf027929987759ba1eab361fbb4",
+      "bytes": 243412
+    },
+    {
+      "path": "fonts/NotoSansKannada-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansKannada/hinted/ttf/NotoSansKannada-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "9ad74dc64838c6855b96f671fc08e425a58921b9d0c71712ea79c328a27e6e38",
+      "bytes": 182416
+    },
+    {
+      "path": "fonts/NotoSansKannada-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansKannada/hinted/ttf/NotoSansKannada-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "3db1507b3f856185fc7c00dc0addfd4797a8ea6955b86d1d21fa659cc9d5e849",
+      "bytes": 187208
+    },
+    {
+      "path": "fonts/NotoSansMalayalam-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansMalayalam/hinted/ttf/NotoSansMalayalam-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "c08de7fa8d032a5d6a4d120fb82c78cec60b362a4e73fa26360d89759ff2a7f9",
+      "bytes": 112936
+    },
+    {
+      "path": "fonts/NotoSansMalayalam-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansMalayalam/hinted/ttf/NotoSansMalayalam-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "d5c52d4fdf019feb21cdb748573308fa5fdd94a81d5bc71c603c076207039590",
+      "bytes": 118480
+    },
+    {
+      "path": "fonts/NotoNastaliqUrdu-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoNastaliqUrdu/hinted/ttf/NotoNastaliqUrdu-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "4d05b6821862ca1f3c80c47c80a352b47dd349ab73814f60e377eea311e0e42c",
+      "bytes": 253396
+    },
+    {
+      "path": "fonts/NotoNastaliqUrdu-Bold.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoNastaliqUrdu/hinted/ttf/NotoNastaliqUrdu-Bold.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "7c9e53eb934043adda6a5da5d993fa61d64dd1123d5227c4b63a5b36ae46ab77",
+      "bytes": 254944
+    },
+    {
+      "path": "fonts/NotoSansMono-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "65b5e2b2c4a1fba9ae8be1f026cb35b03dcb8886d9b2a4147054fde12f7e767d",
+      "bytes": 596428
+    },
+    {
+      "path": "corpus/mediawiki/en.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/en.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "7ef258304ea24cd9108304dce052c43fbd49511846a01764a1dd3e18e3ab802c",
+      "bytes": 319054
+    },
+    {
+      "path": "corpus/mediawiki/hi.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/hi.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "bf6833509defe7e538d5337ef01fa5eff225b3a71f48fbb9ac5944f781b5804a",
+      "bytes": 603125
+    },
+    {
+      "path": "corpus/mediawiki/mr.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/mr.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "b25da06f7865fcc9b81f2494b94907dd74e232d957bb6a09fbbbfacd063c23b2",
+      "bytes": 390226
+    },
+    {
+      "path": "corpus/mediawiki/bn.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/bn.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "a214685d92090e25d2fd68a5fef8675f5b2e331f80e4eb3f5388dd26e7bca922",
+      "bytes": 624906
+    },
+    {
+      "path": "corpus/mediawiki/as.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/as.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "1f8b8af634ba3004da245630c0cfba5c95ba66614ed7714fad014b0930ada4a9",
+      "bytes": 340272
+    },
+    {
+      "path": "corpus/mediawiki/pa.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/pa.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "d6fe2980508ee7bbbaf7eed55f9697b640b099e816646869eb70f8d09ef289e2",
+      "bytes": 435221
+    },
+    {
+      "path": "corpus/mediawiki/gu.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/gu.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "9c6fd9fe02fe634ec64229bc0ae13ee9927b47b83a3c7da38d2739bcf56414ed",
+      "bytes": 291864
+    },
+    {
+      "path": "corpus/mediawiki/or.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/or.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "9b2f0ac973518399ee6804ac2f2dd1aed79fa3b6ce5fade6e7639c1e94e8945f",
+      "bytes": 352918
+    },
+    {
+      "path": "corpus/mediawiki/ta.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/ta.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "0007dcaaf243a293179037926b42b05cafb21d887ae3b0cbcb80050da4531395",
+      "bytes": 431926
+    },
+    {
+      "path": "corpus/mediawiki/te.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/te.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "edb6a6712de50d577f6e922b8697f3ba8419036256ab7267e662a5fccbf7de59",
+      "bytes": 554856
+    },
+    {
+      "path": "corpus/mediawiki/kn.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/kn.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "c27617412cfd6fb618d259c03e798169b2c322081b5ccd0bdda8d5ef24dcb599",
+      "bytes": 217428
+    },
+    {
+      "path": "corpus/mediawiki/ml.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/ml.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "aeef4e19c5b75f3451ee110a81058e5d79f5fa823dec70db59dddb5cdd7cca2e",
+      "bytes": 673292
+    },
+    {
+      "path": "corpus/mediawiki/ur.json",
+      "url": "https://raw.githubusercontent.com/wikimedia/mediawiki/1.46.0/languages/i18n/ur.json",
+      "licence": "GPL-2.0-or-later",
+      "sha256": "141b27e818fb774ed136394b3513c83c5b5ecf49aba367aefd04298a51cca3e0",
+      "bytes": 355827
+    }
+  ]
+}

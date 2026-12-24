@@ -1,0 +1,20 @@
+{
+  "name": "@akshar/cli",
+  "version": "0.0.0",
+  "description": "The akshar command",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@akshar/script": "workspace:*",
+    "commander": "^15.1.0"
+  },
+  "bin": {
+    "akshar": "./src/bin.ts"
+  }
+}

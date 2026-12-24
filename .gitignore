@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.akshar/
+data/cache/
+storybook-static/
+test-results/
+playwright-report/
+.lighthouseci/
+coverage/
+*.log
+.DS_Store
