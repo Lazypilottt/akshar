@@ -24,7 +24,7 @@ pnpm install && pnpm fetch-data && pnpm exec playwright install chromium
 pnpm build
 ```
 
-`fetch-data` downloads about 17 MB of fonts and Unicode data and checks every file against its
+`fetch-data` downloads about 30 MB of fonts and Unicode data and checks every file against its
 checksum. Now look for bugs in BugBazaar, the demo shop in this repository, in three languages:
 
 ```bash
@@ -68,8 +68,9 @@ a few Playwright steps. Steps can also open a menu or a dialog before a screen i
 Storybook works in place of routes. The comments in
 [`config.ts`](packages/capture/src/config.ts) describe every setting.
 
-Names and code that stay in English go into `allowWords`. A part of the page that the app marks with
-`translate="no"`, such as a quote, may say anything, but it still has to fit and to have a font.
+Names and words that stay in English go into `allowWords`. A phrase that the app marks with
+`translate="no"`, such as a quote, may say anything, but it still has to fit and to have a font. The
+same goes for `<code>` and `<kbd>`. A whole page with that mark is checked like any other.
 
 Akshar uses Chromium unless you name other browsers:
 

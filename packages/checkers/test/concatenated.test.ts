@@ -34,7 +34,7 @@ function onScreen(code: string, texts: string[], whole: string[] = []) {
   const screen = new CodeOnScreen(problems, hindi, english, seen);
   const captured = texts.map((text) => ({ text }) as CapturedText);
   const found = captured.flatMap(({ text }, index) =>
-    screen.at(captured, index, whole.includes(text)) ? [text] : [],
+    screen.at(captured, index, (one) => whole.includes(one.text)) ? [text] : [],
   );
   return { found, unseen: problems.filter((problem) => !seen.has(problem)).length };
 }
@@ -56,7 +56,7 @@ test('a language without a translation shows the source language', () => {
     english,
     new Set(),
   );
-  expect(screen.at([{ text: 'Sold by अ' } as CapturedText], 0, false)).toBeDefined();
+  expect(screen.at([{ text: 'Sold by अ' } as CapturedText], 0, () => false)).toBeDefined();
 });
 
 test('a part that is not always there', () => {

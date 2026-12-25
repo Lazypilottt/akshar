@@ -6,7 +6,7 @@
  *   In that tag the 18.0 files sit in the `dev` folder.
  * - Vowel spellings that browsers show with a dotted circle: harfbuzz/harfbuzz.
  * - CLDR: unicode-org/cldr-json.
- * - Noto fonts: notofonts/notofonts.github.io monthly release.
+ * - Noto fonts: notofonts/notofonts.github.io monthly release, and googlefonts/noto-emoji.
  * - Interface strings used for length calibration: the MediaWiki source tree.
  */
 const RAW = 'https://raw.githubusercontent.com';
@@ -16,6 +16,7 @@ export const VERSIONS = {
   harfbuzz: '15.2.0',
   cldr: '49.1.0',
   noto: 'noto-monthly-release-2026.12.01',
+  emoji: 'v2.051',
   mediawiki: '1.46.0',
 } as const;
 
@@ -128,6 +129,15 @@ export const SOURCES: Source[] = [
   })),
   ...FONTS.flatMap((family) => [font(family, 'Regular'), font(family, 'Bold')]),
   font('NotoSansMono', 'Regular'),
+  // Arrows, ticks, stars and emoji. Phones have these fonts, whatever else they lack.
+  font('NotoSansMath', 'Regular'),
+  font('NotoSansSymbols', 'Regular'),
+  font('NotoSansSymbols2', 'Regular'),
+  {
+    path: 'fonts/NotoColorEmoji.ttf',
+    url: `${RAW}/googlefonts/noto-emoji/${VERSIONS.emoji}/fonts/NotoColorEmoji.ttf`,
+    licence: 'OFL-1.1',
+  },
   ...FALLBACK_FONTS.map((family) => font(family, 'Bold')),
   ...FALLBACK_FONTS.map((family) => font(family, 'Regular')),
   ...WITH_ENGLISH.map((lang) => ({

@@ -36,9 +36,13 @@ export class CodeOnScreen {
   }
 
   /** The problem that a text belongs to. `isWhole` says that one message explains all of it. */
-  at(texts: readonly CapturedText[], index: number, isWhole: boolean): CodeProblem | undefined {
+  at(
+    texts: readonly CapturedText[],
+    index: number,
+    isWhole: (text: CapturedText) => boolean,
+  ): CodeProblem | undefined {
     const found = this.#known.find(
-      ({ runs }) => !(isWhole && runs.length === 1) && follows(runs, texts, index),
+      ({ runs }) => follows(runs, texts, index) && !(runs.length === 1 && isWhole(texts[index]!)),
     );
     if (found) this.seen.add(found.problem);
     return found?.problem;
@@ -100,7 +104,7 @@ const messagePattern = (message: string) =>
 export const concatenated: Checker = ({ capture, language, wording, code }) => {
   if (!code) return [];
   return capture.texts.flatMap((text, index): Problem[] => {
-    const found = code.at(capture.texts, index, wording.isWhole(text.text, text.key));
+    const found = code.at(capture.texts, index, (one) => wording.isWhole(one.text, one.key));
     if (!found) return [];
     const { message, severity, place } = found;
     return [

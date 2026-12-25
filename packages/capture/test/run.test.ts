@@ -138,17 +138,26 @@ describe('a run', () => {
 
   test('keeps a copy of the translations, also of nested ones', async () => {
     await writeFile(join(folder, 'hi.json'), '{"home":{"title":"नमस्ते","tags":["एक","दो"]}}');
+    // The app has a longer code for Urdu, and names the file after it.
+    await writeFile(join(folder, 'ur-PK.json'), '{"home":{"title":"سلام"}}');
     const notes: string[] = [];
-    const settings = { messages: '{language}.json', routes: ['/'] };
+    const settings: Partial<AksharConfig> = {
+      ...{ messages: '{language}.json', routes: ['/'] },
+      switchLanguage: { by: 'cookie', name: 'lang', values: { ur: 'ur-PK' } },
+    };
     const run = await captureRun(config('texts', settings), { onNote: (n) => notes.push(n) });
-    expect(run.messages).toEqual({ hi: 'messages/hi.json' });
+    expect(run.messages).toEqual({ hi: 'messages/hi.json', ur: 'messages/ur.json' });
     expect(await readRunMessages(join(folder, 'texts/run'), run, 'hi')).toEqual({
       'home.title': 'नमस्ते',
       'home.tags.0': 'एक',
       'home.tags.1': 'दो',
     });
-    expect(await readRunMessages(join(folder, 'texts/run'), run, 'ur')).toEqual({});
-    expect(notes.filter((note) => note.includes('no translation file'))).toHaveLength(2);
+    expect(await readRunMessages(join(folder, 'texts/run'), run, 'ur')).toEqual({
+      'home.title': 'سلام',
+    });
+    expect(notes.filter((note) => note.includes('no translation file'))).toEqual([
+      `There is no translation file ${join(folder, 'en.json')}.`,
+    ]);
   });
 
   test('gives the same files for the same input', async () => {

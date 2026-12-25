@@ -309,6 +309,7 @@ describe('translation files', () => {
       'address.line2': 'Town',
       by: 'by ',
       trailing: 'Save the changes ',
+      list: ' # One name in each line.\nabout\nhelp\n',
     };
     expect(brief(await problemsIn('react-intl', messages, {}))).toEqual([
       ['pieces', 2, 'terms.part1'],

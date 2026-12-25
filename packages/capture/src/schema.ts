@@ -143,7 +143,7 @@ export const text = z.object({
   tag: z.string(),
   role: z.enum(['heading', 'button', 'link', 'label', 'field', 'item', 'text']),
   lang: z.string(),
-  asIs: z.literal(true).optional().describe('The page marks it with translate="no"'),
+  asIs: z.literal(true).optional().describe('Code, a key, or a phrase with translate="no"'),
   dir: z.enum(['ltr', 'rtl']),
   box: rect,
   lines: z.array(line),

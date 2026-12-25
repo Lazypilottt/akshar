@@ -1,5 +1,5 @@
 import { dirname, join, resolve } from 'node:path';
-import type { ResolvedConfig } from '@akshar/capture';
+import { messageFiles, type ResolvedConfig } from '@akshar/capture';
 import { SCHEMA_VERSION, SEVERITIES, type Code, type CodeProblem } from '@akshar/capture/schema';
 import { readMessageFile, shortPath, sourceFiles } from './files';
 import { checkForms, type Catalogs } from './forms';
@@ -11,7 +11,8 @@ import { findJoins } from './source';
 export type CodeConfig = Pick<
   ResolvedConfig,
   'folder' | 'code' | 'codeURL' | 'messages' | 'sourceLanguage' | 'languages' | 'allowWords'
->;
+> &
+  Partial<Pick<ResolvedConfig, 'switchLanguage'>>;
 
 const FORMS = ['_one', '_other', '_plural'];
 
@@ -26,9 +27,12 @@ export async function analyseCode(
   const catalogs: Catalogs = new Map();
   for (const language of [config.sourceLanguage, ...config.languages]) {
     if (!config.messages) break;
-    const file = resolve(config.folder, config.messages.replaceAll('{language}', language));
-    const found = await readMessageFile(file);
-    if (found) catalogs.set(language, found);
+    for (const file of messageFiles(config, language)) {
+      const found = await readMessageFile(file);
+      if (!found) continue;
+      catalogs.set(language, found);
+      break;
+    }
   }
   const source = catalogs.get(config.sourceLanguage)?.messages ?? new Map<string, never>();
   const texts = [...source.values()].map(({ text }: { text: string }) => text);

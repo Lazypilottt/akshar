@@ -13,6 +13,7 @@ export {
 } from './config';
 export { charactersOf, FONT_PROFILES, prepareFonts, type FontProfile } from './font-profiles';
 export { usedFonts } from './fonts';
+export { messageFiles } from './messages';
 export { notoFonts } from './noto';
 export { inPage, probe } from './probe';
 export {

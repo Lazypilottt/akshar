@@ -66,6 +66,8 @@ export function checkForms(
     }
     if (used.has(key) || !isEnglish) continue;
     const { text } = entry;
+    // Lists and settings that translators keep in a message have several lines.
+    if (/\S\s*\n\s*\S/.test(text)) continue;
     const isShort = lettersIn(text) <= 2 || startsInside(text) || needsMore(text);
     if (text.trim() && (/^\s/.test(text) || (/\s$/.test(text) && isShort))) {
       add('concatenated.fragment', 'minor', {});

@@ -19,8 +19,9 @@ The fix is a web font for that script.
 
 ## Which fonts are in the list
 
-Noto Sans and Noto Sans Mono for Latin, and Noto Sans Devanagari. `fonts` changes what comes after the
-Latin ones. The names are those of the Noto families, and an empty list leaves only Latin:
+Noto Sans and Noto Sans Mono for Latin, two fonts for symbols, one for emoji, and Noto Sans Devanagari.
+`fonts` changes the last part, the fonts for the scripts. The names are those of the Noto families, and
+an empty list leaves only Latin, symbols and emoji:
 
 ```js
 { name: 'low-end-android', fonts: ['Noto Sans Devanagari', 'Noto Sans Tamil'] }

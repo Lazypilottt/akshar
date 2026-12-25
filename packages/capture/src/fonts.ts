@@ -37,14 +37,18 @@ export function watchFonts(page: Page) {
   page.on('response', (response) => {
     const type = response.request().resourceType();
     if (type === 'font' && response.ok()) {
+      // A frame that asks for the same font again gets it from memory, and then the browser has no
+      // body to give. The first answer has it.
+      const before = files.get(response.url());
       files.set(
         response.url(),
-        response.body().catch(() => undefined),
+        response.body().catch(() => before),
       );
     } else if (type === 'stylesheet' && response.ok()) {
+      const before = sheets.get(response.url());
       sheets.set(
         response.url(),
-        response.text().catch(() => ''),
+        response.text().catch(() => before ?? ''),
       );
     }
   });

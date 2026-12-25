@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { configHash, resolveConfig, type AksharConfig } from '../src/config';
+import { BASE_FAMILIES } from '../src/font-profiles';
 import { parseFontFaces } from '../src/fonts';
 import { isLocal, parseRobots } from '../src/politeness';
 import { addressFor } from '../src/run';
@@ -41,17 +42,16 @@ describe('config', () => {
   test('a phone with few fonts can be given others', () => {
     const fonts = (profile: NonNullable<AksharConfig['fontProfiles']>[number]) =>
       resolve({ fontProfiles: [profile] }).fontProfiles[0]!.fonts;
-    const latin = ['Noto Sans', 'Noto Sans Mono'];
-    expect(fonts('low-end-android')).toEqual([...latin, 'Noto Sans Devanagari']);
+    expect(fonts('low-end-android')).toEqual([...BASE_FAMILIES, 'Noto Sans Devanagari']);
     expect(fonts({ name: 'low-end-android', viewports: ['phone'] })).toEqual([
-      ...latin,
+      ...BASE_FAMILIES,
       'Noto Sans Devanagari',
     ]);
     expect(fonts({ name: 'low-end-android', fonts: ['Noto Sans Tamil'] })).toEqual([
-      ...latin,
+      ...BASE_FAMILIES,
       'Noto Sans Tamil',
     ]);
-    expect(fonts({ name: 'low-end-android', fonts: [] })).toEqual(latin);
+    expect(fonts({ name: 'low-end-android', fonts: [] })).toEqual(BASE_FAMILIES);
 
     expect(() => fonts({ name: 'low-end-android', fonts: ['Arial'] })).toThrow(
       /fontProfiles\.0\.fonts\.0: .*"Noto Sans Tamil"/,

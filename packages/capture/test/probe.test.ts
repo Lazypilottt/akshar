@@ -110,6 +110,19 @@ test('a window that a script moves over a large area cuts nothing off', async ()
   expect(texts.map(({ clipX }) => clipX && clipX.to - clipX.from)).toEqual([undefined, 50, 100]);
 });
 
+test('knows what stays the same in all languages', async () => {
+  const { texts } = await measure(`
+    <p>खोज: <q translate="no">Cash</q> <kbd>Page Up</kbd> <code><b>min-width</b></code></p>
+    <button translate="no">English</button>
+    <div translate="no"><h1>Not translated</h1><button>Save</button><i translate="no">Akshar</i></div>`);
+  const asIs = Object.fromEntries(texts.map((text) => [text.text, text.asIs ?? false]));
+  expect(asIs).toEqual({
+    ...{ 'खोज:': false, Cash: true, 'Page Up': true, 'min-width': true, English: true },
+    // An app that marks everything only keeps translating browsers away.
+    ...{ 'Not translated': false, Save: false, Akshar: true },
+  });
+});
+
 test('text that has to be scrolled to is still inside its box', async () => {
   const list = (dir: string) => `
     <div dir="${dir}" style="overflow:auto;width:100px;height:60px;border:1px solid">

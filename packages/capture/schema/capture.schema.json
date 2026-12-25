@@ -108,7 +108,7 @@
             "type": "string"
           },
           "asIs": {
-            "description": "The page marks it with translate=\"no\"",
+            "description": "Code, a key, or a phrase with translate=\"no\"",
             "type": "boolean",
             "const": true
           },

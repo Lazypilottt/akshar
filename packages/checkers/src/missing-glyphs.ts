@@ -2,8 +2,15 @@ import { LANGUAGES, scriptOf } from '@akshar/script';
 import { params, type Checker, type Problem } from './types';
 import { familiesOf, isGeneric, type TextPiece } from './typeset';
 
+/**
+ * Arrows, ⋮ and other signs of mathematics. Phones have them, but the short list of fonts does not:
+ * see FONT_PROFILES.
+ */
+const MATHS = /[\u2190-\u22FF]/;
+
 /** Class 4: letters that no font has, and letters that end up in a font nobody chose. */
-export const missingGlyphs: Checker = ({ capture, language, typeset }) => {
+export const missingGlyphs: Checker = ({ screen, capture, language, typeset }) => {
+  const isKnown = (char: string) => screen.fonts === 'low-end-android' && MATHS.test(char);
   const problems: Problem[] = [];
   for (const text of capture.texts) {
     const layout = typeset(text);
@@ -37,8 +44,9 @@ export const missingGlyphs: Checker = ({ capture, language, typeset }) => {
       add('missing-glyphs.boxes', 'critical', script, { found: all ? undefined : list(lost) });
       continue;
     }
-    if (layout.missing.length > 0) {
-      add('missing-glyphs.symbol', 'serious', 'Zyyy', { found: list(layout.missing) });
+    const signs = layout.missing.filter((char) => !isKnown(char));
+    if (signs.length > 0) {
+      add('missing-glyphs.symbol', 'serious', 'Zyyy', { found: list(signs) });
       continue;
     }
 

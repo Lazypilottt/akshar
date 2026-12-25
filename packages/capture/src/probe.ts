@@ -87,10 +87,20 @@ export function probe(options: ProbeOptions): ProbeResult {
     (element.getRootNode() instanceof ShadowRoot
       ? (element.getRootNode() as ShadowRoot).host
       : null);
-  const painted = (style: CSSStyleDeclaration) =>
-    !/^(transparent|rgba\(.*, 0\))$/.test(style.backgroundColor) ||
-    style.backgroundImage !== 'none' ||
-    (parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== 'none');
+  /**
+   * Whether a box shows where it ends. A line above a part of a page, or below it, does not: a
+   * text can go past the end of it, and nobody sees a mistake.
+   */
+  const painted = (style: CSSStyleDeclaration) => {
+    const border = (side: 'Top' | 'Right' | 'Bottom' | 'Left') =>
+      parseFloat(style[`border${side}Width`]) > 0 && style[`border${side}Style`] !== 'none';
+    return (
+      !/^(transparent|rgba\(.*, 0\))$/.test(style.backgroundColor) ||
+      style.backgroundImage !== 'none' ||
+      (border('Top') && border('Bottom')) ||
+      (border('Left') && border('Right'))
+    );
+  };
   /** The sizes that the style sheet gives in pixels, before the browser lays out the page. */
   function fixedSize(element: Element, style: CSSStyleDeclaration): Pick<Edges, 'fixed'> {
     const map = 'computedStyleMap' in element ? element.computedStyleMap() : undefined;
@@ -279,8 +289,17 @@ export function probe(options: ProbeOptions): ProbeResult {
     return '';
   }
 
-  /** Names, code and quotes that stay the same in all languages. */
-  const isAsIs = (element: Element) => (element as HTMLElement).translate === false;
+  /**
+   * Names, code, keys and quotes that stay the same in all languages. Many apps mark the whole page
+   * with translate="no", only to keep translating browsers away. That says nothing about a text, so
+   * an area with buttons, links or fields in it does not count.
+   */
+  function isAsIs(element: Element): boolean {
+    if (element.closest('code, kbd, samp')) return true;
+    if ((element as HTMLElement).translate) return false;
+    const marked = element.closest('[translate]');
+    return !marked?.querySelector('a[href], button, input, select, textarea, [role=button]');
+  }
 
   function measure(element: Element) {
     const style = getComputedStyle(element);

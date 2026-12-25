@@ -44,6 +44,8 @@ test('names, abbreviations, units and addresses may stay in Latin letters', asyn
     'help@example.org पर लिखें',
     'https://example.org/help देखें',
     'example.org',
+    '/home/aditya/school',
+    'C:\\Users\\aditya',
     '1,45,000',
     'OTP',
     '।',
@@ -51,6 +53,8 @@ test('names, abbreviations, units and addresses may stay in Latin letters', asyn
   for (const text of fine) {
     expect(await ids('hi', p(text), p(text), ['BugBazaar']), text).toEqual([]);
   }
+  expect(await ids('ml', p('BugBazaarൽ തിരയുക'), p(''), ['BugBazaar'])).toEqual([]);
+  expect(await ids('ml', p('BugBazaars തിരയുക'), p(''), ['BugBazaar'])).toHaveLength(1);
   const command = p('अब “akshar run” चलाएँ');
   expect(await ids('hi', command, command, ['Akshar', 'akshar run'])).toEqual([]);
 });
@@ -62,6 +66,14 @@ test('an English month in a date is one finding, not two', async () => {
 test('a part with its own language, and names of languages, are left alone', async () => {
   expect(await ids('hi', '<p>यह <i lang="en">terms of service</i> है</p>')).toEqual([]);
   expect(await ids('hi', '<ul><li>தமிழ்</li><li>English</li><li>বাংলা</li></ul>')).toEqual([]);
+  for (const name of ['Deutsch', 'Español', 'العَرَبِيَّة', 'தமிழ் (இலங்கை)']) {
+    expect(await ids('hi', p(name)), name).toEqual([]);
+  }
+  // A name that is not in the list, alone and in a menu of languages.
+  expect(await ids('hi', p('Bahasa Indonesia'))).toHaveLength(1);
+  const menu = ['தமிழ்', 'Deutsch', 'Bahasa Indonesia', 'मराठी', 'Chinyanja'];
+  const links = menu.map((name) => `<li><a href="#">${name}</a></li>`).join('');
+  expect(await ids('hi', `<ul>${links}</ul>`)).toEqual([]);
 });
 
 test('what the page marks as not to be translated is left alone, but still has to fit', async () => {

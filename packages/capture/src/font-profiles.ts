@@ -6,14 +6,17 @@ import noto from './generated/noto.json' with { type: 'json' };
 
 /** The name of a font for style sheets: "Noto Sans Tamil" for NotoSansTamil-Bold.ttf. */
 export const familyOf = (file: string) =>
-  file.replace(/-.*$/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
+  file.replace(/[-.].*$/, '').replace(/([a-z])([A-Z0-9])/g, '$1 $2');
 
 /** Every font that a profile can have. */
 export const NOTO_FAMILIES = [...new Set(noto.map(({ file }) => familyOf(file)))];
 const startingWith = (name: string) => NOTO_FAMILIES.filter((family) => family.startsWith(name));
 
-/** The fonts for Latin letters, which every phone has. */
-export const LATIN_FAMILIES = ['Noto Sans', 'Noto Sans Mono'];
+/** The fonts for Latin letters, symbols and emoji, which every phone has. */
+export const BASE_FAMILIES = [
+  ...['Noto Sans', 'Noto Sans Mono'],
+  ...['Noto Sans Symbols', 'Noto Sans Symbols 2', 'Noto Color Emoji'],
+];
 
 /**
  * Which system fonts the browser can see during a capture. The machine's own fonts would make a
@@ -21,14 +24,20 @@ export const LATIN_FAMILIES = ['Noto Sans', 'Noto Sans Mono'];
  */
 export const FONT_PROFILES = {
   /** Noto Sans for every script, much like a current Android phone or a Chromebook. */
-  noto: [...startingWith('Noto Sans'), 'Noto Nastaliq Urdu'],
+  noto: [...startingWith('Noto Sans'), 'Noto Nastaliq Urdu', 'Noto Color Emoji'],
   /** Serif fonts for the Indian scripts, so that a fallback is easy to see next to sans web fonts. */
-  contrast: [...LATIN_FAMILIES, ...startingWith('Noto Serif'), 'Noto Naskh Arabic'],
+  contrast: [
+    ...BASE_FAMILIES,
+    'Noto Sans Math',
+    ...startingWith('Noto Serif'),
+    'Noto Naskh Arabic',
+  ],
   /**
-   * Latin and Devanagari only. Anything else must come from the page's own web fonts. This is not
-   * the list of a certain phone: docs/low-end-phones.md tells what phones really have.
+   * Latin, symbols and Devanagari only. Anything else must come from the page's own web fonts. This is not
+   * the list of a certain phone: docs/low-end-phones.md tells what phones really have. Noto Sans
+   * Math is not in it, because it has some Arabic letters, which would stand in for an Urdu font.
    */
-  'low-end-android': [...LATIN_FAMILIES, 'Noto Sans Devanagari'],
+  'low-end-android': [...BASE_FAMILIES, 'Noto Sans Devanagari'],
 } satisfies Record<string, string[]>;
 
 export type FontProfile = keyof typeof FONT_PROFILES;

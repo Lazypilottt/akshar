@@ -110,11 +110,14 @@ describe.for(ENGINES)('%s', (engine) => {
     const long = system('క్ష్మి'.repeat(6));
     expect(await ids('te', long)).toEqual([]);
     expect(await found('te', long)).toEqual([['missing-glyphs.boxes', 'critical']]);
-    // Such a phone has Latin and Devanagari, and Firefox brings its own emoji.
-    expect(await found('hi', system('सेटिंग – ₹499'))).toEqual([]);
-    expect(await found('ta', '<p>பரிசு 🎁</p>')).toEqual(
-      engine === 'firefox' ? [] : [['missing-glyphs.symbol', 'serious']],
-    );
+    // Such a phone has Latin and Devanagari, and every phone has symbols and emoji.
+    expect(await found('hi', system('सेटिंग – ₹499 ✓'))).toEqual([]);
+    expect(await found('ta', '<p>பரிசு 🎁 ↵ ⋮</p>')).toEqual([]);
+    // Each of these letters is in Noto Sans Math as well, which no phone uses for Urdu.
+    expect(await found('ur', system('سب حد'))).toEqual([['missing-glyphs.boxes', 'critical']]);
+    expect(await found('ta', '<p>பரிசு \uE001</p>')).toEqual([
+      ['missing-glyphs.symbol', 'serious'],
+    ]);
   });
 
   test('finds a mark without a letter', async () => {

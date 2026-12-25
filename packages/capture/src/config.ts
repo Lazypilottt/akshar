@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Page } from 'playwright';
 import { z } from 'zod';
-import { FONT_PROFILES, LATIN_FAMILIES, NOTO_FAMILIES, type FontProfile } from './font-profiles';
+import { FONT_PROFILES, BASE_FAMILIES, NOTO_FAMILIES, type FontProfile } from './font-profiles';
 import type { Provider } from './provider';
 import { SCHEMA_VERSION, viewport, type Engine, type Viewport } from './schema';
 
@@ -24,7 +24,7 @@ export interface FontProfileChoice {
   /** Names of the viewports that show it. The default is all. */
   viewports?: string[];
   /**
-   * Only for low-end-android: the fonts that the phone has besides Noto Sans and Noto Sans Mono,
+   * Only for low-end-android: the fonts that the phone has besides Latin letters, symbols and emoji,
    * for example Noto Sans Tamil. The default is Noto Sans Devanagari.
    */
   fonts?: string[];
@@ -81,7 +81,10 @@ export interface AksharConfig {
   keyAttribute?: string;
   /** Attributes that make good selectors, best first. */
   stableAttributes?: string[];
-  /** Translation files, for example src/messages/{language}.json. */
+  /**
+   * Translation files, for example src/messages/{language}.json. When there is no hi.json, the code
+   * that `values` of switchLanguage has for hi is tried as well.
+   */
   messages?: string;
   /**
    * Files and folders with the source code, for example ['src']. Akshar looks there for sentences
@@ -135,7 +138,7 @@ const profile = z
   .transform(({ name, viewports, fonts }) => ({
     name,
     ...(viewports && { viewports }),
-    fonts: fonts ? [...new Set([...LATIN_FAMILIES, ...fonts])] : FONT_PROFILES[name],
+    fonts: fonts ? [...new Set([...BASE_FAMILIES, ...fonts])] : FONT_PROFILES[name],
   }));
 
 const schema = z.strictObject({

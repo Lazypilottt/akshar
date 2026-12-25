@@ -12,11 +12,14 @@ test('a folder of fonts follows the list, also when the list changes', async () 
   const files = () => readdir(join(work, 'fonts'));
   const { env } = await prepareFonts(phone, folder, work);
   expect(await files()).toEqual([
+    'NotoColorEmoji.ttf',
     'NotoSans-Bold.ttf',
     'NotoSans-Regular.ttf',
     'NotoSansDevanagari-Bold.ttf',
     'NotoSansDevanagari-Regular.ttf',
     'NotoSansMono-Regular.ttf',
+    'NotoSansSymbols-Regular.ttf',
+    'NotoSansSymbols2-Regular.ttf',
   ]);
   expect(await readFile(env['FONTCONFIG_FILE']!, 'utf8')).toContain(
     `<dir>${join(work, 'fonts')}</dir>`,
@@ -33,6 +36,6 @@ test('knows the characters of a set of fonts', async () => {
   );
   const has = (letter: string) =>
     pairs.some(([from, to]) => letter.codePointAt(0)! >= from! && letter.codePointAt(0)! <= to!);
-  expect([...'Aa₹क'].map(has)).toEqual([true, true, true, true]);
-  expect([...'কகఅ'].map(has)).toEqual([false, false, false]);
+  expect([...'Aa₹क✓🎁'].every(has)).toBe(true);
+  expect([...'কகఅ'].some(has)).toBe(false);
 });

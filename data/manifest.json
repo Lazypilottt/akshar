@@ -4,6 +4,7 @@
     "harfbuzz": "15.2.0",
     "cldr": "49.1.0",
     "noto": "noto-monthly-release-2026.12.01",
+    "emoji": "v2.051",
     "mediawiki": "1.46.0"
   },
   "files": [
@@ -503,6 +504,34 @@
       "licence": "OFL-1.1",
       "sha256": "65b5e2b2c4a1fba9ae8be1f026cb35b03dcb8886d9b2a4147054fde12f7e767d",
       "bytes": 596428
+    },
+    {
+      "path": "fonts/NotoSansMath-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansMath/hinted/ttf/NotoSansMath-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "d51afd5739c7ba6c44fcab35a88160e25dfb69a2d4ad0bd99533f8d894af1f96",
+      "bytes": 990564
+    },
+    {
+      "path": "fonts/NotoSansSymbols-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansSymbols/hinted/ttf/NotoSansSymbols-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "d0e98e9a2c046594c5021437273943be7e79e0fd980fde125279e22302212595",
+      "bytes": 226980
+    },
+    {
+      "path": "fonts/NotoSansSymbols2-Regular.ttf",
+      "url": "https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansSymbols2/hinted/ttf/NotoSansSymbols2-Regular.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d",
+      "bytes": 671568
+    },
+    {
+      "path": "fonts/NotoColorEmoji.ttf",
+      "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/v2.051/fonts/NotoColorEmoji.ttf",
+      "licence": "OFL-1.1",
+      "sha256": "72a635cb3d2f3524c51620cdde406b217204e8a6a06c6a096ff8ed4b5fd6e27b",
+      "bytes": 10673480
     },
     {
       "path": "fonts/NotoSerifDevanagari-Bold.ttf",

@@ -11,6 +11,22 @@ function flatten(value: unknown, key = ''): [string, string][] {
   );
 }
 
+/**
+ * The files that can hold the translations of a language: with its code, such as hi.json, or with
+ * the code that the app has for it, such as hi-IN.json.
+ */
+export function messageFiles(
+  config: Pick<ResolvedConfig, 'folder' | 'messages'> &
+    Partial<Pick<ResolvedConfig, 'switchLanguage'>>,
+  language: string,
+): string[] {
+  const how = config.switchLanguage;
+  const own = how && 'values' in how ? how.values?.[language] : undefined;
+  return [...new Set([language, own ?? language])].map((code) =>
+    resolve(config.folder, config.messages!.replaceAll('{language}', code)),
+  );
+}
+
 /** Reads the translation files that the config names. Languages without a file are left out. */
 export async function readMessages(
   config: ResolvedConfig,
@@ -19,10 +35,15 @@ export async function readMessages(
   if (!config.messages) return {};
   const messages: Record<string, Record<string, string>> = {};
   for (const language of [config.sourceLanguage, ...config.languages]) {
-    const file = resolve(config.folder, config.messages.replaceAll('{language}', language));
-    const text = await readFile(file, 'utf8').catch(() => undefined);
+    const files = messageFiles(config, language);
+    let file = files[0]!;
+    let text: string | undefined;
+    for (file of files) {
+      text = await readFile(file, 'utf8').catch(() => undefined);
+      if (text !== undefined) break;
+    }
     if (text === undefined) {
-      onNote(`There is no translation file ${file}.`);
+      onNote(`There is no translation file ${files.join(' or ')}.`);
       continue;
     }
     try {

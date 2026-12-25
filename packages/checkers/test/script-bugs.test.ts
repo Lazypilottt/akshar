@@ -162,7 +162,9 @@ test('a font file that did not arrive is reported', async () => {
 
 test('characters that no font has are boxes', async () => {
   expect(await ids('hi', '<p style="font-family:Unknown">कीट</p>')).toEqual([]);
-  const [symbol] = await check('hi', '<p>कीट \u{1F98B}</p>');
+  expect(await ids('hi', '<p>कीट \u{1F98B} → ✓ ★ ↵</p>')).toEqual([]);
+  // An icon whose font is gone.
+  const [symbol] = await check('hi', '<p>कीट \uE001</p>');
   expect(symbol!.message.id).toBe('missing-glyphs.symbol');
   const [egypt] = await check('ta', '<p>பூச்சி ᚠ</p>');
   expect(egypt!.message.params['found']).toBe('ᚠ');

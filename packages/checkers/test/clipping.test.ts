@@ -54,6 +54,17 @@ test('a second line that runs out of a button', async () => {
   );
 });
 
+test('a text below the end of its box matters only when the end can be seen', async () => {
+  const page = (css: string, text: string) =>
+    `<div id="foot" style="display:flow-root;height:30px;${css}"><p style="margin:20px 0 0">${text}</p></div>`;
+  const found = async (css: string, english = 'Privacy') =>
+    brief(await check('ta', page(css, 'தனியுரிமை'), page(css, english))).map(([, level]) => level);
+  expect(await found('background:#eee')).toEqual(['minor']);
+  expect(await found('border:solid #888;border-width:1px 0')).toEqual(['minor']);
+  // A line above the last part of a page does not show where that part ends.
+  expect(await found('border-top:1px solid #888')).toEqual([]);
+});
+
 test('lines so close that marks touch', async () => {
   const text = 'ఉత్పత్తులు అన్నీ ఇక్కడ ఉన్నాయి చూడండి';
   expect(brief(await check('te', heading(text, 'line-height:1;width:200px')))).toEqual([

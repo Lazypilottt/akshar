@@ -51,6 +51,8 @@ function phrase(parts: Fixed): Phrase {
 export class Wording {
   readonly #messages = new Map<string, Phrase[]>();
   readonly #all: Phrase[];
+  /** The phrases with enough letters to be recognised. There can be thousands. */
+  readonly #telling: Phrase[];
 
   constructor(messages: Record<string, string> = {}, shown: Iterable<string> = []) {
     for (const [key, message] of Object.entries(messages)) {
@@ -60,6 +62,9 @@ export class Wording {
         phrases.filter(({ parts }) => letters(parts.join('')) > 0),
       );
     }
+    this.#telling = Array.from(this.#messages.values())
+      .flat()
+      .filter(({ parts }) => letters(parts.join('')) >= ENOUGH_LETTERS);
     // Texts on the screen are no proof when they are shortened or wrapped themselves.
     const whole = Array.from(shown).filter((text) => !/(?:…|\.\.\.|\n)/.test(text));
     this.#all = [...Array.from(this.#messages.values()).flat(), ...whole.map((t) => phrase([t]))];
@@ -97,9 +102,7 @@ export class Wording {
   /** Whether one message says the whole text. The message of the element decides, if it has one. */
   isWhole(text: string, key: string | undefined): boolean {
     const own = this.#own(key);
-    const enough = ({ parts }: Phrase) => letters(parts.join('')) >= ENOUGH_LETTERS;
-    const phrases =
-      own.length > 0 ? own : Array.from(this.#messages.values()).flat().filter(enough);
+    const phrases = own.length > 0 ? own : this.#telling;
     return phrases.some(({ pattern }) => pattern().test(text));
   }
 

@@ -112,10 +112,11 @@ export const clipping: Checker = ({ capture, language, sourceOf, typeset }) => {
       add(`clipping.${id}`, cut > fontSize * MARK_LOST ? 'serious' : 'minor', { cut, edge, room });
       continue;
     }
-    const spill = text.panel ? bottom(text.box) - bottom(text.panel.box) : 0;
-    if (!text.clipY && text.panel && spill > fontSize * 0.25) {
+    if (!text.clipY && text.panel && spillOf(text) > fontSize * 0.25) {
       const english = source?.box.height;
-      add('clipping.spill', 'serious', {
+      // When English does the same, the box is too low for every language.
+      const same = source && spillOf(source) > source.style.fontSize * 0.25;
+      add('clipping.spill', same ? 'minor' : 'serious', {
         need: text.box.height,
         room: text.panel.box.height,
         english,
@@ -130,6 +131,9 @@ export const clipping: Checker = ({ capture, language, sourceOf, typeset }) => {
   }
   return problems;
 };
+
+/** How far a text runs over the bottom of the box that it stands in. */
+const spillOf = ({ box, panel }: CapturedText) => (panel ? bottom(box) - bottom(panel.box) : 0);
 
 /** The part of the text box that is not cut off. */
 function visibleArea({ box, clipY, clipX }: CapturedText): Rect {

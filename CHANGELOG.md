@@ -26,7 +26,17 @@
 - The report can be read in Hindi and Tamil. The translations are drafts that nobody has checked yet.
 - What a page shows late, such as a dialog whose code is loaded first, could be in the picture and
   not in the measurements. Akshar now measures again when the page changed before the picture.
-- Text marked with `translate="no"` is no longer checked for its language and spelling.
+- A phrase marked with `translate="no"`, code and names of keys are no longer checked for their
+  language and spelling.
+- Arrows, symbols and emoji are in every font profile, and no longer reported as missing.
+- A font that several frames of a page load was lost, and its letters were reported as missing.
+- A single line above or below a part of the page is no longer taken for a box that cuts its text.
+- A name in `allowWords` may have an ending in the language of the page, such as BugBazaarൽ. Menus of
+  languages and paths of folders are no longer reported as untranslated.
+- With thousands of messages, the check for joined sentences takes seconds. It took minutes before.
+- A message with several lines is no longer reported as a piece of a sentence.
+- Text that spills over in English as well is now a minor finding.
+- Translation files can have the code that the app uses for a language, such as `hi-IN.json`.
 - Text in a box that scrolls is no longer reported as outside the box around it.
 - A name in `allowWords` that begins like a shorter one is now recognised.
 - Ids that React 19 makes up are no longer part of what identifies a finding.
