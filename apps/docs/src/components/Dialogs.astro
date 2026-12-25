@@ -1,0 +1,287 @@
+---
+/** The search and the list of shortcuts. The browser keeps the focus inside while one is open. */
+import { FileText, Hash, Moon, Sun, X } from '@lucide/astro';
+import { pages } from '../lib/content';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<dialog id="search" aria-labelledby="search-title">
+  <h2 id="search-title" class="visually-hidden">
+    Search
+  </h2>
+  <input
+    type="text"
+    placeholder="Find a page or a section"
+    aria-label="Find a page or a section"
+    autocomplete="off"
+    spellcheck="false"
+    enterkeyhint="go"
+  />
+  <ul>
+    {pages.map((page) => (
+      <>
+        <li>
+          <a
+            href={`${base}${page.id}/`}
+            data-words={`${page.name} ${page.title} ${page.description}`}
+          >
+            <FileText aria-hidden="true" />
+            <span>{page.name}</span>
+            <span class="where">{page.section}</span>
+          </a>
+        </li>
+        {page.headings.map((heading) => (
+          <li class="part">
+            <a
+              href={`${base}${page.id}/#${heading.slug}`}
+              data-words={`${page.name} ${heading.text}`}
+              data-part={heading.text}
+            >
+              <Hash aria-hidden="true" />
+              <span>{heading.text}</span>
+              <span class="where">{page.name}</span>
+            </a>
+          </li>
+        ))}
+      </>
+    ))}
+    <li>
+      <button
+        type="button"
+        data-theme-switch
+        data-words="Change between light and dark theme colours"
+      >
+        <Sun aria-hidden="true" class="only-dark" />
+        <Moon aria-hidden="true" class="only-light" />
+        <span>Change between light and dark</span>
+        <span class="where">Action</span>
+      </button>
+    </li>
+  </ul>
+  <p class="empty" hidden>
+    Nothing has all of these words. Try fewer, or another one.
+  </p>
+</dialog>
+
+<dialog id="shortcuts" aria-labelledby="shortcuts-title">
+  <div class="head">
+    <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+    <button type="button" class="icon-button" data-close aria-label="Close">
+      <X aria-hidden="true" />
+    </button>
+  </div>
+  <dl>
+    <div>
+      <dt>Search</dt>
+      <dd>
+        <kbd>Ctrl K</kbd> or <kbd>⌘ K</kbd>
+      </dd>
+    </div>
+    <div>
+      <dt>Search</dt>
+      <dd>
+        <kbd>/</kbd>
+      </dd>
+    </div>
+    <div>
+      <dt>Go through the results</dt>
+      <dd>
+        <kbd>↑</kbd> <kbd>↓</kbd>
+      </dd>
+    </div>
+    <div>
+      <dt>This list</dt>
+      <dd>
+        <kbd>?</kbd>
+      </dd>
+    </div>
+    <div>
+      <dt>Close a dialog</dt>
+      <dd>
+        <kbd>Esc</kbd>
+      </dd>
+    </div>
+  </dl>
+  <label>
+    <input type="checkbox" id="single-keys" checked />
+    <span>
+      Use single-key shortcuts
+      <small>Turn this off if they clash with your screen reader or dictation.</small>
+    </span>
+  </label>
+</dialog>
+
+<style>
+  dialog {
+    width: min(var(--dialog-width), calc(100vw - var(--space-6)));
+    max-height: calc(100dvh - 2 * var(--space-12));
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-top: var(--headline) solid var(--accent);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    color: var(--text);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-3);
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dialog::backdrop {
+    background: var(--scrim);
+  }
+
+  #search {
+    margin-top: var(--space-12);
+  }
+
+  input[type='text'] {
+    flex: none;
+    width: 100%;
+    padding: var(--space-4) var(--space-6);
+    border: 0;
+    border-bottom: var(--hairline) solid var(--line);
+    font-size: var(--text-lg);
+    background: transparent;
+  }
+
+  input[type='text']:focus-visible {
+    outline: none;
+    border-bottom-color: var(--focus);
+  }
+
+  input::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  ul {
+    overflow: auto;
+    padding: var(--space-2);
+  }
+
+  li > * {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-2) var(--space-4);
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--text);
+    text-align: start;
+    text-decoration: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .part > * {
+    padding-inline-start: var(--space-10);
+  }
+
+  li > :hover,
+  li > :focus-visible,
+  li > .first {
+    background: var(--accent-soft);
+  }
+
+  li > :focus-visible {
+    outline-offset: calc(-1 * var(--ring));
+  }
+
+  li :global(svg) {
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+    color: var(--text-muted);
+  }
+
+  .where {
+    margin-inline-start: auto;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    text-align: end;
+  }
+
+  .empty {
+    padding: var(--space-6);
+    color: var(--text-muted);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-4) 0 var(--space-6);
+  }
+
+  .head h2 {
+    font-size: var(--text-xl);
+  }
+
+  dl {
+    padding: var(--space-2) var(--space-6);
+  }
+
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+    border-bottom: var(--hairline) solid var(--line);
+  }
+
+  label {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-6) var(--space-6);
+  }
+
+  label input {
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+    margin: var(--space-half) 0 0;
+    accent-color: var(--accent);
+  }
+
+  small {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] {
+      animation: arrive var(--normal) var(--ease);
+    }
+
+    dialog[open]::backdrop {
+      animation: fade var(--normal) var(--ease);
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--space-2)));
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/theme';
+  import '../scripts/dialogs';
+  import '../scripts/copy';
+</script>

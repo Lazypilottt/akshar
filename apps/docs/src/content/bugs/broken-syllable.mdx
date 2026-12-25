@@ -1,0 +1,24 @@
+import Examples from '../../components/Examples.astro';
+
+# Line break inside a syllable
+
+A line may break between two words, but not inside a syllable. The sign े belongs to its letter as the dot
+belongs to an i. When a line breaks between them, the second line begins with a sign that has nothing to sit on.
+
+## Examples
+
+<Examples kind="broken-syllable" />
+
+## How it is found
+
+Akshar reads where each line starts and ends, and compares that with the
+[syllables](/segmentation/) of the text. It tells three causes apart:
+
+- The text itself has a line break, because code wrapped it after a number of characters.
+- The style sheet has `word-break: break-all`, which lets the browser break anywhere.
+- One word is wider than its box, so the browser has to break it somewhere.
+
+## What helps
+
+- Let the browser wrap text. Do not put line breaks into it with code.
+- Remove `word-break: break-all`. For long addresses, `overflow-wrap: anywhere` breaks words only when it has to.

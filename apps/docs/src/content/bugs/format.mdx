@@ -1,0 +1,30 @@
+import Examples from '../../components/Examples.astro';
+
+# Number or date format
+
+In India 145000 is written 1,45,000, with groups of two after the last three digits. The day comes before the month.
+Code that adds commas and signs by hand gets this wrong.
+
+## Examples
+
+<Examples kind="format" />
+
+## How it is found
+
+Akshar reads the numbers, amounts and dates on every screen and compares them with CLDR, the data on languages
+that browsers use as well. It reports groups of thousands, digits of two scripts in one number, a rupee sign
+after the amount, the month before the day, English names of months, and dates such as 2026-11-18.
+
+It reports only what is certain. 5/6/2026 can be in either order, so it is left alone.
+
+## What helps
+
+Let the browser write numbers and dates:
+
+```js
+new Intl.NumberFormat('hi-IN', { style: 'currency', currency: 'INR' }).format(145000);
+new Intl.DateTimeFormat('pa-IN', { dateStyle: 'long' }).format(date);
+```
+
+The whole number has to come from one call. If the sign or a part of the digits is added later, the result can
+mix two ways of writing.

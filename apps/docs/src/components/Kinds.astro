@@ -1,0 +1,56 @@
+---
+/** The ten kinds of bugs, each with a real picture. */
+import { examplesOf } from '../lib/examples';
+import type { FailureClass } from '@akshar/capture/schema';
+import { SECTIONS } from '../lib/site';
+import Shot from './Shot.astro';
+
+const base = import.meta.env.BASE_URL;
+const kinds = SECTIONS.flatMap(({ pages }) => pages)
+  .filter(({ id }) => id.startsWith('bugs/'))
+  .map((page) => ({ ...page, example: examplesOf(page.id.slice(5) as FailureClass)[0]! }));
+---
+
+<ul class="kinds">
+  {kinds.map(({ id, name, description, example }) => (
+    <li>
+      <Shot {example} state="broken" alt="" />
+      <a href={`${base}${id}/`}>{name}</a>
+      <p>{description}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .kinds {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card)), 1fr));
+    gap: var(--space-8) var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    margin: 0;
+  }
+
+  a {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+  }
+
+  /* The whole card leads to the page. */
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  p {
+    font-size: var(--text-md);
+    color: var(--text-muted);
+  }
+</style>

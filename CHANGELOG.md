@@ -24,6 +24,8 @@
 - The advised line height was too small for Telugu, Tamil, Malayalam and Kannada. It is now measured
   on both sides of the line.
 - The report can be read in Hindi and Tamil. The translations are drafts that nobody has checked yet.
+- A website with a guide, examples of every kind of bug, and the settings. It is not online yet.
+- The report of a large app opens faster on slow phones, because small pictures come first.
 - What a page shows late, such as a dialog whose code is loaded first, could be in the picture and
   not in the measurements. Akshar now measures again when the page changed before the picture.
 - A phrase marked with `translate="no"`, code and names of keys are no longer checked for their

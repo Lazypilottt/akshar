@@ -1,0 +1,53 @@
+# Publishes the website and the demo report on GitHub Pages. It runs only when somebody starts it:
+# Actions → Website → Run workflow. Settings → Pages → Source has to be "GitHub Actions".
+name: Website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  build:
+    name: Check the demo shop and build the site
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: pnpm build
+      - run: pnpm akshar run -c apps/bugbazaar/akshar.config.ts
+      - run: pnpm site
+        env:
+          DOCS_BASE: ${{ steps.pages.outputs.base_path }}
+          DOCS_SITE: ${{ steps.pages.outputs.origin }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/docs/dist
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

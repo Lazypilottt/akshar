@@ -1,0 +1,226 @@
+---
+/** A page with text: the menu on the left, the sections of the page on the right. */
+import { ArrowLeft, ArrowRight, ChevronDown } from '@lucide/astro';
+import Menu from '../components/Menu.astro';
+import type { Page } from '../lib/content';
+import { PAGES } from '../lib/site';
+import '../styles/prose.css';
+import Base from './Base.astro';
+
+interface Props {
+  page: Page;
+}
+const { page } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const at = PAGES.findIndex(({ id }) => id === page.id);
+const [previous, next] = [PAGES[at - 1], PAGES[at + 1]];
+---
+
+<Base title={`${page.title} · Akshar`} description={page.description} current={page.id}>
+  <div class="columns">
+    <details class="narrow">
+      <summary>
+        <span>{page.section}</span>
+        <strong>{page.name}</strong>
+        <ChevronDown aria-hidden="true" />
+      </summary>
+      <Menu current={page.id} />
+    </details>
+    <aside class="wide">
+      <Menu current={page.id} />
+    </aside>
+    <main id="main" tabindex="-1">
+      <article class="prose">
+        <slot />
+      </article>
+      <nav class="around" aria-label="Previous and next page">
+        {previous && (
+          <a href={`${base}${previous.id}/`} rel="prev">
+            <ArrowLeft aria-hidden="true" />
+            <span>
+              <small>Previous</small> {previous.name}
+            </span>
+          </a>
+        )}
+        {next && (
+          <a href={`${base}${next.id}/`} rel="next">
+            <span>
+              <small>Next</small> {next.name}
+            </span>
+            <ArrowRight aria-hidden="true" />
+          </a>
+        )}
+      </nav>
+    </main>
+    {page.headings.length > 1 && (
+      <nav class="contents" aria-labelledby="contents-title">
+        <h2 id="contents-title">On this page</h2>
+        <ul>
+          {page.headings.map(({ slug, text }) => (
+            <li>
+              <a href={`#${slug}`}>{text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
+</Base>
+
+<style>
+  .columns {
+    display: grid;
+    grid-template-columns: var(--menu) minmax(0, var(--prose)) var(--contents);
+    justify-content: space-between;
+    gap: var(--space-12);
+    width: 100%;
+    max-width: var(--page);
+    margin: 0 auto;
+    padding: 0 var(--space-6);
+  }
+
+  .columns > * {
+    padding-block: var(--space-8) var(--space-16);
+  }
+
+  main:focus-visible {
+    outline: none;
+  }
+
+  .wide,
+  .contents {
+    position: sticky;
+    top: calc(var(--bar-height) + var(--headline));
+    max-height: calc(100dvh - var(--bar-height) - var(--headline));
+    overflow: auto;
+  }
+
+  .contents h2 {
+    margin-bottom: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .contents a {
+    display: block;
+    padding: var(--space-1) 0;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .contents a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  .around {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-16);
+  }
+
+  .around a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: var(--hairline) solid var(--line-strong);
+    border-radius: var(--radius);
+    font-weight: var(--weight-bold);
+    color: var(--text);
+    text-decoration: none;
+    background: var(--bg-raised);
+  }
+
+  .around a:hover {
+    background: var(--bg-hover);
+  }
+
+  .around a[rel='next'] {
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  .around small {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+    color: var(--text-muted);
+  }
+
+  .around :global(svg) {
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+  }
+
+  @media (width < 80rem) {
+    .columns {
+      grid-template-columns: var(--menu) minmax(0, var(--prose));
+      justify-content: start;
+    }
+
+    .contents {
+      display: none;
+    }
+  }
+
+  @media (width < 60rem) {
+    .columns {
+      grid-template-columns: minmax(0, var(--prose));
+      justify-content: center;
+      gap: 0;
+      padding: 0 var(--space-4);
+    }
+
+    .wide {
+      display: none;
+    }
+
+    .columns > .narrow {
+      display: block;
+      padding-block: var(--space-4) 0;
+    }
+
+    summary {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border: var(--hairline) solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--bg-raised);
+      cursor: pointer;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary span {
+      color: var(--text-muted);
+    }
+
+    summary :global(svg) {
+      flex: none;
+      width: var(--icon);
+      height: var(--icon);
+      margin-inline-start: auto;
+      transition: rotate var(--fast) var(--ease);
+    }
+
+    details[open] summary {
+      margin-bottom: var(--space-4);
+    }
+
+    details[open] summary :global(svg) {
+      rotate: 180deg;
+    }
+  }
+</style>

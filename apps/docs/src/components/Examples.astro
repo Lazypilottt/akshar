@@ -1,0 +1,105 @@
+---
+/** What the demo shop looks like with a bug of this kind and without it, and what Akshar says. */
+import type { Finding } from '@akshar/capture/schema';
+import { ArrowRight } from '@lucide/astro';
+import { Code } from 'astro:components';
+import { examplesOf } from '../lib/examples';
+import Say from './Say.astro';
+import Shot from './Shot.astro';
+
+interface Props {
+  kind: Finding['class'];
+}
+const { kind } = Astro.props;
+const base = import.meta.env.BASE_URL;
+// The report of the demo is a run with translations, so findings in stress text are not in it.
+const isInDemo = kind !== 'length-risk';
+---
+
+{examplesOf(kind).map((example) => (
+  <article class="example">
+    <h3>{example.languageName}</h3>
+    <div class="pair">
+      <figure>
+        <Shot {example} state="broken" alt={example.title} />
+        <figcaption>With the bug</figcaption>
+      </figure>
+      <figure>
+        <Shot {example} state="fixed" alt="The same place without the bug" />
+        <figcaption>Without it</figcaption>
+      </figure>
+    </div>
+    <div class="finding">
+      <p class="title">
+        <Say text={example.title} language={example.language} />
+      </p>
+      <p>
+        <Say text={example.cause} language={example.language} />
+      </p>
+      <p>
+        <Say text={example.fix} language={example.language} />
+      </p>
+      {example.rules && (
+        <>
+          <Code code={example.rules} lang="css" theme="css-variables" wrap />
+          <p>
+            <Say text={example.reason ?? ''} />
+          </p>
+        </>
+      )}
+      {isInDemo && (
+        <p>
+          <a
+            href={`${base}demo/#/screen/${example.route}/${example.language}?finding=${example.id}`}
+          >
+            Open it in the demo report
+            <ArrowRight aria-hidden="true" />
+          </a>
+        </p>
+      )}
+    </div>
+  </article>
+))}
+
+<style>
+  .example + .example {
+    margin-top: var(--space-10);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card)), 1fr));
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-3);
+  }
+
+  figcaption {
+    margin-top: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  .finding {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    padding-inline-start: var(--space-4);
+    border-inline-start: var(--menu-mark) solid var(--line-strong);
+    font-size: var(--text-md);
+  }
+
+  .title {
+    font-weight: var(--weight-bold);
+  }
+
+  .finding :global(pre) {
+    font-size: var(--text-sm);
+  }
+
+  a :global(svg) {
+    display: inline-block;
+    width: var(--icon);
+    height: var(--icon);
+    vertical-align: text-bottom;
+  }
+</style>

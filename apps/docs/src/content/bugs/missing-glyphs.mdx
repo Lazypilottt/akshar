@@ -1,0 +1,37 @@
+import Examples from '../../components/Examples.astro';
+
+# Missing glyphs
+
+A font for Latin letters has no letters for Tamil. The browser then looks for any other font on the device. On
+your computer it finds one, and the text only looks a little different. A cheap phone may have none. Its readers
+see boxes, or nothing at all.
+
+## Examples
+
+<Examples kind="missing-glyphs" />
+
+## How it is found
+
+Chromium says which font drew each part of a text. For Firefox and WebKit, Akshar works it out from the font files. It
+reports:
+
+- letters that no font has,
+- text that fell out of the font that the design asks for,
+- text where only a few letters are in another font, because the font file was made too small,
+- font files that did not load.
+
+A system font that the style sheet names itself is a choice, and not reported, as long as it has the letters.
+
+To see boxes where a phone would show them, the browser must not see the fonts of your computer.
+[Phones with few fonts](/low-end-phones/) explains how to do that.
+
+## What helps
+
+Name a web font for each script after the font of the design. The browser loads only the files that a page
+needs when `@font-face` has a `unicode-range`:
+
+```css
+body {
+  font-family: 'Inter', 'Noto Sans Tamil', 'Noto Sans Telugu', sans-serif;
+}
+```

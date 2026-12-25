@@ -1,0 +1,199 @@
+---
+import { CircleQuestionMark, Moon, Search, Sun } from '@lucide/astro';
+import { REPOSITORY } from '../lib/site';
+import Logo from './Logo.astro';
+
+interface Props {
+  /** Id of the page that is open. */
+  current?: string;
+}
+const { current = '' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const links = [
+  { name: 'Quick start', href: `${base}quick-start/`, active: current === 'quick-start' },
+  { name: 'What it finds', href: `${base}bugs/`, active: current.startsWith('bugs') },
+  { name: 'Accuracy', href: `${base}accuracy/`, active: current === 'accuracy' },
+  { name: 'Demo', href: `${base}demo/`, active: false },
+  { name: 'GitHub', href: REPOSITORY, active: false },
+];
+---
+
+<header class="bar">
+  <a class="brand" href={base}>
+    <Logo />
+    <span>Akshar</span>
+  </a>
+  <nav aria-label="Main">
+    {links.map(({ name, href, active }) => (
+      <a
+        href={href}
+        class:list={{ outside: href === REPOSITORY }}
+        aria-current={active ? (href.endsWith(`/${current}/`) ? 'page' : 'true') : undefined}
+      >
+        {name}
+      </a>
+    ))}
+  </nav>
+  <div class="actions needs-js">
+    <button type="button" class="search" data-open="search" aria-keyshortcuts="Control+K Meta+K">
+      <Search aria-hidden="true" />
+      <span class="word">Search</span>
+      <kbd aria-hidden="true">Ctrl K</kbd>
+    </button>
+    <button type="button" class="icon-button" data-open="shortcuts" aria-label="Keyboard shortcuts">
+      <CircleQuestionMark aria-hidden="true" />
+    </button>
+    <button
+      type="button"
+      class="icon-button"
+      data-theme-switch
+      aria-label="Change between light and dark"
+    >
+      <Sun aria-hidden="true" class="only-dark" />
+      <Moon aria-hidden="true" class="only-light" />
+    </button>
+  </div>
+</header>
+
+<style>
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-bar);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0 var(--space-6);
+    padding: 0 var(--space-4);
+    /* The headline: everything in the bar hangs from this line. */
+    border-top: var(--headline) solid var(--text);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-1);
+  }
+
+  .brand {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-height: var(--bar-height);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .brand :global(svg) {
+    height: var(--logo);
+  }
+
+  .brand span {
+    align-self: center;
+  }
+
+  nav {
+    display: flex;
+  }
+
+  nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0 var(--space-3);
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  nav a::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--headline)) 0 auto;
+    height: calc(2 * var(--headline));
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    color: var(--text);
+  }
+
+  nav a[aria-current] {
+    font-weight: var(--weight-bold);
+  }
+
+  nav a[aria-current]::before {
+    background: var(--accent);
+  }
+
+  nav a:focus-visible {
+    outline-offset: calc(-1 * var(--ring));
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline-start: auto;
+  }
+
+  .search {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--control);
+    padding: 0 var(--space-3);
+    border: var(--hairline) solid var(--line-strong);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .search:hover {
+    background: var(--bg-hover);
+  }
+
+  .search :global(svg) {
+    width: var(--icon);
+    height: var(--icon);
+  }
+
+  @media (width < 52rem) {
+    nav {
+      order: 1;
+      flex: 0 0 calc(100% + 2 * var(--space-4));
+      margin: 0 calc(-1 * var(--space-4));
+      padding: 0 var(--space-1);
+      overflow-x: auto;
+      border-top: var(--hairline) solid var(--line-strong);
+    }
+
+    nav a {
+      min-height: var(--control);
+    }
+
+    nav a::before {
+      inset-block-start: 0;
+      height: var(--headline);
+    }
+
+    .search kbd {
+      display: none;
+    }
+  }
+
+  /* The end of each page has this link as well. */
+  @media (width < 28rem) {
+    nav .outside {
+      display: none;
+    }
+
+    nav {
+      justify-content: space-between;
+      padding: 0 var(--space-2);
+    }
+
+    nav a {
+      padding: 0 var(--space-2);
+    }
+  }
+</style>

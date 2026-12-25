@@ -1,0 +1,29 @@
+import Examples from '../../components/Examples.astro';
+
+# Text too wide
+
+A translation can need far more room than the English text. A Tamil label is often one and a half times as wide. A
+button that fits English cuts it off, ends it in “…”, or lets it run over its edge. English is tested every
+day, so nobody notices.
+
+## Examples
+
+<Examples kind="overflow" />
+
+## How it is found
+
+Akshar measures every text and every box that hides what is outside it. It looks for four things:
+
+- The text is wider than the area that can be seen.
+- The browser shortened the text with “…”. The finding says which words are hidden.
+- The text stands outside a box that a reader can see, such as a button.
+- The whole page has to be scrolled sideways.
+
+When the English text has the same problem in the same place, the finding is minor.
+
+## What helps
+
+- Use `min-width` in place of `width`, and let text wrap.
+- Check the design with [stress text](/bugs/length-risk/) before it is translated.
+- When there is really no room, ask for a shorter translation. [`akshar fix`](/configuration/#shorter-translations) can
+  suggest some and measure whether they fit.

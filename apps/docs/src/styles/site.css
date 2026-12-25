@@ -1,0 +1,121 @@
+html {
+  scroll-padding-top: var(--scroll-margin);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pages fade into each other where the browser can do that. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control);
+  padding: var(--space-2) var(--space-5);
+  border: var(--hairline) solid var(--line-strong);
+  border-radius: var(--radius);
+  font-weight: var(--weight-bold);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+  background: var(--bg-raised);
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+
+.button:hover {
+  background: var(--bg-hover);
+}
+
+.button.primary {
+  border-color: transparent;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.button.primary:hover {
+  background: var(--accent-hover);
+}
+
+.button svg {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--bg-hover);
+}
+
+.icon-button svg {
+  width: var(--icon);
+  height: var(--icon);
+}
+
+/* What works only with JavaScript stays away without it. */
+html:not([data-js]) .needs-js {
+  display: none;
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--space-5);
+  padding: 0 var(--space-1);
+  border: var(--hairline) solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--leading);
+  color: var(--text-muted);
+  background: var(--bg-raised);
+}
+
+/* For pictures and icons that have a version for each theme */
+.only-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .only-dark {
+    display: block;
+  }
+
+  html:not([data-theme='light']) .only-light {
+    display: none;
+  }
+}
+
+html[data-theme='dark'] .only-dark {
+  display: block;
+}
+
+html[data-theme='dark'] .only-light {
+  display: none;
+}

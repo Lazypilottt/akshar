@@ -1,7 +1,7 @@
 # Phones with few fonts
 
 A text whose letters are in no web font of the page needs a font of the phone. If the phone has none
-for that script either, the reader sees a row of empty boxes. On your own computer you never notice,
+for that script either, the reader sees a row of empty boxes, or nothing at all. On your own computer you never notice,
 because it has fonts for everything.
 
 The font profile `low-end-android` shows such places. The browser sees the web fonts of the page and

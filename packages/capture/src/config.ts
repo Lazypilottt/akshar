@@ -57,23 +57,32 @@ export interface FixerConfig {
   tone?: string;
 }
 
+/** The docs site shows these settings with their types and comments. */
 export interface AksharConfig {
   /** Name of the app in the report. */
   name?: string;
+  /** Address of the app. The paths of the routes are added to it. */
   baseURL: string;
-  /** Starts the app when nothing answers at baseURL yet. */
+  /** Starts the app when nothing answers at baseURL yet. The timeout is in milliseconds. */
   server?: { command: string; cwd?: string; timeout?: number };
+  /** The screens to check, as paths, or as objects with a name and states. */
   routes?: (string | RouteConfig)[];
   /** Address of a running or static Storybook. Every story becomes a route. */
   storybook?: string;
   /** Language codes to check, for example hi, ta, ur. */
   languages: string[];
-  /** The language the app is written in. It is captured as well, to compare with. */
+  /** The language the app is written in. It is captured as well, to compare with. The default is en. */
   sourceLanguage?: string;
+  /** How the app is told which language to show. */
   switchLanguage: LanguageSwitch;
+  /**
+   * Sizes of the screen in CSS pixels. `scale` is how many real pixels one of them has. The default
+   * is 2 for narrow screens and 1 for others.
+   */
   viewports?: (Omit<Viewport, 'scale'> & { scale?: number })[];
+  /** Browsers that open every screen. */
   engines?: Engine[];
-  /** System fonts the browser can see. */
+  /** System fonts the browser can see: noto, contrast or low-end-android. The default is noto. */
   fontProfiles?: (FontProfile | FontProfileChoice)[];
   /** Wait for this selector before a screen is captured. */
   ready?: string;
@@ -99,10 +108,14 @@ export interface AksharConfig {
   baseline?: string;
   /** Asks for shorter translations, with "akshar fix". Off unless it is given. */
   fixer?: FixerConfig;
-  /** Freezes the page's clock, so that dates do not change from run to run. */
+  /**
+   * Freezes the page's clock, so that dates do not change from run to run, for example
+   * 2026-11-18T10:00:00+05:30.
+   */
   now?: string;
+  /** The theme that the app is asked for. The default is light. */
   colorScheme?: 'light' | 'dark';
-  /** Pages open at the same time. Sites that are not on this machine always get one at a time. */
+  /** Pages open at the same time. The default is 4. Sites that are not on this machine always get one at a time. */
   concurrency?: number;
   /** Folder for the results. The default is .akshar next to the config file. */
   out?: string;

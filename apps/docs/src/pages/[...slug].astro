@@ -1,0 +1,14 @@
+---
+import Docs from '../layouts/Docs.astro';
+import { pages, type Page } from '../lib/content';
+
+export const getStaticPaths = () =>
+  pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+
+const { page } = Astro.props as { page: Page };
+const { Content } = page;
+---
+
+<Docs {page}>
+  <Content />
+</Docs>

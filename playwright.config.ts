@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 const PORTS = {
   ...{ stories: 4801, viewer: 4802, bugbazaar: 4803 },
-  ...{ report: 4804, browsers: 4805, large: 4806, compare: 4807 },
+  ...{ report: 4804, browsers: 4805, large: 4806, compare: 4807, docs: 4809 },
 };
 const serve = (folder: string, port: number, flags = '') => ({
   command: `tsx scripts/serve.ts ${folder} ${port} ${flags}`,
@@ -52,6 +52,11 @@ export default defineConfig({
       testDir: 'apps/bugbazaar/e2e',
       use: { baseURL: `http://127.0.0.1:${PORTS.bugbazaar}` },
     },
+    {
+      name: 'docs',
+      testDir: 'apps/docs/e2e',
+      use: { baseURL: `http://127.0.0.1:${PORTS.docs}`, viewport: { width: 1280, height: 800 } },
+    },
   ],
   webServer: [
     serve('apps/viewer/storybook-static', PORTS.stories),
@@ -61,5 +66,6 @@ export default defineConfig({
     serve('apps/viewer/.akshar/compare/report', PORTS.compare),
     serve('apps/viewer/.akshar/large', PORTS.large),
     serve('apps/bugbazaar/dist', PORTS.bugbazaar, '--spa'),
+    serve('apps/docs/dist', PORTS.docs),
   ],
 });

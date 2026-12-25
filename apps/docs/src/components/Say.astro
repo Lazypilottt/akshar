@@ -1,0 +1,15 @@
+---
+/** A text in which the parts in Indian languages say their language. */
+import { parts } from '../lib/language';
+
+interface Props {
+  text: string;
+  /** The language of the letters, when the script alone does not tell it. */
+  language?: string;
+}
+const { text, language } = Astro.props;
+---
+
+{parts(text, language).map((part) =>
+  part.lang ? <span lang={part.lang}>{part.text}</span> : part.text,
+)}

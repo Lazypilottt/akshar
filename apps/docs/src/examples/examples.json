@@ -1,0 +1,1186 @@
+[
+  {
+    "name": "overflow-hi",
+    "id": "9a376f67af74",
+    "class": "overflow",
+    "severity": "serious",
+    "route": "profile",
+    "language": "hi",
+    "selector": "[data-i18n=\"profile.signOut\"]",
+    "key": "profile.signOut",
+    "text": "साइन आउट करें",
+    "sourceText": "Sign out",
+    "message": {
+      "id": "overflow.cut",
+      "params": {
+        "role": "button",
+        "text": "साइन आउट करें",
+        "language": "hi",
+        "need": 100,
+        "english": 66,
+        "room": 76,
+        "place": "[data-i18n=\"profile.signOut\"]"
+      }
+    },
+    "title": "Button “साइन आउट करें” is cut off",
+    "cause": "The Hindi text is 100 px wide, but only 76 px are visible. English is 66 px wide.",
+    "fix": "Use min-width instead of a fixed width on [data-i18n=\"profile.signOut\"], or let the text wrap.",
+    "screen": "profile--hi--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 167, "y": 44.51999999999998, "width": 76, "height": 22 },
+    "css": {
+      "finding": "9a376f67af74",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"profile.signOut\"]",
+          "declarations": [
+            { "property": "width", "value": "fit-content" },
+            { "property": "min-width", "value": "86px" },
+            { "property": "max-width", "value": "100%" },
+            { "property": "white-space", "value": "normal" }
+          ]
+        }
+      ],
+      "reasons": [{ "id": "css.width", "params": { "width": 86 } }]
+    }
+  },
+  {
+    "name": "overflow-ta",
+    "id": "3b80d51999d5",
+    "class": "overflow",
+    "severity": "serious",
+    "route": "order",
+    "language": "ta",
+    "selector": "[data-i18n=\"order.help\"]",
+    "key": "order.help",
+    "text": "இந்த ஆர்டருக்கு உதவி பெறு",
+    "sourceText": "Get help with this order",
+    "message": {
+      "id": "overflow.ellipsis",
+      "params": {
+        "role": "button",
+        "text": "இந்த ஆர்டருக்கு உதவி பெறு",
+        "language": "ta",
+        "need": 264,
+        "english": 189,
+        "room": 193,
+        "hidden": "தவி பெறு",
+        "place": "[data-i18n=\"order.help\"]"
+      }
+    },
+    "title": "Button “இந்த ஆர்டருக்கு உதவி பெறு” ends in “…”",
+    "cause": "The Tamil text is 264 px wide, but there is room for 193 px. “தவி பெறு” is not shown. English is 189 px wide.",
+    "fix": "Give [data-i18n=\"order.help\"] more room, let the text wrap, or use a shorter translation.",
+    "screen": "order--ta--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 65, "y": 44.51999999999998, "width": 193, "height": 22 },
+    "css": {
+      "finding": "3b80d51999d5",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"order.help\"]",
+          "declarations": [
+            { "property": "max-width", "value": "100%" },
+            { "property": "white-space", "value": "normal" }
+          ]
+        }
+      ],
+      "reasons": [{ "id": "css.max-width", "params": { "width": 243 } }]
+    }
+  },
+  {
+    "name": "overflow-te",
+    "id": "d1e29c25f7ec",
+    "class": "overflow",
+    "severity": "serious",
+    "route": "cart",
+    "language": "te",
+    "selector": "#root > main > div:nth-of-type(2) > ul > li:nth-of-type(1) [data-i18n=\"cart.remove\"]",
+    "key": "cart.remove",
+    "text": "తొలగించండి",
+    "sourceText": "Remove",
+    "message": {
+      "id": "overflow.spill",
+      "params": {
+        "role": "button",
+        "text": "తొలగించండి",
+        "language": "te",
+        "need": 73,
+        "english": 56,
+        "room": 58,
+        "place": "[data-i18n=\"cart.remove\"]"
+      }
+    },
+    "title": "Button “తొలగించండి” runs over its box",
+    "cause": "The Telugu text is 73 px wide, but the box has room for 58 px. English is 56 px wide.",
+    "fix": "Use min-width instead of a fixed width on [data-i18n=\"cart.remove\"], or let the text wrap.",
+    "screen": "cart--te--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": {
+      "x": 234.42,
+      "y": 46.879999999999995,
+      "width": 72.61,
+      "height": 19
+    },
+    "css": {
+      "finding": "d1e29c25f7ec",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"cart.remove\"]",
+          "declarations": [
+            { "property": "width", "value": "fit-content" },
+            { "property": "min-width", "value": "76px" },
+            { "property": "max-width", "value": "100%" },
+            { "property": "white-space", "value": "normal" }
+          ]
+        }
+      ],
+      "reasons": [{ "id": "css.width", "params": { "width": 76 } }]
+    }
+  },
+  {
+    "name": "clipping-te",
+    "id": "8f7c4642292d",
+    "class": "clipping",
+    "severity": "serious",
+    "route": "search",
+    "language": "te",
+    "selector": "[data-i18n=\"search.title\"]",
+    "key": "search.title",
+    "text": "అన్ని ఉత్పత్తులు",
+    "sourceText": "All products",
+    "message": {
+      "id": "clipping.line-height",
+      "params": {
+        "role": "heading",
+        "text": "అన్ని ఉత్పత్తులు",
+        "language": "te",
+        "place": "[data-i18n=\"search.title\"]",
+        "minimum": 1.6,
+        "fontSize": 26,
+        "lineHeight": 24,
+        "cut": 6.8,
+        "edge": "bottom",
+        "room": 24
+      }
+    },
+    "title": "Heading “అన్ని ఉత్పత్తులు” is cut off at the bottom",
+    "cause": "Letters and marks in Telugu reach 6.8 px past the visible area. The line height is only 24 px at a font size of 26 px.",
+    "fix": "Use a line height of at least 1.6 on [data-i18n=\"search.title\"].",
+    "screen": "search--te--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 16, "y": 44, "width": 181.78, "height": 23.77000000000001 },
+    "css": {
+      "finding": "8f7c4642292d",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"search.title\"]:lang(te)",
+          "declarations": [{ "property": "line-height", "value": "1.6" }]
+        }
+      ],
+      "reasons": [
+        {
+          "id": "css.line-height",
+          "params": { "language": "te", "minimum": 1.6, "only": "te" }
+        }
+      ]
+    }
+  },
+  {
+    "name": "clipping-mr",
+    "id": "d54ae42a49e0",
+    "class": "clipping",
+    "severity": "serious",
+    "route": "done",
+    "language": "mr",
+    "selector": "[data-i18n=\"done.title\"]",
+    "key": "done.title",
+    "text": "धन्यवाद, तुमची ऑर्डर नोंदवली आहे",
+    "sourceText": "Thank you, your order is placed",
+    "message": {
+      "id": "clipping.line-height",
+      "params": {
+        "role": "heading",
+        "text": "धन्यवाद, तुमची ऑर्डर नोंदवली आहे",
+        "language": "mr",
+        "place": "[data-i18n=\"done.title\"]",
+        "minimum": 1.4,
+        "fontSize": 26,
+        "lineHeight": 24,
+        "cut": 2.7,
+        "edge": "both",
+        "room": 48
+      }
+    },
+    "title": "Heading “धन्यवाद, तुमची ऑर्डर नोंदवली आहे” is cut off at the top and bottom",
+    "cause": "Letters and marks in Marathi reach 2.7 px past the visible area. The line height is only 24 px at a font size of 26 px.",
+    "fix": "Use a line height of at least 1.4 on [data-i18n=\"done.title\"].",
+    "screen": "done--mr--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 133,
+    "area": { "x": 16, "y": 43, "width": 198.25, "height": 47.53 },
+    "css": {
+      "finding": "d54ae42a49e0",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"done.title\"]:lang(mr)",
+          "declarations": [{ "property": "line-height", "value": "1.4" }]
+        }
+      ],
+      "reasons": [
+        {
+          "id": "css.line-height",
+          "params": { "language": "mr", "minimum": 1.4, "only": "mr" }
+        }
+      ]
+    }
+  },
+  {
+    "name": "clipping-ta",
+    "id": "07d74482ee78",
+    "class": "clipping",
+    "severity": "critical",
+    "route": "home",
+    "language": "ta",
+    "selector": "[data-i18n=\"home.title\"]",
+    "key": "home.title",
+    "text": "பூச்சிகள் செய்தவை, உங்களுக்காக",
+    "sourceText": "Made by insects, made for you",
+    "message": {
+      "id": "clipping.lines",
+      "params": {
+        "role": "heading",
+        "text": "பூச்சிகள் செய்தவை, உங்களுக்காக",
+        "language": "ta",
+        "place": "[data-i18n=\"home.title\"]",
+        "minimum": 1.5,
+        "fontSize": 26,
+        "lineHeight": 41,
+        "lines": 3,
+        "visible": 1,
+        "englishLines": 2
+      }
+    },
+    "title": "Heading “பூச்சிகள் செய்தவை, உங்களுக்காக” loses part of its text",
+    "cause": "The Tamil text needs 3 lines, but the box shows only 1. English needs 2.",
+    "fix": "Use min-height instead of a fixed height on [data-i18n=\"home.title\"].",
+    "screen": "home--ta--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 174,
+    "area": { "x": 40, "y": 68, "width": 217.36, "height": 38.91 },
+    "css": {
+      "finding": "07d74482ee78",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"home.title\"]",
+          "declarations": [
+            { "property": "height", "value": "auto" },
+            { "property": "min-height", "value": "40.92px" }
+          ]
+        }
+      ],
+      "reasons": [{ "id": "css.height", "params": { "height": 40.92 } }]
+    }
+  },
+  {
+    "name": "shaping-hi",
+    "id": "1d0150e9644f",
+    "class": "shaping",
+    "severity": "serious",
+    "route": "product",
+    "language": "hi",
+    "selector": "[data-i18n=\"p.cabinet.text\"]",
+    "key": "p.cabinet.text",
+    "text": "गंभीर संग्रह के िलए चालीस दराज़।",
+    "sourceText": "Forty drawers for a serious collection.",
+    "message": {
+      "id": "shaping.loose-mark",
+      "params": {
+        "role": "text",
+        "text": "गंभीर संग्रह के िलए चालीस दराज़।",
+        "language": "hi",
+        "key": "p.cabinet.text",
+        "sign": "ि",
+        "code": "U+093F"
+      }
+    },
+    "title": "Text “गंभीर संग्रह के िलए चालीस दराज़।” shows a dotted circle",
+    "cause": "The sign “ि” (U+093F) stands where no letter can take it, so browsers draw a dotted circle under it.",
+    "fix": "Put “ि” right after its letter in p.cabinet.text, without a space. Texts from old, non-Unicode fonts often have the sign before the letter.",
+    "screen": "product--hi--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 16, "y": 42.91999999999996, "width": 253.47, "height": 27 }
+  },
+  {
+    "name": "shaping-bn",
+    "id": "cf9ed5601bd5",
+    "class": "shaping",
+    "severity": "critical",
+    "route": "orders",
+    "language": "bn",
+    "selector": "[data-i18n=\"orders.title\"]",
+    "key": "orders.title",
+    "text": "আপনার অর্ডার",
+    "sourceText": "Your orders",
+    "message": {
+      "id": "shaping.font-rules",
+      "params": {
+        "role": "heading",
+        "text": "আপনার অর্ডার",
+        "language": "bn",
+        "key": "orders.title",
+        "family": "Bazaar Plain",
+        "script": "Beng"
+      }
+    },
+    "title": "The letters of “আপনার অর্ডার” do not join",
+    "cause": "The font Bazaar Plain has Bengali letters, but lost the rules that join them. Conjuncts fall apart.",
+    "fix": "Use the complete font file. If a tool makes the file smaller, let it keep the tables GSUB and GPOS.",
+    "screen": "orders--bn--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 16, "y": 38, "width": 180.5, "height": 36 },
+    "css": {
+      "finding": "cf9ed5601bd5",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"orders.title\"]:lang(bn)",
+          "declarations": [
+            {
+              "property": "font-family",
+              "value": "\"Noto Sans Bengali\", \"Bazaar Plain\""
+            }
+          ]
+        }
+      ],
+      "reasons": [
+        {
+          "id": "css.font-first",
+          "params": {
+            "family": "Bazaar Plain",
+            "font": "Noto Sans Bengali",
+            "script": "Beng"
+          }
+        },
+        { "id": "css.font-page", "params": { "font": "Noto Sans Bengali" } }
+      ]
+    }
+  },
+  {
+    "name": "shaping-ur",
+    "id": "abe9c2123c6c",
+    "class": "shaping",
+    "severity": "serious",
+    "route": "orders",
+    "language": "ur",
+    "selector": "[data-i18n=\"orders.title\"]",
+    "key": "orders.title",
+    "text": "ﺁﭖ ﮎﮮ ﺁﺭﮈﺭ",
+    "sourceText": "Your orders",
+    "message": {
+      "id": "shaping.letter-forms",
+      "params": {
+        "role": "heading",
+        "text": "ﺁﭖ ﮎﮮ ﺁﺭﮈﺭ",
+        "language": "ur",
+        "key": "orders.title",
+        "found": "ﺁﭖ",
+        "right": "آپ کے آرڈر"
+      }
+    },
+    "title": "Heading “⁨ﺁﭖ ﮎﮮ ﺁﺭﮈﺭ⁩” is stored as separate letter shapes",
+    "cause": "The text has characters for fixed shapes, such as “⁨ﺁﭖ⁩”, as in text copied from a PDF. They do not join, and search and screen readers do not know them.",
+    "fix": "Write “⁨آپ کے آرڈر⁩” in orders.title. Unicode normalization (NFKC) turns the shapes into letters.",
+    "screen": "orders--ur--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 226.58, "y": 38.19, "width": 117.42, "height": 36 }
+  },
+  {
+    "name": "missing-glyphs-kn",
+    "id": "a0f90c1cb73f",
+    "class": "missing-glyphs",
+    "severity": "critical",
+    "route": "profile",
+    "language": "kn",
+    "selector": "[data-i18n=\"profile.addresses\"]",
+    "key": "profile.addresses",
+    "text": "ಉಳಿಸಿದ ವಿಳಾಸಗಳು",
+    "sourceText": "Saved addresses",
+    "message": {
+      "id": "missing-glyphs.boxes",
+      "params": {
+        "role": "heading",
+        "text": "ಉಳಿಸಿದ ವಿಳಾಸಗಳು",
+        "language": "kn",
+        "script": "Knda",
+        "example": "Noto Sans Kannada"
+      }
+    },
+    "title": "Heading “ಉಳಿಸಿದ ವಿಳಾಸಗಳು” shows boxes in place of letters",
+    "cause": "No font on this device has the Kannada letters of this text.",
+    "fix": "Load a web font for Kannada, for example Noto Sans Kannada. Do not rely on the fonts of the device.",
+    "screen": "profile--kn--phone-small--chromium--low-end-android",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 40, "y": 42.91999999999996, "width": 170.13, "height": 27 },
+    "css": {
+      "finding": "a0f90c1cb73f",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"profile.addresses\"]:lang(kn)",
+          "declarations": [
+            {
+              "property": "font-family",
+              "value": "system-ui, \"Noto Sans Kannada\""
+            }
+          ]
+        }
+      ],
+      "reasons": [
+        {
+          "id": "css.font",
+          "params": {
+            "family": "system-ui",
+            "font": "Noto Sans Kannada",
+            "script": "Knda"
+          }
+        },
+        { "id": "css.font-page", "params": { "font": "Noto Sans Kannada" } }
+      ]
+    }
+  },
+  {
+    "name": "missing-glyphs-or",
+    "id": "c5671d1fe760",
+    "class": "missing-glyphs",
+    "severity": "critical",
+    "route": "cart",
+    "language": "or",
+    "selector": "[data-i18n=\"cart.title\"]",
+    "key": "cart.title",
+    "text": "ଆପଣଙ୍କ କାର୍ଟ",
+    "sourceText": "Your cart",
+    "message": {
+      "id": "missing-glyphs.boxes",
+      "params": {
+        "role": "heading",
+        "text": "ଆପଣଙ୍କ କାର୍ଟ",
+        "language": "or",
+        "script": "Orya",
+        "example": "Noto Sans Oriya"
+      }
+    },
+    "title": "Heading “ଆପଣଙ୍କ କାର୍ଟ” shows boxes in place of letters",
+    "cause": "No font on this device has the Odia letters of this text.",
+    "fix": "Load a web font for Odia, for example Noto Sans Oriya. Do not rely on the fonts of the device.",
+    "screen": "cart--or--phone-small--chromium--low-end-android",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 16, "y": 38, "width": 177.86, "height": 36 },
+    "css": {
+      "finding": "c5671d1fe760",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"cart.title\"]:lang(or)",
+          "declarations": [
+            {
+              "property": "font-family",
+              "value": "\"Bazaar Display\", \"Noto Sans Oriya\", serif"
+            }
+          ]
+        }
+      ],
+      "reasons": [
+        {
+          "id": "css.font",
+          "params": {
+            "family": "Bazaar Display",
+            "font": "Noto Sans Oriya",
+            "script": "Orya"
+          }
+        },
+        { "id": "css.font-page", "params": { "font": "Noto Sans Oriya" } }
+      ]
+    }
+  },
+  {
+    "name": "missing-glyphs-hi",
+    "id": "df2f01789de5",
+    "class": "missing-glyphs",
+    "severity": "minor",
+    "route": "home",
+    "language": "hi",
+    "selector": "[data-i18n=\"home.offerTitle\"]",
+    "key": "home.offerTitle",
+    "text": "मानसून ऑफ़र",
+    "sourceText": "Monsoon offer",
+    "message": {
+      "id": "missing-glyphs.fallback",
+      "params": {
+        "role": "heading",
+        "text": "मानसून ऑफ़र",
+        "language": "hi",
+        "script": "Deva",
+        "family": "Bazaar Display",
+        "used": "Noto Serif Devanagari",
+        "example": "Noto Sans Devanagari"
+      }
+    },
+    "title": "Heading “मानसून ऑफ़र” is not in the font of the design",
+    "cause": "The font Bazaar Display has no Devanagari letters, so the browser takes any other font, here Noto Serif Devanagari. A device without one shows boxes.",
+    "fix": "Name a web font for Devanagari after Bazaar Display, for example Noto Sans Devanagari.",
+    "screen": "home--hi--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 40, "y": 42.950000000000045, "width": 95.34, "height": 27 },
+    "css": {
+      "finding": "df2f01789de5",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"home.offerTitle\"]:lang(hi)",
+          "declarations": [
+            {
+              "property": "font-family",
+              "value": "\"Bazaar Display\", \"Noto Sans Devanagari\", serif"
+            }
+          ]
+        }
+      ],
+      "reasons": [
+        {
+          "id": "css.font",
+          "params": {
+            "family": "Bazaar Display",
+            "font": "Noto Sans Devanagari",
+            "script": "Deva"
+          }
+        },
+        { "id": "css.font-page", "params": { "font": "Noto Sans Devanagari" } }
+      ]
+    }
+  },
+  {
+    "name": "cut-syllable-hi",
+    "id": "148a6b679f6a",
+    "class": "cut-syllable",
+    "severity": "serious",
+    "route": "orders",
+    "language": "hi",
+    "selector": "[data-i18n=\"p.brooch.name\"]",
+    "key": "p.brooch.name",
+    "text": "रत्न भृंग ब्…",
+    "sourceText": "Jewel beetle brooch",
+    "message": {
+      "id": "cut-syllable.code",
+      "params": {
+        "role": "heading",
+        "text": "रत्न भृंग ब्…",
+        "language": "hi",
+        "key": "p.brooch.name",
+        "syllable": "ब्रो",
+        "shown": "ब्"
+      }
+    },
+    "title": "Heading “रत्न भृंग ब्…” is cut in the middle of a syllable",
+    "cause": "The app shortens the text after a number of characters. Only “ब्” is left of “ब्रो”, which belongs together.",
+    "fix": "Shorten the text between two words, or let CSS do it with text-overflow: ellipsis.",
+    "screen": "orders--hi--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 128, "y": 44.72000000000003, "width": 76.36, "height": 22 }
+  },
+  {
+    "name": "cut-syllable-ml",
+    "id": "9340a27d138f",
+    "class": "cut-syllable",
+    "severity": "serious",
+    "route": "orders",
+    "language": "ml",
+    "selector": "[data-i18n=\"p.brooch.name\"]",
+    "key": "p.brooch.name",
+    "text": "രത്നവണ്ട് ബ്…",
+    "sourceText": "Jewel beetle brooch",
+    "message": {
+      "id": "cut-syllable.code",
+      "params": {
+        "role": "heading",
+        "text": "രത്നവണ്ട് ബ്…",
+        "language": "ml",
+        "key": "p.brooch.name",
+        "syllable": "ബ്രൂ",
+        "shown": "ബ്"
+      }
+    },
+    "title": "Heading “രത്നവണ്ട് ബ്…” is cut in the middle of a syllable",
+    "cause": "The app shortens the text after a number of characters. Only “ബ്” is left of “ബ്രൂ”, which belongs together.",
+    "fix": "Shorten the text between two words, or let CSS do it with text-overflow: ellipsis.",
+    "screen": "orders--ml--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 128, "y": 45.139999999999986, "width": 120.41, "height": 22 }
+  },
+  {
+    "name": "cut-syllable-ur",
+    "id": "099032dac4e6",
+    "class": "cut-syllable",
+    "severity": "serious",
+    "route": "settings",
+    "language": "ur",
+    "selector": "[data-i18n=\"settings.notifications\"]",
+    "key": "settings.notifications",
+    "text": "اطل…",
+    "sourceText": "Notifications",
+    "message": {
+      "id": "cut-syllable.code",
+      "params": {
+        "role": "heading",
+        "text": "اطل…",
+        "language": "ur",
+        "key": "settings.notifications",
+        "syllable": "طلا",
+        "shown": "طل"
+      }
+    },
+    "title": "Heading “⁨اطل…⁩” is cut in the middle of a syllable",
+    "cause": "The app shortens the text after a number of characters. Only “⁨طل⁩” is left of “⁨طلا⁩”, which belongs together.",
+    "fix": "Shorten the text between two words, or let CSS do it with text-overflow: ellipsis.",
+    "screen": "settings--ur--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": {
+      "x": 268.45,
+      "y": 42.41999999999996,
+      "width": 51.55,
+      "height": 27
+    }
+  },
+  {
+    "name": "broken-syllable-hi",
+    "id": "62a46a1cf850",
+    "class": "broken-syllable",
+    "severity": "serious",
+    "route": "settings",
+    "language": "hi",
+    "selector": "[data-i18n=\"settings.offers\"]",
+    "key": "settings.offers",
+    "text": "ऑफ़र और नए उत्\nपाद",
+    "sourceText": "Offers and new products",
+    "message": {
+      "id": "broken-syllable.code",
+      "params": {
+        "role": "label",
+        "text": "ऑफ़र और नए उत्पाद",
+        "key": "settings.offers",
+        "language": "hi",
+        "syllable": "त्पा",
+        "shown": "त्",
+        "rest": "पा",
+        "place": "[data-i18n=\"settings.offers\"]"
+      }
+    },
+    "title": "Label “ऑफ़र और नए उत्पाद” has a line break inside a syllable",
+    "cause": "A line break in the text parts “त्पा” into “त्” and “पा”, which belong together.",
+    "fix": "Do not break the text after a number of characters. Let the browser wrap it between words.",
+    "screen": "settings--hi--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": {
+      "x": 40,
+      "y": 30.91999999999996,
+      "width": 106.26999999999998,
+      "height": 50
+    }
+  },
+  {
+    "name": "broken-syllable-ta",
+    "id": "e1e3739709dd",
+    "class": "broken-syllable",
+    "severity": "serious",
+    "route": "search",
+    "language": "ta",
+    "selector": "[data-i18n=\"p.scarf.text\"]",
+    "key": "p.scarf.text",
+    "text": "அசாமின் பொன்னிறப் பட்டு, கையால் ந\nெய்தது.",
+    "sourceText": "Golden silk from Assam, woven by hand.",
+    "message": {
+      "id": "broken-syllable.code",
+      "params": {
+        "role": "item",
+        "text": "அசாமின் பொன்னிறப் பட்டு, கையால் நெய்தது.",
+        "key": "p.scarf.text",
+        "language": "ta",
+        "syllable": "நெ",
+        "shown": "ந",
+        "rest": "ெ",
+        "place": "[data-i18n=\"p.scarf.text\"]"
+      }
+    },
+    "title": "List item “அசாமின் பொன்னிறப் பட்டு, கையால் நெய்தது.” has a line break inside a syllable",
+    "cause": "A line break in the text parts “நெ” into “ந” and “ெ”, which belong together.",
+    "fix": "Do not break the text after a number of characters. Let the browser wrap it between words.",
+    "screen": "search--ta--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 28, "y": 30.639999999999986, "width": 89.91, "height": 50 }
+  },
+  {
+    "name": "broken-syllable-or",
+    "id": "2ba79be3b30c",
+    "class": "broken-syllable",
+    "severity": "serious",
+    "route": "search",
+    "language": "or",
+    "selector": "[data-i18n=\"p.honey.text\"]",
+    "key": "p.honey.text",
+    "text": "ବସନ୍ତରେ ସୁନ୍\nଦରବନରୁ ସଂଗୃହୀତ।",
+    "sourceText": "Collected in the Sundarbans in spring.",
+    "message": {
+      "id": "broken-syllable.code",
+      "params": {
+        "role": "item",
+        "text": "ବସନ୍ତରେ ସୁନ୍ଦରବନରୁ ସଂଗୃହୀତ।",
+        "key": "p.honey.text",
+        "language": "or",
+        "syllable": "ନ୍ଦ",
+        "shown": "ନ୍",
+        "rest": "ଦ",
+        "place": "[data-i18n=\"p.honey.text\"]"
+      }
+    },
+    "title": "List item “ବସନ୍ତରେ ସୁନ୍ଦରବନରୁ ସଂଗୃହୀତ।” has a line break inside a syllable",
+    "cause": "A line break in the text parts “ନ୍ଦ” into “ନ୍” and “ଦ”, which belong together.",
+    "fix": "Do not break the text after a number of characters. Let the browser wrap it between words.",
+    "screen": "search--or--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": {
+      "x": 28,
+      "y": 30.519999999999982,
+      "width": 124.80000000000001,
+      "height": 50
+    }
+  },
+  {
+    "name": "untranslated-as",
+    "id": "83e9bb81a36a",
+    "class": "untranslated",
+    "severity": "serious",
+    "route": "checkout",
+    "language": "as",
+    "selector": "[data-i18n=\"checkout.cod\"]",
+    "key": "checkout.cod",
+    "text": "Cash on delivery",
+    "sourceText": "Cash on delivery",
+    "message": {
+      "id": "untranslated.source",
+      "params": {
+        "role": "label",
+        "text": "Cash on delivery",
+        "key": "checkout.cod",
+        "language": "as",
+        "script": "Beng"
+      }
+    },
+    "title": "Label “Cash on delivery” is not translated",
+    "cause": "The Assamese screen shows the same text as the English one.",
+    "fix": "Add the Assamese translation of checkout.cod. If the text must stay as it is, add it to allowWords.",
+    "screen": "checkout--as--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 52, "y": 44.91999999999996, "width": 123.58, "height": 22 }
+  },
+  {
+    "name": "untranslated-gu",
+    "id": "056324df6401",
+    "class": "untranslated",
+    "severity": "serious",
+    "route": "done",
+    "language": "gu",
+    "selector": "[data-i18n=\"done.continue\"]",
+    "key": "done.continue",
+    "text": "खरीदारी जारी रखें",
+    "sourceText": "Continue shopping",
+    "message": {
+      "id": "untranslated.script",
+      "params": {
+        "role": "link",
+        "text": "खरीदारी जारी रखें",
+        "key": "done.continue",
+        "language": "gu",
+        "script": "Gujr",
+        "foundScript": "Deva"
+      }
+    },
+    "title": "Link “खरीदारी जारी रखें” is in the wrong script",
+    "cause": "The text is in Devanagari letters, but Gujarati is written in Gujarati.",
+    "fix": "Check which translation is loaded for done.continue.",
+    "screen": "done--gu--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 194.19, "y": 45.44, "width": 109.67, "height": 22 }
+  },
+  {
+    "name": "untranslated-ta",
+    "id": "100c125000f6",
+    "class": "untranslated",
+    "severity": "serious",
+    "route": "profile",
+    "language": "ta",
+    "selector": "[data-i18n=\"profile.edit\"]",
+    "key": "profile.edit",
+    "text": "Edit profile",
+    "sourceText": "Edit profile",
+    "message": {
+      "id": "untranslated.source",
+      "params": {
+        "role": "button",
+        "text": "Edit profile",
+        "key": "profile.edit",
+        "language": "ta",
+        "script": "Taml"
+      }
+    },
+    "title": "Button “Edit profile” is not translated",
+    "cause": "The Tamil screen shows the same text as the English one.",
+    "fix": "Add the Tamil translation of profile.edit. If the text must stay as it is, add it to allowWords.",
+    "screen": "profile--ta--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 65, "y": 44.51999999999998, "width": 87.19, "height": 22 }
+  },
+  {
+    "name": "format-hi",
+    "id": "469cd239bf65",
+    "class": "format",
+    "severity": "minor",
+    "route": "product",
+    "language": "hi",
+    "selector": "[data-i18n=\"price.cabinet\"]",
+    "key": "price.cabinet",
+    "text": "₹145,000",
+    "sourceText": "₹1,45,000",
+    "message": {
+      "id": "format.grouping",
+      "params": {
+        "role": "text",
+        "text": "₹145,000",
+        "language": "hi",
+        "found": "145,000",
+        "expected": "1,45,000",
+        "locale": "hi-IN"
+      }
+    },
+    "title": "Text “₹145,000” is not grouped in lakhs",
+    "cause": "The number is written 145,000. Hindi in India groups it as 1,45,000.",
+    "fix": "Format the number for India, for example with Intl.NumberFormat and the locale hi-IN.",
+    "screen": "product--hi--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 16, "y": 37.91999999999996, "width": 113.2, "height": 36 }
+  },
+  {
+    "name": "format-gu",
+    "id": "cdef036246a1",
+    "class": "format",
+    "severity": "serious",
+    "route": "cart",
+    "language": "gu",
+    "selector": "[data-i18n=\"price.total\"]",
+    "key": "price.total",
+    "text": "₹૧,૫૦,540",
+    "sourceText": "₹1,50,540",
+    "message": {
+      "id": "format.mixed-digits",
+      "params": {
+        "role": "item",
+        "text": "₹૧,૫૦,540",
+        "language": "gu",
+        "found": "૧,૫૦,540",
+        "expected": "૧,૫૦,૫૪૦",
+        "locale": "gu-IN"
+      }
+    },
+    "title": "List item “₹૧,૫૦,540” mixes two kinds of digits",
+    "cause": "The Gujarati number ૧,૫૦,540 has digits of two scripts.",
+    "fix": "Write ૧,૫૦,૫૪૦. Format the whole number in one step, with one numbering system.",
+    "screen": "cart--gu--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": {
+      "x": 228.63,
+      "y": 42.309999999999945,
+      "width": 91.38,
+      "height": 27
+    }
+  },
+  {
+    "name": "format-pa",
+    "id": "97be020c3e18",
+    "class": "format",
+    "severity": "minor",
+    "route": "orders",
+    "language": "pa",
+    "selector": "#root > main > ul > li:nth-of-type(1) [data-i18n=\"orders.placed\"]",
+    "key": "orders.placed",
+    "text": "2026-11-18 ਨੂੰ ਦਿੱਤਾ",
+    "sourceText": "Placed on November 18, 2026",
+    "message": {
+      "id": "format.date-iso",
+      "params": {
+        "role": "item",
+        "text": "2026-11-18 ਨੂੰ ਦਿੱਤਾ",
+        "language": "pa",
+        "found": "2026-11-18",
+        "expected": "18 ਨਵੰਬਰ 2026",
+        "locale": "pa-IN"
+      }
+    },
+    "title": "List item “2026-11-18 ਨੂੰ ਦਿੱਤਾ” shows a date the way computers store it",
+    "cause": "The date is written 2026-11-18, which is not how dates are written in Punjabi.",
+    "fix": "Write 18 ਨਵੰਬਰ 2026. Format the date for the locale pa-IN.",
+    "screen": "orders--pa--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 128, "y": 44.72000000000003, "width": 128.67, "height": 22 }
+  },
+  {
+    "name": "concatenated-hi",
+    "id": "53aa1f0e429a",
+    "class": "concatenated",
+    "severity": "serious",
+    "route": "cart",
+    "language": "hi",
+    "selector": "[data-i18n=\"cart.savings\"]",
+    "key": "cart.savings",
+    "text": "आप बचाते हैं ₹1,250 इस ऑर्डर पर",
+    "sourceText": "You save ₹1,250 on this order",
+    "code": { "file": "src/screens/Buy.tsx", "line": 130 },
+    "message": {
+      "id": "concatenated.continues",
+      "params": {
+        "pieces": "“You save” + {money} + “on this order”",
+        "piece": "on this order",
+        "whole": "You save {money} on this order",
+        "role": "text",
+        "text": "आप बचाते हैं ₹1,250 इस ऑर्डर पर",
+        "language": "hi"
+      }
+    },
+    "title": "Text “आप बचाते हैं ₹1,250 इस ऑर्डर पर” is glued together from pieces",
+    "cause": "The code joins “You save” + {money} + “on this order”. “on this order” goes on with a sentence that another message or value starts, so translators cannot change the order.",
+    "fix": "Write one message, so that translators can move its parts: You save {money} on this order",
+    "screen": "cart--hi--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 40, "y": 45.309999999999945, "width": 207.28, "height": 22 }
+  },
+  {
+    "name": "concatenated-bn",
+    "id": "5b548a103d51",
+    "class": "concatenated",
+    "severity": "serious",
+    "route": "product",
+    "language": "bn",
+    "selector": "[data-i18n=\"product.delivery\"]",
+    "key": "product.delivery",
+    "text": "এর মধ্যে ডেলিভারি ২৪ ডিসেম্বর, ২০২৬",
+    "sourceText": "Delivery by December 24, 2026",
+    "code": { "file": "src/screens/Buy.tsx", "line": 39 },
+    "message": {
+      "id": "concatenated.open",
+      "params": {
+        "pieces": "“Delivery by” + {delivery}",
+        "piece": "Delivery by",
+        "whole": "Delivery by {delivery}",
+        "role": "text",
+        "text": "এর মধ্যে ডেলিভারি ২৪ ডিসেম্বর, ২০২৬",
+        "language": "bn"
+      }
+    },
+    "title": "Text “এর মধ্যে ডেলিভারি ২৪ ডিসেম্বর, ২০২৬” is glued together from pieces",
+    "cause": "The code joins “Delivery by” + {delivery}. “Delivery by” needs the words after it, but other languages put them somewhere else.",
+    "fix": "Write one message, so that translators can move its parts: Delivery by {delivery}",
+    "screen": "product--bn--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 16, "y": 44.549999999999955, "width": 245.36, "height": 22 }
+  },
+  {
+    "name": "concatenated-kn",
+    "id": "6eabd2f1a7ce",
+    "class": "concatenated",
+    "severity": "serious",
+    "route": "order",
+    "language": "kn",
+    "selector": "[data-i18n=\"order.title\"]",
+    "key": "order.title",
+    "text": "ಆರ್ಡರ್ಸಂಖ್ಯೆ 1042",
+    "sourceText": "Order 1042",
+    "code": { "file": "src/screens/Account.tsx", "line": 95 },
+    "message": {
+      "id": "concatenated.space",
+      "params": {
+        "pieces": "“Order” + “number” + {number}",
+        "piece": " number",
+        "whole": "Order number {number}",
+        "role": "heading",
+        "text": "ಆರ್ಡರ್ಸಂಖ್ಯೆ 1042",
+        "language": "kn"
+      }
+    },
+    "title": "Heading “ಆರ್ಡರ್ಸಂಖ್ಯೆ 1042” is glued together from pieces",
+    "cause": "The code joins “Order” + “number” + {number}. “ number” begins or ends with a space, because it is only a piece of a text.",
+    "fix": "Write one message, so that translators can move its parts: Order number {number}",
+    "screen": "order--kn--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 16, "y": 38, "width": 213.06, "height": 36 }
+  },
+  {
+    "name": "length-risk-ta",
+    "id": "c202c003a8f2",
+    "class": "length-risk",
+    "severity": "minor",
+    "route": "search",
+    "language": "ta",
+    "selector": "[data-i18n=\"search.sort\"]",
+    "key": "search.sort",
+    "text": "[சேரோக்ஷே தௌஞௌஞசீ]",
+    "sourceText": "Sort by price",
+    "message": {
+      "id": "length-risk.width",
+      "params": {
+        "role": "button",
+        "text": "Sort by price",
+        "language": "ta",
+        "need": 229,
+        "english": 88,
+        "room": 164,
+        "place": "[data-i18n=\"search.sort\"]",
+        "usual": 156
+      }
+    },
+    "title": "Button “Sort by price” has too little room for Tamil",
+    "cause": "There is room for 164 px. English needs 88 px. A usual Tamil translation of this text needs about 156 px, and one in ten needs more than 229 px.",
+    "fix": "Use min-width instead of a fixed width on [data-i18n=\"search.sort\"], or let the text wrap.",
+    "screen": "search--ta--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 25, "y": 46, "width": 164, "height": 19 },
+    "css": {
+      "finding": "c202c003a8f2",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"search.sort\"]",
+          "declarations": [
+            { "property": "width", "value": "fit-content" },
+            { "property": "min-width", "value": "174px" },
+            { "property": "max-width", "value": "100%" },
+            { "property": "white-space", "value": "normal" }
+          ]
+        }
+      ],
+      "reasons": [{ "id": "css.width", "params": { "width": 174 } }]
+    }
+  },
+  {
+    "name": "length-risk-ml",
+    "id": "e21ac9304c85",
+    "class": "length-risk",
+    "severity": "minor",
+    "route": "orders",
+    "language": "ml",
+    "selector": "#root > main > ul > li:nth-of-type(1) [data-i18n=\"orders.view\"]",
+    "key": "orders.view",
+    "text": "[ണ്ണീക്ഷീദ്ദജ്ഞൈ ഡ്യൈകീം]",
+    "sourceText": "View order",
+    "message": {
+      "id": "length-risk.width",
+      "params": {
+        "role": "link",
+        "text": "View order",
+        "language": "ml",
+        "need": 208,
+        "english": 75,
+        "room": 143,
+        "place": "[data-i18n=\"orders.view\"]",
+        "usual": 124
+      }
+    },
+    "title": "Link “View order” has too little room for Malayalam",
+    "cause": "There is room for 143 px. English needs 75 px. A usual Malayalam translation of this text needs about 124 px, and one in ten needs more than 208 px.",
+    "fix": "Use min-width instead of a fixed width on [data-i18n=\"orders.view\"], or let the text wrap.",
+    "screen": "orders--ml--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 137, "y": 46.59000000000003, "width": 143, "height": 19 },
+    "css": {
+      "finding": "e21ac9304c85",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"orders.view\"]",
+          "declarations": [
+            { "property": "width", "value": "fit-content" },
+            { "property": "min-width", "value": "153px" },
+            { "property": "max-width", "value": "100%" },
+            { "property": "white-space", "value": "normal" }
+          ]
+        }
+      ],
+      "reasons": [{ "id": "css.width", "params": { "width": 153 } }]
+    }
+  },
+  {
+    "name": "length-risk-hi",
+    "id": "f07cb690ab3a",
+    "class": "length-risk",
+    "severity": "minor",
+    "route": "profile",
+    "language": "hi",
+    "selector": "[data-i18n=\"profile.edit\"]",
+    "key": "profile.edit",
+    "text": "[हेङ्ठीँ ह्मोलिलि]",
+    "sourceText": "Edit profile",
+    "message": {
+      "id": "length-risk.width",
+      "params": {
+        "role": "button",
+        "text": "Edit profile",
+        "language": "hi",
+        "need": 101,
+        "english": 87,
+        "room": 96,
+        "place": "[data-i18n=\"profile.edit\"]",
+        "usual": 70
+      }
+    },
+    "title": "Button “Edit profile” has too little room for Hindi",
+    "cause": "There is room for 96 px. English needs 87 px. A usual Hindi translation of this text needs about 70 px, and one in ten needs more than 101 px.",
+    "fix": "Use min-width instead of a fixed width on [data-i18n=\"profile.edit\"], or let the text wrap.",
+    "screen": "profile--hi--phone-small--chromium--contrast",
+    "width": 360,
+    "height": 112,
+    "area": { "x": 49, "y": 44.51999999999998, "width": 96, "height": 22 },
+    "css": {
+      "finding": "f07cb690ab3a",
+      "rules": [
+        {
+          "selector": "[data-i18n=\"profile.edit\"]",
+          "declarations": [
+            { "property": "width", "value": "fit-content" },
+            { "property": "min-width", "value": "106px" },
+            { "property": "max-width", "value": "100%" },
+            { "property": "white-space", "value": "normal" }
+          ]
+        }
+      ],
+      "reasons": [{ "id": "css.width", "params": { "width": 106 } }]
+    }
+  }
+]

@@ -38,7 +38,7 @@ test('a fixed width becomes the smallest width', async () => {
   white-space: normal;
 }`);
   expect(result.reasons).toEqual([
-    'The box has a fixed width of 90 px. With min-width it keeps that size for short texts and grows with longer ones. The text wraps when there is no more room.',
+    'The box has a fixed width of 90\u00a0px. With min-width it keeps that size for short texts and grows with longer ones. The text wraps when there is no more room.',
   ]);
 });
 

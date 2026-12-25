@@ -1,0 +1,29 @@
+import Examples from '../../components/Examples.astro';
+
+# Broken shaping
+
+In most Indian scripts letters change their shape and place when they meet. क् and ष become क्ष, and the sign ि
+stands before the letter that it is spoken after. This is called shaping. The font has the rules, and the browser
+follows them. When either goes wrong, readers see dotted circles or letters that fall apart.
+
+## Examples
+
+<Examples kind="shaping" />
+
+## How it is found
+
+- **Signs without a letter.** The text has a vowel sign where no letter can take it. This often comes from
+  texts typed for old fonts, before Unicode.
+- **Vowels typed as two characters**, such as अ and ॅ in place of ॲ. They look right in some editors, but Chrome and
+  Firefox draw a dotted circle.
+- **Fonts without rules.** A tool that makes font files smaller can throw away the tables GSUB and GPOS. The letters
+  are all there, but nothing joins them.
+- **Fixed letter shapes.** Text copied from a PDF can have characters for single shapes of Arabic letters.
+  Search and screen readers do not know them.
+
+The [microscope](/script/#follow-the-font-step-by-step) in the report shows how the font builds one syllable, and where the circle comes from.
+
+## What helps
+
+- Correct the text at its source. The finding names the sign and the message.
+- Keep the layout tables when you make a font smaller. With `pyftsubset` that is `--layout-features='*'`.

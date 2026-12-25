@@ -38,7 +38,9 @@ test('one place on many screens is one finding, and the worst screen speaks for 
     ['home', 'serious', ['b', 'a']],
     ['cart', 'minor', ['c']],
   ]);
-  expect(findings[0]!.cause).toContain('The line height is only 24 px at a font size of 40 px');
+  expect(findings[0]!.cause).toContain(
+    'The line height is only 24\u00a0px at a font size of 40\u00a0px',
+  );
 });
 
 test('the fingerprint does not depend on positions', async () => {
@@ -55,7 +57,7 @@ test('messages leave out what is not known and shorten long texts between words'
   const text = 'एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह';
   const { title, cause } = renderMessage({ id: 'overflow.cut', params: { ...base, text } });
   expect(title).toBe('Button “एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह …” is cut off');
-  expect(cause).toBe('The Hindi text is 1,234.4 px wide, but only 80 px are visible.');
+  expect(cause).toBe('The Hindi text is 1,234.4\u00a0px wide, but only 80\u00a0px are visible.');
   const known = renderMessage({ id: 'overflow.cut', params: { ...base, text: 'x', english: 60 } });
-  expect(known.cause).toMatch(/visible\. English is 60 px wide\.$/);
+  expect(known.cause).toMatch(/visible\. English is 60\u00a0px wide\.$/);
 });

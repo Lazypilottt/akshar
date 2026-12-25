@@ -1,0 +1,276 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import dark from '../../../../docs/screenshots/v0.2/wall-1440-dark.webp?url';
+import light from '../../../../docs/screenshots/v0.2/wall-1440-light.webp?url';
+import Kinds from '../components/Kinds.astro';
+import Say from '../components/Say.astro';
+import Shot from '../components/Shot.astro';
+import Base from '../layouts/Base.astro';
+import { examples } from '../lib/examples';
+
+const base = import.meta.env.BASE_URL;
+const example = examples.find(({ name }) => name === 'clipping-te')!;
+---
+
+<Base
+  title="Akshar: finds layout and script bugs in Indian languages"
+  description="Akshar opens every screen of a web app in up to 12 Indian languages, checks what the browser drew, and shows the problems in a report."
+  current="home"
+>
+  <main id="main" tabindex="-1">
+    <section class="hero">
+      <div class="lead">
+        <h1>Find what breaks when your web app speaks Indian languages</h1>
+        <p>
+          Akshar opens every screen of your app in up to 12 languages and 10 scripts. It checks what
+          the browser really drew, and shows each problem with its place, its cause and a fix.
+        </p>
+        <p class="buttons">
+          <a class="button primary" href={`${base}quick-start/`}>
+            Quick start
+          </a>
+          <a class="button" href={`${base}demo/`}>
+            See a report
+          </a>
+        </p>
+      </div>
+      <div class="example">
+        <Shot
+          {example}
+          state="broken"
+          alt="A strip of the demo shop in Telugu, with the finding outlined"
+          eager
+        />
+        <div class="finding">
+          <p class="title">
+            <Say text={example.title} language={example.language} />
+          </p>
+          <p>
+            <Say text={example.cause} language={example.language} />
+          </p>
+          <p>
+            <Say text={example.fix} language={example.language} />
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Every screen in every language</h2>
+      <p class="text">
+        The report is a folder of plain files. It starts with a wall of all screens, and the worst
+        come first. Open one to see the exact place next to the English screen. This is the report
+        of BugBazaar, a demo shop with 120 bugs that were put in on purpose.
+      </p>
+      <a class="wall" href={`${base}demo/`}>
+        <img
+          class="only-light"
+          src={light}
+          width="1440"
+          height="900"
+          alt="The wall of the demo report"
+          loading="lazy"
+          decoding="async"
+        />
+        <img
+          class="only-dark"
+          src={dark}
+          width="1440"
+          height="900"
+          alt="The wall of the demo report"
+          loading="lazy"
+          decoding="async"
+        />
+        <span>
+          Open the demo report <ArrowRight aria-hidden="true" />
+        </span>
+      </a>
+    </section>
+
+    <section>
+      <h2>Ten kinds of bugs</h2>
+      <p class="text">None of these show when an app is tested in English only.</p>
+      <Kinds />
+    </section>
+
+    <section>
+      <h2>How it works</h2>
+      <ol class="three">
+        <li>
+          <h3>Capture</h3>
+          <p>
+            Chromium, Firefox or WebKit opens every screen in every language. A script that changes
+            nothing records each piece of text: its place, its lines, its fonts, and the box that
+            cuts it off.
+          </p>
+        </li>
+        <li>
+          <h3>Check</h3>
+          <p>
+            Akshar lays the texts out again with the same fonts, and knows where syllables begin and
+            end. Ten checkers compare that with what the browser drew.
+          </p>
+        </li>
+        <li>
+          <h3>Report</h3>
+          <p>
+            Every finding names the element, the language, the cause and a fix. In CI, only new
+            findings fail.
+          </p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>What it cannot do</h2>
+      <ul class="limits">
+        <li>
+          It does not judge whether a translation is good. That needs someone who reads the
+          language.
+        </li>
+        <li>
+          In the demo shop it finds all 108 planted bugs that show in translations, with no false
+          alarm. This project planted them itself, so expect{' '}
+          <a href={`${base}accuracy/`}>worse results in other apps</a>.
+        </li>
+        <li>It was only tested on Linux, and it is not on npm yet.</li>
+      </ul>
+    </section>
+  </main>
+</Base>
+
+<style>
+  main {
+    width: 100%;
+    max-width: var(--page);
+    margin: 0 auto;
+    padding: var(--space-12) var(--space-6) var(--space-16);
+    line-height: var(--leading-indic);
+  }
+
+  main:focus-visible {
+    outline: none;
+  }
+
+  section + section {
+    margin-top: var(--space-16);
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-8) var(--space-12);
+  }
+
+  h1 {
+    padding-top: var(--space-4);
+    border-top: var(--headline) solid var(--text);
+    font-size: var(--text-4xl);
+  }
+
+  .lead > p {
+    max-width: var(--lead);
+    margin-top: var(--space-4);
+    font-size: var(--text-lg);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .lead > .buttons {
+    margin-top: var(--space-8);
+  }
+
+  .finding {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-4);
+    padding-inline-start: var(--space-4);
+    border-inline-start: var(--menu-mark) solid var(--mark-serious);
+  }
+
+  .title,
+  h3 {
+    font-weight: var(--weight-bold);
+  }
+
+  h2 {
+    padding-top: var(--space-4);
+    border-top: var(--hairline) solid var(--line-strong);
+    font-size: var(--text-2xl);
+  }
+
+  h3 {
+    font-size: var(--text-lg);
+  }
+
+  .text {
+    max-width: var(--prose);
+    margin: var(--space-2) 0 var(--space-6);
+    font-size: var(--text-lg);
+  }
+
+  .wall {
+    display: block;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .wall img {
+    width: 100%;
+    height: auto;
+    border: var(--hairline) solid var(--line-strong);
+    border-radius: var(--radius);
+  }
+
+  .wall span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+  }
+
+  .wall:hover span {
+    text-decoration: underline;
+  }
+
+  .wall :global(svg) {
+    width: var(--icon);
+    height: var(--icon);
+  }
+
+  .three {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card)), 1fr));
+    gap: var(--space-6) var(--space-8);
+    margin-top: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .limits {
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--prose);
+    margin-top: var(--space-4);
+    padding-inline-start: var(--space-6);
+    font-size: var(--text-lg);
+    list-style: disc;
+  }
+
+  @media (width < 60rem) {
+    main {
+      padding: var(--space-8) var(--space-4) var(--space-12);
+    }
+
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

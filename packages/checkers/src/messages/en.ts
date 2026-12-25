@@ -113,8 +113,9 @@ export const en = {
         'The text has characters for fixed shapes, such as “{found}”, as in text copied from a PDF. They do not join, and search and screen readers do not know them.',
       fix: 'Write “{right}”[ in {key}]. Unicode normalization (NFKC) turns the shapes into letters.',
     },
+    // The first font draws them. Many web fonts have an empty sign for letters that they do not have.
     'missing-glyphs.boxes': {
-      title: '{role} “{text}” shows boxes in place of letters',
+      title: '{role} “{text}” shows boxes or gaps in place of letters',
       cause: 'No font on this device has the {script} letters[ {found}] of this text.',
       fix: 'Load a web font for {script}[, for example {example}]. Do not rely on the fonts of the device.',
     },
@@ -132,7 +133,7 @@ export const en = {
     'missing-glyphs.fallback': {
       title: '{role} “{text}” is not in the font of the design',
       cause:
-        'The font {family} has no {script} letters, so the browser takes any other font[, here {used}]. A device without one shows boxes.',
+        'The font {family} has no {script} letters, so the browser takes any other font[, here {used}]. A device without one shows boxes or gaps.',
       fix: 'Name a web font for {script} after {family}[, for example {example}].',
     },
     'missing-glyphs.mixed': {

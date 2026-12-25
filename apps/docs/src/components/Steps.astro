@@ -1,0 +1,104 @@
+---
+/** How a font builds one syllable, drawn from the steps that HarfBuzz reports. */
+import { readFile } from 'node:fs/promises';
+import { getLanguage } from '@akshar/script';
+import { readFont } from '@akshar/script/read-font';
+import { createTranslate } from '@akshar/viewer/translate';
+import { describeStep } from '@akshar/viewer/words';
+import Say from './Say.astro';
+
+interface Props {
+  text: string;
+  language: string;
+}
+const { text, language } = Astro.props;
+const { script, font: family } = getLanguage(language)!;
+const file = `../../data/cache/fonts/${family.replaceAll(' ', '')}-Regular.ttf`;
+const font = await readFont(await readFile(file));
+
+const GAP = 0.25;
+const TOP = -1.05;
+const HEIGHT = 1.5;
+const t = createTranslate('en');
+const trace = font.trace(text, { script, language });
+const characters = Array.from(text, (char) => ({ char, role: 'other' as const }));
+const syllable = { text, script, characters, steps: trace };
+const steps = trace.map((step, index) => {
+  let next = 0;
+  const shapes = step.glyphs.map(({ id, x, y = 0 }) => {
+    const { path, unitsPerEm } = font.outline(id);
+    const ink = font.ink(id);
+    // Before the last step the shapes have no place yet, so they stand side by side.
+    const at = x ?? next - (ink?.left ?? 0);
+    next = at + (ink?.right ?? 0.5) + GAP;
+    return {
+      path,
+      move: `translate(${at.toFixed(3)} ${-y}) scale(${1 / unitsPerEm} ${-1 / unitsPerEm})`,
+    };
+  });
+  return { ...describeStep(t, syllable, index), shapes, width: Math.max(next - GAP, 0.5) };
+});
+---
+
+<ol>
+  {steps.map(({ title, text: explained, rules, shapes, width }) => (
+    <li>
+      <svg
+        viewBox={`-0.1 ${TOP} ${(width + 0.2).toFixed(3)} ${HEIGHT}`}
+        aria-hidden="true"
+        fill="currentColor"
+      >
+        {shapes.map(({ path, move }) => (
+          <path d={path} transform={move} />
+        ))}
+      </svg>
+      <div>
+        <h3>{title}</h3>
+        <p>
+          <Say text={explained} {language} />
+          {rules.map((rule) => (
+            <>
+              {' '}
+              <code>{rule}</code>
+            </>
+          ))}
+        </p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: var(--card) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+    padding: var(--space-3) 0;
+    border-top: var(--hairline) solid var(--line);
+  }
+
+  svg {
+    justify-self: start;
+    height: var(--step);
+    max-width: 100%;
+  }
+
+  h3,
+  h3 + p {
+    margin: 0;
+    font-size: var(--text-md);
+  }
+
+  @media (width < 45rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

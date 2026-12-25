@@ -238,9 +238,8 @@ same project planted these bugs and wrote the checkers, so expect worse results 
 - It checks what the browser draws. It does not judge whether a translation is good.
 - The suggested CSS was tried on the demo shop only. Look at it before you use it.
 - `akshar fix` has not been used with a real language model yet, so nobody knows how good the
-  suggestions are. The shop uses examples that were written by a machine in advance.
-- The translations of the demo shop were written by a machine. No fluent reader has checked
-  them yet.
+  suggestions are. The shop uses examples that were prepared in advance.
+- The translations of the demo shop are drafts. No fluent reader has checked them yet.
 - The Hindi and Tamil texts of the report are drafts. No fluent reader has checked them yet either.
 - Letters that a style sheet adds with `::before` or `::after` are not checked.
 - Only Chromium says which fonts of the system it used. In Firefox and WebKit, texts in such fonts
@@ -260,10 +259,22 @@ same project planted these bugs and wrote the checkers, so expect worse results 
 - Stress text is only as wide as most translations. A translation can still be longer.
 - Fonts of the system can be examined only on Linux.
 
+## Website
+
+`apps/docs` is a website with a guide, three examples of each kind of bug, and what
+`@akshar/script` can do. It is not online yet. To read it on your computer:
+
+```bash
+pnpm build:docs && pnpm serve apps/docs/dist
+```
+
+This needs Node.js 22.23 or newer. After a run of the demo shop, `pnpm site` builds the website with
+the report of the shop in it.
+
 ## Contributing
 
-`pnpm lint`, `pnpm typecheck` and `pnpm test` run the main checks. CI also runs the browser
-tests that [`.github/workflows/ci.yml`](.github/workflows/ci.yml) lists.
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to set things up, where they are and which checks to run.
+What helps most is somebody who reads one of the languages.
 
 ## Credits
 

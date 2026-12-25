@@ -1,0 +1,122 @@
+/* Text written in Markdown */
+.prose {
+  /* The same for all lines, so that a line with Indian letters does not move the next one. */
+  line-height: var(--leading-indic);
+  font-size: var(--text-lg);
+  overflow-wrap: break-word;
+}
+
+.prose > * + * {
+  margin-top: var(--space-4);
+}
+
+/* Like the letters of Devanagari, titles hang from a line. */
+.prose h1 {
+  padding-top: var(--space-3);
+  border-top: var(--headline) solid var(--text);
+  font-size: var(--text-3xl);
+}
+
+.prose h2 {
+  margin-top: var(--space-12);
+  padding-top: var(--space-4);
+  border-top: var(--hairline) solid var(--line-strong);
+  font-size: var(--text-xl);
+}
+
+.prose h3 {
+  margin-top: var(--space-8);
+  font-size: var(--text-lg);
+}
+
+.prose :is(h2, h3) + * {
+  margin-top: var(--space-3);
+}
+
+.prose :is(ul, ol) {
+  padding-inline-start: var(--space-6);
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: var(--space-2);
+}
+
+.prose li::marker {
+  color: var(--text-muted);
+}
+
+.prose :not(pre) > code {
+  padding: var(--space-half) var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+}
+
+.prose a code {
+  color: inherit;
+}
+
+.prose .table {
+  overflow-x: auto;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+}
+
+.prose :is(th, td) {
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.prose th {
+  color: var(--text-muted);
+}
+
+.prose tr + tr > *,
+.prose tbody > tr:first-child > * {
+  border-top: var(--hairline) solid var(--line);
+}
+
+.prose :is(th, td)[style*='right'],
+.prose :is(th, td)[align='right'] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose td:is([style*='right'], [align='right']) {
+  white-space: nowrap;
+}
+
+.prose pre {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--text-md);
+  line-height: var(--leading-indic);
+}
+
+/* Room for the button that copies. */
+html[data-js] .prose pre {
+  padding-inline-end: calc(var(--control) + var(--space-3));
+}
+
+.prose .copy {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-end: var(--space-1);
+}

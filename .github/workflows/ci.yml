@@ -24,6 +24,8 @@ jobs:
       - run: pnpm gen:check
       - run: pnpm lint
       - run: pnpm typecheck
+      # The tests read fonts that this step makes.
+      - run: pnpm build:fonts
       - run: pnpm test
 
   action:
@@ -72,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [stories, viewer, self, bugbazaar, capture, browsers]
+        part: [stories, viewer, self, bugbazaar, capture, browsers, docs]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -108,6 +110,7 @@ jobs:
           pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build
           pnpm akshar run --config apps/bugbazaar/akshar.config.ts
           pnpm akshar eval --planted apps/bugbazaar/planted.yaml --run apps/bugbazaar/.akshar/run --require 95
+          pnpm exec tsx scripts/lighthouse.ts apps/bugbazaar/.akshar/report
           pnpm akshar run --pseudo --viewports phone --config apps/bugbazaar/akshar.config.ts
           pnpm akshar eval --planted apps/bugbazaar/planted.yaml --run apps/bugbazaar/.akshar/pseudo/run --require 95
       - if: matrix.part == 'browsers'
@@ -115,6 +118,13 @@ jobs:
           pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build
           pnpm akshar run --engines firefox,webkit --viewports phone --config apps/bugbazaar/akshar.config.ts
           pnpm akshar eval --planted apps/bugbazaar/planted.yaml --run apps/bugbazaar/.akshar/run --require 95
+      - if: matrix.part == 'docs'
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: |
+          pnpm build:docs
+          pnpm test:docs
+          pnpm exec tsx scripts/lighthouse.ts apps/docs/dist / /bugs/clipping/ /script/
       - if: failure()
         uses: actions/upload-artifact@v7
         with:

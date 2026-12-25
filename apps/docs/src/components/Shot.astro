@@ -1,0 +1,71 @@
+---
+/** A strip of a real screen, with the place of the finding outlined as in the report. */
+import type { Example } from '../lib/examples';
+
+interface Props {
+  example: Example;
+  state: 'broken' | 'fixed';
+  alt: string;
+  /** For the picture that is on the screen from the start. */
+  eager?: boolean;
+}
+const { example, state, alt, eager = false } = Astro.props;
+const { width, height, area, severity } = example;
+const share = (value: number, whole: number) => `${((100 * value) / whole).toFixed(2)}%`;
+---
+
+<div class="shot">
+  <img
+    src={example.pictures[state]}
+    {width}
+    {height}
+    {alt}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+  {state === 'broken' && (
+    <span
+      aria-hidden="true"
+      class:list={['mark', severity]}
+      style={{
+        left: share(area.x, width),
+        top: share(area.y, height),
+        width: share(area.width, width),
+        height: share(area.height, height),
+      }}
+    />
+  )}
+</div>
+
+<style>
+  .shot {
+    position: relative;
+    overflow: hidden;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+  }
+
+  .mark {
+    position: absolute;
+    outline: var(--ring) solid;
+    outline-offset: var(--ring-offset);
+    box-shadow: 0 0 0 calc(var(--ring) + 2 * var(--ring-offset)) var(--mark-halo);
+  }
+
+  .critical {
+    outline-color: var(--mark-critical);
+  }
+
+  .serious {
+    outline-color: var(--mark-serious);
+  }
+
+  .minor {
+    outline-color: var(--mark-minor);
+  }
+</style>

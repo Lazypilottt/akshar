@@ -99,7 +99,7 @@ longer, so the pictures show only the tight box.
 Amounts now start with a left-to-right mark. Five planted bugs were hard or
 impossible to see in the first pictures and were changed.
 
-**Not checked.** The translations are machine-made and marked `unreviewed` in
+**Not checked.** The translations are drafts and marked `unreviewed` in
 `apps/bugbazaar/src/messages/reviews.json`.
 
 **Screenshots.** Home in Hindi: [360 light](docs/screenshots/bugbazaar/home-hi-360-light.webp),
@@ -748,6 +748,53 @@ is shorter now.
 **Not tested.** No fluent reader has read the Hindi and Tamil texts. The job in CI has not run yet, because
 nothing has been pushed.
 
+## 22. Real apps, and a website
+
+**What was built.** Akshar checked four open-source web apps that have translations into Indian languages,
+and the false alarms that they showed are fixed. `apps/docs` is a website with a guide, the settings, a page
+for each of the ten kinds of bugs, the script engine, the accuracy and how to contribute. A workflow puts
+it on GitHub Pages together with the report of the demo shop. It runs only when somebody starts it.
+
+**How to try it.** `pnpm build:docs && pnpm serve apps/docs/dist`. With the demo report: first
+`pnpm akshar run -c apps/bugbazaar/akshar.config.ts`, then `pnpm site`.
+
+**What I chose.**
+
+- Every app ran locally, from its public code. No site of anybody was visited, and nothing was
+  posted. The names of the apps are not in this file, because their projects should hear of the bugs first.
+- The pictures and texts of the 30 examples come from real runs of the demo shop, once with its planted
+  bugs and once without. The results in the samples of the script engine are computed when the site is built.
+- The names and comments of the settings come from the code, so the page cannot fall behind it.
+- The site and the report share the colours, letters, dark theme and shortcuts.
+
+**What was tested.**
+
+- The four apps gave 832 findings on 534 screens. 531 of them are texts that nobody translated. I went
+  through them by kind and looked at the pictures. 116 are about what users write, such as titles of pages,
+  which Akshar cannot tell from the texts of the app. The way to say so is in the guide.
+- 57 browser tests of the site: axe on every page in both themes, no page wider than the window from 360 to
+  2560 px, every link and anchor, search, shortcuts, theme, the menu on a phone, and all pages without
+  JavaScript. Lighthouse gives 100, 100 and 100 on the three pages that it measures.
+- All 27 links from the examples to the demo report, in a folder like the one on GitHub Pages.
+- Everything of the first CI job, and the website's part, in a fresh copy of the repository.
+
+**What went wrong.**
+
+- The first texts of the site said that most translations are longer than English. The numbers from
+  12 languages say otherwise: Hindi is often shorter. The texts now say what was measured.
+- The report of the whole shop got 92 of 100 in Lighthouse on a phone. CI had only measured the small sample.
+  The wall now loads small pictures first and gets 96 or 97, and CI measures the large report too.
+- The first job in CI would have failed on GitHub: some tests need fonts that it never built.
+
+**Pictures.** The start page: [360 light](docs/screenshots/site/home-360-light.webp),
+[360 dark](docs/screenshots/site/home-360-dark.webp), [1440 light](docs/screenshots/site/home-1440-light.webp),
+[1440 dark](docs/screenshots/site/home-1440-dark.webp). One kind of bug:
+[360 light](docs/screenshots/site/clipping-360-light.webp), [360 dark](docs/screenshots/site/clipping-360-dark.webp),
+[1440 light](docs/screenshots/site/clipping-1440-light.webp), [1440 dark](docs/screenshots/site/clipping-1440-dark.webp).
+
+**Not tested.** The workflow that publishes the site has not run, because nothing has been pushed. The apps
+were checked in Chromium only.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
@@ -773,6 +820,11 @@ nothing has been pushed.
    [docs/accuracy.md](docs/accuracy.md).
 6. Run `pnpm test:speed` on a laptop with a graphics card. It prints the frame rate of the wall for
    PixiJS and for the page. If both reach 60, PixiJS could go, which would make the code simpler.
+7. Put the website online, if you want to. On GitHub, set Settings → Pages → Source to "GitHub Actions".
+   Then start Actions → Website → Run workflow. The address will be
+   <https://lazypilottt.github.io/akshar/>, and the demo report is at `demo/` below it.
+8. Read the drafts of reports for other projects. They are in the folder `notes`, which is not in git. Nothing
+   has been posted. Each project has its own rules, which are noted beside its drafts.
 
 ## Blocked
 

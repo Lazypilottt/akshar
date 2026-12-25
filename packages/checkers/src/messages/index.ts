@@ -52,7 +52,10 @@ function filler(
           ? part
           : '',
       )
-      .replace(/\{(\w+)\}/g, (_, name: string) => value(name) ?? '');
+      // A number and its unit stay on one line.
+      .replace(/\{(\w+)\}( px\b)?/g, (_, name: string, unit = '') => {
+        return (value(name) ?? '') + (unit && '\u00a0px');
+      });
 }
 
 /** Fills in a message of a finding in the language of the catalogue. */

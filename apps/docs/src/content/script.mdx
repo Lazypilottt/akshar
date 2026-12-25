@@ -1,0 +1,72 @@
+import Sample from '../components/Sample.astro';
+import Steps from '../components/Steps.astro';
+
+# The script engine
+
+`@akshar/script` is the part of Akshar that knows the scripts. It is a library of its own: it needs no browser,
+and works in Node.js and in web pages. It is not on npm yet.
+
+What the examples print is not typed by hand. They ran when this page was built.
+
+## Syllables
+
+Texts may only be cut or broken between syllables. `syllables` finds them in ten scripts, and `graphemes` finds the
+smaller pieces that a cursor moves by.
+
+<Sample name="syllables" />
+
+[Syllables](/segmentation/) has the rules, and compares them with what browsers do.
+
+## Scripts and words
+
+`scriptOf` and `scriptsOf` return ISO 15924 codes. `words` splits a text at spaces and wherever the script changes.
+
+<Sample name="scripts" />
+
+## Numbers and dates
+
+`checkFormats` compares numbers, amounts and dates in a text with CLDR. `expected` is there only when the right
+form is certain.
+
+<Sample name="numbers" />
+
+## Fonts
+
+`Font` reads a font file and lays text out with [HarfBuzz](https://github.com/harfbuzz/harfbuzzjs), which Chromium and Firefox
+use as well. `has` asks for a character, `joins` for the rules of a script. All numbers are in font sizes.
+
+<Sample name="font" />
+
+`readFont` needs Node.js, because it unpacks WOFF and WOFF2. In a web page, use `new Font(bytes)` with a
+TrueType or OpenType file.
+
+`textWidth` measures a text with several fonts, as a browser does with `font-family`:
+
+<Sample name="width" />
+
+## Follow the font step by step
+
+`font.trace` returns what happens between the characters and the picture. This is क्षि in Noto Sans Devanagari:
+
+<Steps text="क्षि" language="hi" />
+
+The microscope in the report plays the same steps for any syllable of a finding.
+
+## Mistakes in the text
+
+Some texts are wrong in every font: a sign without a letter, or a vowel typed as two characters that only look
+like one.
+
+<Sample name="marks" />
+
+## Languages
+
+`LANGUAGES` lists the twelve languages with their names, script, direction, digits and Noto font.
+`getLanguage('ta')` returns one of them.
+
+## Limits
+
+- It knows the scripts of the twelve languages. Others, such as Tibetan or Sinhala, follow only the general rules
+  of Unicode for grapheme clusters.
+- The HarfBuzz that runs here is the small build for JavaScript. It does not draw the dotted circle inside some
+  vowels typed as two characters. `brokenVowels` finds those.

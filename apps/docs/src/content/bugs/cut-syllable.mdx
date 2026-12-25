@@ -1,0 +1,29 @@
+import Examples from '../../components/Examples.astro';
+
+# Cut inside a syllable
+
+A syllable of an Indian script can have five characters and more. Code that keeps the first twelve characters of a
+name does not know that, and stops in the middle of one. What is left can be a letter with a sign that it never
+had, a wrong vowel, or a dotted circle.
+
+## Examples
+
+<Examples kind="cut-syllable" />
+
+## How it is found
+
+Akshar knows the [syllables of ten scripts](/segmentation/). It looks at every text that ends in dots, and compares
+it with the translation files and with other screens that show the same text in full. When the text stops inside a
+syllable, that is a finding.
+
+Browsers can do it too, when CSS shortens a text with `text-overflow: ellipsis`. The app can hardly change that,
+so it is a minor finding.
+
+Without translation files, Akshar can tell only when the end cannot be right in any word. So set
+[`messages`](/configuration/#languages) in the config.
+
+## What helps
+
+- Shorten between two words, or let CSS do it.
+- If you have to count, count syllables. `Intl.Segmenter` in browsers counts grapheme clusters, which is right for most
+  scripts, but [not for all](/segmentation/#what-browsers-do).

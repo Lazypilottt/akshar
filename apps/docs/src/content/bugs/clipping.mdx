@@ -1,0 +1,30 @@
+import Examples from '../../components/Examples.astro';
+
+# Cut off at the top or bottom
+
+Latin letters are low. Indian scripts put vowel signs above the letters and below them, and stack consonants on
+top of each other. A line height of 1.2 looks good in English and cuts off the vowel in Telugu. A lost sign can turn
+one word into another.
+
+## Examples
+
+<Examples kind="clipping" />
+
+## How it is found
+
+Akshar lays the text out again with HarfBuzz and the font that the browser used. So it knows how far each letter
+reaches, to less than a pixel in most cases, and compares that with the area that can be seen. When the font is not known, it
+takes the usual reach of the letters of the script. It also reports:
+
+- whole lines that are missing, because the box has a fixed height,
+- text that runs over the bottom of its box,
+- lines so close together that the marks of one touch the next.
+
+## What helps
+
+- Use a larger line height. The finding names the smallest one that works for the font in question. In the demo shop,
+  which uses Noto Sans, that is 1.3 to 1.6, and 2.7 for Urdu in Noto Nastaliq.
+- Use `min-height` in place of `height`.
+- A style sheet can do this for some languages only: `:lang(te) { line-height: 1.6 }`.
+
+[Accuracy](/accuracy/#letters-that-are-cut-off) compares the measuring with the pixels of real screens.

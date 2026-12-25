@@ -1,0 +1,116 @@
+import Settings from '../components/Settings.astro';
+
+# Configuration
+
+Akshar reads one file, `akshar.config.mjs` or `akshar.config.ts`. Only `baseURL`, `languages`,
+`switchLanguage`, and either `routes` or `storybook` are required. A setting with a mistake in it stops the
+run with a message that names the setting.
+
+In TypeScript, `defineConfig` gives types and completion:
+
+```ts
+import { defineConfig } from '@akshar/capture';
+
+export default defineConfig({
+  baseURL: 'http://localhost:3000',
+  routes: ['/', '/cart'],
+  languages: ['hi', 'ta', 'bn'],
+  switchLanguage: { by: 'query', name: 'lang' },
+});
+```
+
+## The app
+
+<Settings
+  names={['name', 'baseURL', 'server', 'routes', 'storybook', 'ready', 'now', 'colorScheme']}
+/>
+
+A route can also be a screen that needs a few steps, such as an open menu. The steps get the page of
+Playwright:
+
+```js
+routes: [
+  '/',
+  {
+    path: '/settings',
+    name: 'Settings',
+    states: [
+      {
+        name: 'Menu open',
+        steps: async (page) => {
+          await page.getByRole('button', { name: /menu/i }).click();
+        },
+      },
+    ],
+  },
+],
+```
+
+Find elements by something that is the same in every language, such as an id or a `data-testid`, and not by
+their text.
+
+## Languages
+
+<Settings names={['languages', 'sourceLanguage', 'switchLanguage', 'messages']} />
+
+The codes are `hi`, `mr`, `bn`, `as`, `pa`, `gu`, `or`, `ta`, `te`, `kn`, `ml` and `ur`. There are six ways to
+tell the app which one to show:
+
+```js
+switchLanguage: { by: 'query', name: 'lang' }, // /cart?lang=hi
+switchLanguage: { by: 'path' }, // /hi/cart
+switchLanguage: { by: 'path', template: '{path}/{language}' }, // /cart/hi
+switchLanguage: { by: 'cookie', name: 'locale' },
+switchLanguage: { by: 'localStorage', key: 'locale' },
+switchLanguage: { by: 'header' }, // Only Accept-Language, which is always sent
+```
+
+If the app has its own codes, `values` translates them: `values: { hi: 'hi-IN' }`. If nothing else works, a
+few steps can click the language in the app:
+
+```js
+switchLanguage: {
+  by: 'steps',
+  steps: async (page, language) => {
+    await page.locator('#language').selectOption(language);
+  },
+},
+```
+
+## Screens, browsers and fonts
+
+<Settings names={['viewports', 'engines', 'fontProfiles', 'concurrency']} />
+
+Without `viewports`, Akshar takes a small phone (360 × 800), a phone (390 × 844) and a desktop screen
+(1280 × 800). Without `engines` it takes Chromium.
+
+[Phones with few fonts](/low-end-phones/) explains the font profiles.
+
+## Names and keys
+
+<Settings names={['keyAttribute', 'stableAttributes', 'allowWords', 'code', 'codeURL']} />
+
+A phrase that the app marks with `translate="no"` may say anything, but it still has to fit and to have a font.
+The same goes for `<code>` and `<kbd>`.
+
+## Shorter translations
+
+<Settings names={['fixer']} />
+
+```js
+fixer: {
+  provider: 'claude',
+  model: '...', // The name of a model of the Claude API
+  glossary: { hi: { Order: 'ऑर्डर' } },
+  tone: 'friendly',
+},
+```
+
+`akshar fix --show` prints what would be sent, and sends nothing. `akshar fix` sends it and needs the key in the
+environment variable `ANTHROPIC_API_KEY`. Each request costs money on your API account. Only the message
+with its placeholders, its translation, the name of the screen, the kind of element, the glossary and the
+tone are sent.
+
+## Results
+
+<Settings names={['out', 'baseline']} />

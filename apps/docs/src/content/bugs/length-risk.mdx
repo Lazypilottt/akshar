@@ -1,0 +1,34 @@
+import Examples from '../../components/Examples.astro';
+
+# No room for longer text
+
+Before an app is translated, nobody can see where the translations will not fit. Akshar fills the English app
+with stress text to show it.
+
+## Examples
+
+<Examples kind="length-risk" />
+
+## Stress text
+
+`akshar run --pseudo` opens the English app and replaces each text on the page. The new text
+
+- has the letters of the language, with tall stacks and signs above and below,
+- is as wide as nine of ten real translations of a text of that length,
+- keeps numbers, placeholders and links,
+- means nothing. The square brackets show that a text was replaced, so a text without them is fixed in the code.
+
+How wide translations are was measured on the texts of MediaWiki. It depends on the language and the length. Most
+Hindi texts are narrower than the English ones, but one in ten of the shortest is 1.7 times as wide. Tamil
+texts are usually about one and a half times as wide, and one in ten of the short ones is more than twice as wide.
+
+A box that is too small even for a translation of the usual width is a serious finding. If only the longest ones do
+not fit, it is minor.
+
+Stress text also shows [letters that are cut off](/bugs/clipping/) and [letters without a
+font](/bugs/missing-glyphs/).
+
+## What it cannot show
+
+A real translation can still be longer than the stress text. Mistakes in the translations themselves show only
+in a run with translations.

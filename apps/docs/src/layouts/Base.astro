@@ -1,0 +1,71 @@
+---
+import '@akshar/viewer/tokens.css';
+import '@akshar/viewer/fonts.css';
+import '@akshar/viewer/base.css';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import bold from '@akshar/viewer/fonts/NotoSans-Bold.woff2?url';
+import regular from '@akshar/viewer/fonts/NotoSans-Regular.woff2?url';
+import Dialogs from '../components/Dialogs.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  current?: string;
+}
+const { title, description, current } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href={`${base}icon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={regular} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bold} as="font" type="font/woff2" crossorigin />
+    {/* Before anything is painted, so that the page does not flash in the other theme. */}
+    <script is:inline>
+      document.documentElement.dataset.js = '';
+      try {
+        const theme = localStorage.getItem('akshar.theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to the main content
+    </a>
+    <Header {current} />
+    <slot />
+    <Footer />
+    <Dialogs />
+    <p class="visually-hidden" role="status" id="status"></p>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: var(--z-toast);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius);
+    color: var(--on-accent);
+    background: var(--accent);
+  }
+
+  .skip:not(:focus) {
+    clip-path: inset(50%);
+  }
+</style>

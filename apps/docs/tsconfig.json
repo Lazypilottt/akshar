@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "allowImportingTsExtensions": true,
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["astro/client", "node"]
+  },
+  "include": [".astro/types.d.ts", "src", "e2e", "test", "astro.config.ts"]
+}

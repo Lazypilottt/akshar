@@ -6,7 +6,11 @@
   "type": "module",
   "exports": {
     "./tokens.css": "./src/design/tokens.css",
-    "./fonts.css": "./src/design/fonts.css"
+    "./fonts.css": "./src/design/fonts.css",
+    "./base.css": "./src/design/base.css",
+    "./fonts/*": "./src/design/fonts/*",
+    "./words": "./src/microscope/words.ts",
+    "./translate": "./src/i18n/translate.ts"
   },
   "scripts": {
     "dev": "vite",

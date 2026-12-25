@@ -1,0 +1,104 @@
+# Quick start
+
+You need Node.js 22.18 or newer and pnpm 10. Akshar was only tested on Linux. It is not on npm yet, so
+you run it from a copy of the repository.
+
+```bash
+git clone https://github.com/Lazypilottt/akshar.git && cd akshar
+```
+
+```bash
+pnpm install && pnpm fetch-data && pnpm exec playwright install chromium
+```
+
+```bash
+pnpm build
+```
+
+`fetch-data` downloads about 30 MB of fonts and Unicode data and checks every file against its checksum.
+
+## Look at the demo shop
+
+BugBazaar is a small shop in the repository with 120 bugs that are there on purpose. This checks it in
+three languages:
+
+```bash
+pnpm akshar run -c apps/bugbazaar/akshar.config.ts --languages hi,ta,ur
+```
+
+```bash
+pnpm serve apps/bugbazaar/.akshar/report
+```
+
+Open [http://127.0.0.1:4800](http://127.0.0.1:4800). The report is a folder of plain files, so any other file server shows it as
+well. The [demo report](/demo/) on this site is the same in all twelve languages.
+
+## Check your own app
+
+Write a file named `akshar.config.mjs`:
+
+```js
+export default {
+  name: 'My shop',
+  baseURL: 'http://localhost:3000',
+  // Started when nothing answers at baseURL yet. Leave it out if the app is running.
+  server: { command: 'npm start' },
+  routes: ['/', '/cart', { path: '/profile', name: 'Profile' }],
+  languages: ['hi', 'ta', 'bn'],
+  // How the app is told which language to show: here /?lang=hi
+  switchLanguage: { by: 'query', name: 'lang' },
+  // Optional. Shows Akshar what a shortened or wrapped text says in full.
+  messages: 'src/messages/{language}.json',
+  // Optional. Where Akshar looks for sentences that the code glues together.
+  code: ['src'],
+};
+```
+
+```bash
+pnpm akshar run -c path/to/akshar.config.mjs
+```
+
+The report goes to `.akshar/report` next to the config. [Configuration](/configuration/) describes every
+setting.
+
+Check only apps that are yours or that you may test. On sites that are not on your machine, Akshar follows
+`robots.txt`, opens one page at a time and waits between pages.
+
+## Before there are translations
+
+```bash
+pnpm akshar run --pseudo -c path/to/akshar.config.mjs
+```
+
+opens the English app and replaces its texts with stress text. It means nothing, but it is as wide as nine
+of ten real translations are, and full of tall letters. It shows which boxes are too narrow or too low, and
+which fonts do not have the letters. See [No room for longer text](/bugs/length-risk/).
+
+## Only the code
+
+```bash
+pnpm akshar strings -c path/to/akshar.config.mjs
+```
+
+reads the code and the translation files, and lists [glued sentences](/bugs/concatenated/). It needs no
+browser and no running app.
+
+## After a change
+
+`akshar run` keeps the run before the last one. Run it again after a change, and then:
+
+```bash
+pnpm akshar compare -c path/to/akshar.config.mjs
+```
+
+It lists the findings that are new, fixed and unchanged, and adds the view Compare to the report. With
+`--fail-on serious` it ends with an error when a new finding is serious or critical.
+
+You can accept a finding for a while, with a reason and a last day. It then no longer counts as new:
+
+```bash
+pnpm akshar baseline accept 9a376f67af74 --reason "Waits for the new design" --until 2027-03-31 -c path/to/akshar.config.mjs
+```
+
+The [GitHub Action](https://github.com/Lazypilottt/akshar/blob/main/action/README.md) does this on pull
+requests and writes a comment. It cannot be used outside the repository of Akshar yet, because the package is not on npm.

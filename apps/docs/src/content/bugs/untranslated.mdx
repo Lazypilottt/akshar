@@ -1,0 +1,34 @@
+import Examples from '../../components/Examples.astro';
+
+# Not translated
+
+A new button gets an English text, and the translation comes later, or never. Sometimes the wrong file is
+loaded, and Gujarati readers see Hindi.
+
+## Examples
+
+<Examples kind="untranslated" />
+
+## How it is found
+
+Akshar compares every screen with the English one, and looks at the script of each word. It reports:
+
+- a text that is the same as in English,
+- a text in Latin letters, although the language has its own,
+- a text in the script of another language,
+- a text with some words in another script.
+
+Web addresses, units, and short words in capitals such as UPI and OTP may stay. So may names of languages in a menu
+of languages.
+
+## Names that stay in English
+
+Put them into [`allowWords`](/configuration/#names-and-keys). An ending in another script is allowed too, as in “BugBazaarൽ”. Mark a phrase that nobody should
+translate with `translate="no"`, and one in another language with `lang`:
+
+```html
+<p>Say <span lang="fr">merci</span> to <span translate="no">Blue Bottle</span>.</p>
+```
+
+What users write, such as their names and comments, is not translated in any app. Use test data in the language
+that you check, or allow the words.

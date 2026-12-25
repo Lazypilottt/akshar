@@ -10,6 +10,15 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <title>Akshar</title>
+    <style>
+      /* A website that links to this report fades into it. Browsers read this rule before the style
+         sheet is there. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

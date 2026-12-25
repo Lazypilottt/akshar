@@ -131,7 +131,7 @@ pnpm exec tsx scripts/check-fixes.ts css apps/bugbazaar/akshar.config.ts apps/bu
 ```
 
 **Shorter translations.** 12 texts of the shop are too wide, one in each language. The shop has a list
-of shorter texts for them, written in advance by a machine. No reader has checked them. 11 of the 12
+of shorter texts for them, prepared in advance. No fluent reader has checked them. 11 of the 12
 have at least one that fits. For the Telugu button "Remove" none does. With the first suggestion in
 place of each of the 11, all 11 findings are gone and no new one came up.
 

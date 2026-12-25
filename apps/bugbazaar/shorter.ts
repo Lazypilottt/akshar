@@ -4,10 +4,10 @@ import type { Meaning } from '@akshar/capture/schema';
 type Example = [text: string, back: string, meaning: Meaning];
 
 /**
- * Shorter translations for the texts that do not fit, prepared by a machine in advance. No model is
- * asked during a run, and no fluent reader has checked them yet. They show what `akshar fix` does without a key, and how to
- * connect a service of your own. Some are too long on purpose, because models suggest such texts
- * as well.
+ * Shorter translations for the texts that do not fit, prepared in advance. No model is asked during a
+ * run, and no fluent reader has checked them yet. They show what `akshar fix` does without a key,
+ * and how to connect a service of your own. Some are too long on purpose, because models suggest
+ * such texts as well.
  */
 const EXAMPLES: Record<string, Example[]> = {
   // Hindi, Punjabi, Gujarati: Sign out

@@ -1,0 +1,34 @@
+import Examples from '../../components/Examples.astro';
+
+# Glued sentence
+
+`t('delivery') + ' ' + date` puts the date at the end, as English does. In Hindi, Bengali and Tamil the date
+comes first and the verb last. Translators only see the pieces, so they cannot put them in order.
+
+## Examples
+
+<Examples kind="concatenated" />
+
+## How it is found
+
+Akshar reads the source code of React and Vue apps, and of plain JavaScript and TypeScript, with FormatJS, i18next or
+vue-i18n. It looks for messages that code puts next to each other, in templates, in JSX and with `+`. A run then
+shows on which screens they stand. It also finds:
+
+- a count without a plural rule, such as “{'{count}'} items”,
+- plural endings that code adds to a word,
+- plural forms that a translation file lacks.
+
+`akshar strings` does this without a browser. Set [`code`](/configuration/#names-and-keys) in the config. The
+source language has to be English, because Akshar has to know which words leave a sentence open.
+
+## What helps
+
+One message for the whole sentence, with placeholders. The finding suggests one:
+
+```json
+{
+  "delivery": "Delivery by {date}",
+  "items": "{count, plural, one {# item} other {# items}}"
+}
+```
