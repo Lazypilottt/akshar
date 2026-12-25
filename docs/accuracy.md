@@ -44,8 +44,7 @@ were also run on 255,144 words of real translations, and gave no false alarm the
 
 ## Firefox and WebKit
 
-The same list, on the smallest viewport only, also with the fonts of a low-end phone. `akshar eval`
-scores every browser on its own.
+The same list, screens and viewports. `akshar eval` scores every browser on its own.
 
 | Browser     | Planted | Found | False alarms |  Recall | Precision |
 | ----------- | ------: | ----: | -----------: | ------: | --------: |
