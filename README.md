@@ -1,51 +1,135 @@
 # Akshar
 
-Akshar finds layout and script bugs in web apps that speak Indian languages. It opens
-every screen of an app in up to 12 languages and 10 scripts, checks what the browser
-really drew, and shows the problems in a static web report.
+Akshar finds layout and script bugs in web apps that speak Indian languages. It opens every
+screen of an app in up to 12 languages and 10 scripts, checks what the browser really drew,
+and shows the problems in a static web report.
 
-Akshar is being built. Nothing below is usable yet except the pinned data and the
-command skeleton. [PROGRESS.md](PROGRESS.md) says what works today.
+[![The wall: every screen of a demo shop in 13 languages, with coloured marks on the ones that have a problem](docs/screenshots/v0.1/wall-1440-light.webp)](docs/screenshots/v0.1)
+
+This is version 0.1. It works, but it knows only four of the ten kinds of bugs it is meant to
+find, and it is not on npm yet. [PROGRESS.md](PROGRESS.md) says what is done and what is not.
 
 ## Quick start
 
-Needs Node.js 22.18 or newer and pnpm 10.
+You need Node.js 22.18 or newer and pnpm 10. Akshar was only tested on Linux.
 
 ```bash
-pnpm install
+git clone https://github.com/Lazypilottt/akshar.git && cd akshar
 ```
 
 ```bash
-pnpm fetch-data
+pnpm install && pnpm fetch-data && pnpm exec playwright install chromium
 ```
 
 ```bash
-pnpm akshar --help
+pnpm build
 ```
+
+`fetch-data` downloads about 17 MB of fonts and Unicode data and checks every file against its
+checksum. Now look for bugs in BugBazaar, the demo shop in this repository, in three languages:
+
+```bash
+pnpm akshar run -c apps/bugbazaar/akshar.config.ts --languages hi,ta,ur
+```
+
+```bash
+pnpm serve apps/bugbazaar/.akshar/report
+```
+
+Open <http://127.0.0.1:4800>. The report is a folder of plain files, so any other file server
+shows it as well.
+
+## Check your own app
+
+Write a file named `akshar.config.mjs`:
+
+```js
+export default {
+  name: 'My shop',
+  baseURL: 'http://localhost:3000',
+  // Started when nothing answers at baseURL yet. Leave it out if the app is running.
+  server: { command: 'npm start' },
+  routes: ['/', '/cart', { path: '/profile', name: 'Profile' }],
+  languages: ['hi', 'ta', 'bn'],
+  // How the app is told which language to show: here /?lang=hi
+  switchLanguage: { by: 'query', name: 'lang' },
+};
+```
+
+```bash
+pnpm akshar run -c path/to/akshar.config.mjs
+```
+
+The language can also be in the path, a cookie, localStorage, the `Accept-Language` header, or
+a few Playwright steps. Steps can also open a menu or a dialog before a screen is captured. A
+Storybook works in place of routes. The comments in
+[`config.ts`](packages/capture/src/config.ts) describe every setting.
+
+Check only apps that are yours or that you may test. On sites that are not on your machine,
+Akshar follows `robots.txt`, opens one page at a time and waits between pages.
 
 ## What it finds
 
-Not built yet.
+| Kind of bug                                                              | Works |
+| ------------------------------------------------------------------------ | ----- |
+| Text that is too wide: cut off, shortened with "…", or outside its box   | yes   |
+| Letters, marks or lines that are cut off at the top or bottom            | yes   |
+| Text that is not translated, or that mixes scripts                       | yes   |
+| Numbers, dates and amounts that are written in the wrong way             | yes   |
+| Letters that do not join or that show a dotted circle                    | no    |
+| Characters that the app's font does not have                             | no    |
+| Text that is shortened in the middle of a syllable                       | no    |
+| Lines that break in the middle of a syllable                             | no    |
+| Sentences that are glued together from parts                             | no    |
+| Places without room for longer translations, before there is translation | no    |
+
+Languages: Hindi, Marathi, Bengali, Assamese, Punjabi, Gujarati, Odia, Tamil, Telugu, Kannada,
+Malayalam and Urdu.
 
 ## How it works
 
-Not built yet.
+1. **Capture.** Chromium opens every screen in every language and size. A script that changes
+   nothing records each piece of text: its place, its lines, its fonts, the box that cuts it
+   off, and a picture of the whole page. Everything goes into a folder as JSON and WebP.
+2. **Check.** Checkers read that folder and never the page itself. Each finding names the
+   element, the language, the measured cause and a fix, and keeps its identity from run to run.
+3. **Report.** The findings and pictures become a static web page.
 
-## The viewer
+## The report
 
-Not built yet.
+- The **wall** shows every screen in every language. The worst screens come first.
+- The **inspector** shows one screen next to the English one, with the exact place, the cause
+  and a fix for each finding.
+- The **table of findings** has the same content for reading in order and for screen readers.
+
+Filters, search and the open finding are part of the address, so you can send a link to any
+view. Everything works by keyboard; `?` lists the shortcuts.
 
 ## Accuracy
 
-Not measured yet.
+On the 48 planted bugs of the four kinds above, Akshar finds all 48 with no false alarm. The
+same project planted these bugs and wrote the checkers, so expect worse results in other apps.
+[docs/accuracy.md](docs/accuracy.md) has the numbers and explains them.
+
+## Limits
+
+- It checks what the browser draws. It does not judge whether a translation is good.
+- How far letters reach above and below the line is still an estimate, so a tight box can cause
+  a false alarm.
+- The translations of the demo shop were written by a machine. No fluent reader has checked
+  them yet.
+- Only Chromium is used so far.
 
 ## Contributing
 
-Run `pnpm lint`, `pnpm typecheck` and `pnpm test` before sending a change.
+`pnpm lint`, `pnpm typecheck` and `pnpm test` run the main checks. CI also runs the browser
+tests that [`.github/workflows/ci.yml`](.github/workflows/ci.yml) lists.
 
 ## Credits
 
 Fonts are from the [Noto project](https://github.com/notofonts). Character data is from
-[Unicode](https://github.com/unicode-org/unicodetools) and [CLDR](https://github.com/unicode-org/cldr-json).
+[Unicode](https://github.com/unicode-org/unicodetools) and
+[CLDR](https://github.com/unicode-org/cldr-json). Word statistics come from the translations of
+[MediaWiki](https://github.com/wikimedia/mediawiki).
 
 Licensed under [Apache-2.0](LICENSE).

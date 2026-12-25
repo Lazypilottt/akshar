@@ -1,6 +1,6 @@
 {
   "name": "akshar-monorepo",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -21,6 +21,7 @@
     "build:fonts": "tsx scripts/build-fonts.ts",
     "build": "pnpm build:fonts && pnpm -r build",
     "sample-report": "pnpm akshar run --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar --languages hi,ta,te,ur --routes /,/product,/cart,/checkout,/profile --viewports phone-small,desktop",
+    "serve": "tsx scripts/serve.ts",
     "build:stories": "pnpm --filter @akshar/viewer build-storybook",
     "size": "size-limit",
     "lighthouse": "tsx scripts/lighthouse.ts apps/viewer/.akshar/report",

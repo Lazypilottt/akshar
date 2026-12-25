@@ -5,6 +5,7 @@ import { CHECKED, checkRun } from '@akshar/checkers';
 import { SEVERITIES } from '@akshar/capture/schema';
 import { evaluateRun, formatEvaluation } from './eval';
 import { buildReport } from './report';
+import { version } from '../package.json' with { type: 'json' };
 
 const PLANNED: [name: string, description: string][] = [
   ['strings', 'check translation files and source code for concatenated sentences'],
@@ -77,7 +78,7 @@ function progressPrinter() {
 export function createProgram(): Command {
   const program = new Command('akshar')
     .description('Finds layout and script bugs in web apps that speak Indian languages.')
-    .version('0.0.0')
+    .version(version)
     .showHelpAfterError();
   program
     .command('run')

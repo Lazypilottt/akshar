@@ -1,6 +1,6 @@
 {
   "name": "@akshar/checkers",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Finds layout and script bugs in captured screens",
   "license": "Apache-2.0",
   "type": "module",

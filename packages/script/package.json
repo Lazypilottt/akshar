@@ -1,6 +1,6 @@
 {
   "name": "@akshar/script",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Syllables, script detection, shaping, glyph coverage and number formats for Indian scripts",
   "license": "Apache-2.0",
   "type": "module",

@@ -249,6 +249,25 @@ themes.
 240 ms. The wall is made of normal page elements; part 12 replaces it for very large runs.
 Only Chromium was used for these tests. Colours, spacing and wording are my judgement so far.
 
+## 8. Review of version 0.1.0
+
+**Checked.**
+
+- Lint, types, 175 unit tests, 39 viewer tests, 51 stories and 20 shop tests pass, and so do
+  the limits for size and speed.
+- A new full run has 624 screens and no failure. It finds all 48 planted bugs of the four
+  kinds that have a checker, with no false alarm and no miss.
+- I followed the README word for word in a new copy of the repository, and then checked a
+  small app that is not part of it. Both worked.
+- The design checklist passes on every view of the report.
+
+**Fixed on the way.** When the browser was closed during a run, Akshar blamed every remaining
+screen and built a report from them. It now stops, keeps what it has, and the same command
+continues from there.
+
+**Not checked.** CI has never run, because there is no repository on GitHub yet. Nobody but me
+has looked at the design, and no fluent reader at the translations.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
