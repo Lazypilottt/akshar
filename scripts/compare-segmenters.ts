@@ -75,7 +75,9 @@ const head = ['Script', 'Words', ...engines.map(({ name }) => name), 'Browser', 
 const table = [head, head.map((_, i) => (i > 0 && i < 5 ? '--:' : '---')), ...rows]
   .map((cells) => `| ${cells.join(' | ')} |`)
   .join('\n');
-const marked = /(<!-- table -->\n)[\s\S]*?(\n<!-- end -->)/;
-const doc = readFileSync(DOC, 'utf8').replace(marked, (_, a, b) => `${a}\n${table}\n${b}`);
+const marked = /(<!-- table -->\n)[\s\S]*?(<!-- end -->)/;
+const old = readFileSync(DOC, 'utf8');
+if (!marked.test(old)) throw new Error(`${DOC} has no place for the table.`);
+const doc = old.replace(marked, (_, start, end) => `${start}\n${table}\n\n${end}`);
 writeFileSync(DOC, await format(doc, { ...(await resolveConfig(DOC)), parser: 'markdown' }));
 console.log(table);

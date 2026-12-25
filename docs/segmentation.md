@@ -43,6 +43,20 @@ and Malayalam. Akshar adds:
 every different word in the MediaWiki translations. The example is from Chromium.
 
 <!-- table -->
+
+| Script        | Words |  Chromium 159 |   Firefox 155 |     WebKit 26 | Browser                  | Akshar                |
+| ------------- | ----: | ------------: | ------------: | ------------: | ------------------------ | --------------------- |
+| Devanagari    |  5318 |          none |          none |          none |                          |                       |
+| Bengali       |  5024 |    21 (0.4 %) |    21 (0.4 %) |    22 (0.4 %) | অ্ · যা · ট · ম           | অ্যা · ট · ম           |
+| Gurmukhi      |  2180 |    85 (3.9 %) |    85 (3.9 %) |    85 (3.9 %) | ਕ੍ · ਰ · ਮ                | ਕ੍ਰ · ਮ                |
+| Gujarati      |  2792 |          none |          none |          none |                          |                       |
+| Odia          |  2758 |          none |          none |          none |                          |                       |
+| Tamil         |  4165 |          none |          none |          none |                          |                       |
+| Telugu        |  4674 |          none |          none |          none |                          |                       |
+| Kannada       |  2346 | 1310 (55.8 %) | 1310 (55.8 %) | 1310 (55.8 %) | ಅ · ಲ್ · ಲ                | ಅ · ಲ್ಲ                |
+| Malayalam     |  5110 |     2 (0.0 %) |     2 (0.0 %) |     2 (0.0 %) | ഇ · ൻ് · റ · ർ · വി · ക്കി | ഇ · ൻ്റ · ർ · വി · ക്കി |
+| Arabic (Urdu) |  1917 | 1849 (96.5 %) | 1849 (96.5 %) | 1849 (96.5 %) | آ · ئ · ی                | آ · ئی                |
+
 <!-- end -->
 
 - Gurmukhi and Kannada: browsers part conjuncts after the virama.
