@@ -146,3 +146,19 @@ export const variantsOf = (report: Report, route: string, language: string) =>
 
 export const variantName = ({ viewport, engine, fonts }: Screen) =>
   [viewport, engine, fonts].join('--');
+
+/** The same screen, language, size and fonts in every browser of the run. */
+export const inEveryBrowser = (report: Report, { route, language, viewport, fonts }: Screen) =>
+  variantsOf(report, route, language).filter(
+    (item) => item.viewport === viewport && item.fonts === fonts,
+  );
+
+/** The browsers that show a finding, when only some of the given screens have it. */
+export function onlyIn(finding: Finding, screens: readonly Screen[]): string[] | undefined {
+  const captured = screens.filter((screen) => screen.status === 'ok');
+  const having = captured.filter((screen) =>
+    finding.occurrences.some((place) => place.screen === screen.id),
+  );
+  if (having.length === 0 || having.length === captured.length) return undefined;
+  return having.map((screen) => screen.engine);
+}

@@ -7,6 +7,11 @@
   flex-shrink: 0;
 }
 
+/* Three phones do not fit on a phone. The pictures scroll sideways instead. */
+.compared {
+  min-width: var(--thumb-4);
+}
+
 .caption {
   display: flex;
   align-items: baseline;
@@ -62,6 +67,12 @@
   box-shadow:
     0 0 0 var(--ring) var(--mark-halo),
     0 0 0 calc(2 * var(--ring)) var(--mark);
+}
+
+/* Next to other browsers, what they all have steps back. */
+.everywhere:not([aria-pressed='true'], :hover) {
+  border-width: var(--hairline);
+  padding: calc(var(--space-1) - var(--hairline));
 }
 
 .critical {

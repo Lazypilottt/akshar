@@ -139,14 +139,21 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
     const linux = process.platform === 'linux';
     if (!linux) note('Font profiles work only on Linux. The fonts of this computer are used.');
     const fontFolder = linux ? await notoFonts(profiles) : '';
+    // Once per profile, because several browsers start at the same time.
+    const environments = new Map<FontProfile, Promise<Record<string, string>>>();
+    const environmentOf = (profile: FontProfile) => {
+      const known =
+        environments.get(profile) ??
+        prepareFontProfile(profile, fontFolder, join(config.out, 'font-profiles'));
+      environments.set(profile, known);
+      return known;
+    };
     const launch = (engine: Engine, profile: FontProfile) => {
       const key = `${engine} ${profile}`;
       const browser =
         browsers.get(key) ??
         (async () => {
-          const fonts = linux
-            ? await prepareFontProfile(profile, fontFolder, join(config.out, 'font-profiles'))
-            : {};
+          const fonts = linux ? await environmentOf(profile) : {};
           return ENGINES[engine].launch({ env: { ...process.env, ...fonts } as never });
         })();
       browsers.set(key, browser);
@@ -187,6 +194,14 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
       }
     }
 
+    // The browsers start before anything is written, so that a browser that is not installed does
+    // not leave half a run behind.
+    const engines = await Promise.all(
+      config.engines.map(async (name) => ({
+        name,
+        version: (await launch(name, profiles[0]!)).version(),
+      })),
+    );
     const messages: Run['messages'] = {};
     const files = mode === 'pseudo' ? {} : await readMessages(config, note);
     for (const [language, texts] of Object.entries(files)) {
@@ -203,12 +218,7 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
       sourceLanguage: config.sourceLanguage,
       languages: config.languages,
       viewports: config.viewports,
-      engines: await Promise.all(
-        config.engines.map(async (name) => ({
-          name,
-          version: (await launch(name, profiles[0]!)).version(),
-        })),
-      ),
+      engines,
       fontProfiles: linux ? profiles : ['system'],
       systemFonts: earlier?.systemFonts ?? {},
       messages,

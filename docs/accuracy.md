@@ -41,6 +41,18 @@ The same shop without planted bugs (`pnpm --filter @akshar/bugbazaar build:fixed
 finding on all 624 screens. The rules for marks without a letter and for wrongly typed vowels
 were also run on 255,144 words of real translations, and gave no false alarm there.
 
+## Firefox and WebKit
+
+The same list, on the phone viewport only. The 4 bugs that need the fonts of a low-end phone are not
+part of this. `akshar eval` scores every browser on its own.
+
+| Browser     | Planted | Found | False alarms |  Recall | Precision |
+| ----------- | ------: | ----: | -----------: | ------: | --------: |
+| Firefox 155 |      92 |    92 |            0 | 100.0 % |   100.0 % |
+| WebKit 26.6 |      92 |    92 |            0 | 100.0 % |   100.0 % |
+
+The shop without planted bugs, with stress text in all languages, gives no finding in either.
+
 ## Stress text
 
 `akshar run --pseudo` opens only the English shop and replaces its texts. The CSS and font mistakes
@@ -83,27 +95,40 @@ the shop, except for very short ones, where one syllable is the smallest step.
 ## Letters that are cut off
 
 To know whether a box cuts letters off, Akshar lays the text out again with HarfBuzz and the font
-that the browser used. Before that, it used the usual reach of each script's letters. This table
-compares both with the truth, taken from the pixels of 720 boxes with texts of the shop in twelve
-languages. 174 of them cut more than 1 px off.
+that the browser used. When the font is not known, it uses the usual reach of the script's letters.
+This table compares both with the truth, taken from the pixels of 720 boxes with texts of the shop in
+twelve languages. About 170 of them cut more than 1 px off.
 
-| How                       | Precision |  Recall | Mean error | Largest error |
-| ------------------------- | --------: | ------: | ---------: | ------------: |
-| Usual reach of the script |    60.8 % | 100.0 % |    1.29 px |       19.8 px |
-| Reach of these letters    |    95.6 % |  98.9 % |    0.09 px |        0.8 px |
+| Browser  | How                       | Precision |  Recall | Mean error | Largest error |
+| -------- | ------------------------- | --------: | ------: | ---------: | ------------: |
+| Chromium | Usual reach of the script |    55.5 % |  99.4 % |    1.40 px |       19.8 px |
+| Chromium | Reach of these letters    |    94.3 % |  98.8 % |    0.09 px |        0.8 px |
+| Firefox  | Usual reach of the script |    53.5 % | 100.0 % |    1.52 px |       19.9 px |
+| Firefox  | Reach of these letters    |    98.3 % | 100.0 % |    0.06 px |        0.7 px |
+| WebKit   | Usual reach of the script |    51.7 % | 100.0 % |    1.70 px |       19.9 px |
+| WebKit   | Reach of these letters    |    95.0 % | 100.0 % |    0.31 px |       24.2 px |
 
-The largest errors of the first way are in Urdu. The few wrong answers of the second way are cuts
-that are very close to 1 px. When the font is not known, the first way is still used.
+The few wrong answers of the second way in Chromium and Firefox are cuts that are very close to 1 px.
+In WebKit the large errors are all in Urdu. WebKit on Linux does not raise the letters of Nastaliq as
+the font asks, and as HarfBuzz and the other two browsers do. In the other scripts its error is
+0.8 px at most.
 
-`pnpm exec tsx scripts/measure-clipping.ts` measures it again in 20 seconds. The score on the
-planted bugs above did not change, because it was complete before.
+`pnpm exec tsx scripts/measure-clipping.ts firefox` measures one browser again in 20 seconds.
 
 ## Where a shortened text ends
 
-When the browser shortens a text with "…", Akshar has to know the last visible character. It was
-compared with what Chromium paints, on 1,291 shortened texts of the shop: 100 % are right. In 43
-of them the browser itself stopped inside a syllable, 33 times in Urdu.
-`pnpm exec tsx scripts/measure-ellipsis.ts` measures it again in 5 seconds.
+When the browser shortens a text with "…", Akshar has to know the last visible character. Each
+browser has its own way. Chromium hides letters that have not enough room. Firefox hides whole
+grapheme clusters and may paint half a letter. WebKit names the first character of the last visible
+letter. The result was compared with what the browsers paint:
+
+| Browser  | Shortened texts | Right | Stopped inside a syllable |
+| -------- | --------------: | ----: | ------------------------: |
+| Chromium |           1,295 | 1,295 |                        41 |
+| Firefox  |           1,289 | 1,288 |                        38 |
+| WebKit   |           1,298 | 1,298 |                        19 |
+
+`pnpm exec tsx scripts/measure-ellipsis.ts firefox` measures one browser again in 10 seconds.
 
 ## What these numbers do not say
 

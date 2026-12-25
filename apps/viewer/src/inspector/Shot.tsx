@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useT } from '../i18n';
 import { useReportSource } from '../report/context';
 import type { Finding, Occurrence, Screen } from '../report/model';
-import { findingText, languageName, nativeName } from '../report/names';
+import { engineName, findingText, languageName, nativeName } from '../report/names';
 import { cx } from '../ui';
 import styles from './Shot.module.css';
 
@@ -11,6 +11,8 @@ export interface Mark {
   /** Position in the list of findings, shown on the picture and in the panel. */
   number: number;
   place: Occurrence;
+  /** When browsers are compared: whether all of them have this finding. */
+  everywhere?: boolean;
 }
 
 /** A screenshot with one outline per finding, at its exact place. */
@@ -21,6 +23,7 @@ export function Shot({
   selected,
   onSelect,
   actualSize,
+  browser = false,
 }: {
   screen: Screen;
   routeName: string;
@@ -28,6 +31,8 @@ export function Shot({
   selected: string | undefined;
   onSelect: (finding: string) => void;
   actualSize: boolean;
+  /** Names the browser in place of the language. */
+  browser?: boolean;
 }) {
   const t = useT();
   const { base } = useReportSource();
@@ -50,11 +55,15 @@ export function Shot({
     <figure
       ref={figure}
       data-actual={actualSize || undefined}
-      className={cx(styles.figure, actualSize && styles.actual)}
+      className={cx(styles.figure, actualSize && styles.actual, browser && styles.compared)}
     >
       <figcaption className={styles.caption}>
-        <span lang={screen.language}>{nativeName(screen.language)}</span>
-        {nativeName(screen.language) !== language && (
+        {browser ? (
+          <span>{engineName(screen.engine)}</span>
+        ) : (
+          <span lang={screen.language}>{nativeName(screen.language)}</span>
+        )}
+        {!browser && nativeName(screen.language) !== language && (
           <span className={styles.english}>{language}</span>
         )}
       </figcaption>
@@ -67,14 +76,16 @@ export function Shot({
           src={`${base}${screen.screenshot}`}
           width={screen.width}
           height={screen.height}
-          alt={t('inspect.picture', { screen: routeName, language })}
+          alt={t(browser ? 'inspect.pictureIn' : 'inspect.picture', {
+            ...{ screen: routeName, language, browser: engineName(screen.engine) },
+          })}
           decoding="sync"
         />
-        {marks.map(({ finding, number, place }, index) => (
+        {marks.map(({ finding, number, place, everywhere }, index) => (
           <button
             key={`${finding.id} ${index}`}
             type="button"
-            className={cx(styles.mark, styles[place.severity])}
+            className={cx(styles.mark, styles[place.severity], everywhere && styles.everywhere)}
             aria-pressed={finding.id === selected}
             aria-label={`${number}. ${findingText(place.message).title}`}
             onClick={() => onSelect(finding.id)}

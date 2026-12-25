@@ -1,32 +1,22 @@
 /**
- * Checks how much of a text Akshar believes to be visible before the browser's "…". Chromium
+ * Checks how much of a text Akshar believes to be visible before the browser's "…". The browser
  * itself tells the truth: the last character that should be visible is painted green and the rest,
  * which should be hidden, is painted red, without any change to the layout.
  *
- *   pnpm exec tsx scripts/measure-ellipsis.ts
+ *   pnpm exec tsx scripts/measure-ellipsis.ts [chromium|firefox|webkit]
  */
-import { mkdtemp, readdir, readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
 import sharp from 'sharp';
-import { inPage, notoFonts, prepareFontProfile, probe, usedFonts } from '@akshar/capture';
-import { SCHEMA_VERSION, type Capture } from '@akshar/capture/schema';
+import { inPage } from '@akshar/capture';
 import { graphemes, LANGUAGES, syllables } from '@akshar/script';
-import { FontShelf } from '../packages/checkers/src/typeset';
+import { browser, engine, openPage, shelf } from './bench';
 import { root } from './lib';
 
 const TEXTS = 40;
 const WIDTHS = [90, 117, 141];
 /** Rows this high keep the letters of Urdu apart. */
 const ROW = 100;
-
-const folder = await notoFonts(['noto']);
-const work = await mkdtemp(join(tmpdir(), 'akshar-measure-'));
-const env = await prepareFontProfile('noto', folder, work);
-const browser = await chromium.launch({ env: { ...process.env, ...env } as never });
-const files = await readdir(folder);
-const shelf = new FontShelf(folder, Object.fromEntries(files.map((f) => [f.slice(0, -4), f])));
 
 /** Runs in the page: paints the last character before each end, and the rest after it. */
 function paint(parts: { last: number; end: number }[]) {
@@ -43,38 +33,36 @@ function paint(parts: { last: number; end: number }[]) {
   CSS.highlights.set('hidden', new Highlight(...hidden));
 }
 
-async function measure({ code, direction }: (typeof LANGUAGES)[number]) {
+async function measure(language: (typeof LANGUAGES)[number]) {
+  const { code } = language;
   const file = join(root, `apps/bugbazaar/src/messages/${code}.json`);
   const texts = Object.values(JSON.parse(await readFile(file, 'utf8')) as Record<string, string>)
     .filter((text) => text.length > 14 && !text.includes('{'))
     .slice(0, TEXTS);
   const rows = texts.flatMap((text) => WIDTHS.map((width) => ({ text, width })));
-  const page = await browser.newPage({ viewport: { width: 200, height: 600 } });
-  await page.setContent(`<!doctype html><html lang="${code}" dir="${direction}"><style>
-    body { margin: 0; font: 20px/${ROW}px 'Noto Sans', sans-serif; color: #000 }
-    p { margin: 0; height: ${ROW}px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-    ::highlight(last) { color: #0f0 }
-    ::highlight(hidden) { color: #f00 }</style>
-    ${rows.map(({ text, width }) => `<p style="width:${width}px">${text}</p>`).join('')}`);
-  await page.evaluate(() => document.fonts.ready);
-  const options = { keyAttribute: null, stableAttributes: [] };
-  const found = (await page.evaluate(inPage(probe, options))) as ReturnType<typeof probe>;
-  const session = await page.context().newCDPSession(page);
-  await session.send('DOM.enable');
-  await session.send('CSS.enable');
-  const fonts = await usedFonts(session, found.texts.length);
-  const capture: Capture = {
-    ...{ schemaVersion: SCHEMA_VERSION, screen: code, title: '', lang: code, dir: direction },
-    ...{ width: found.width, height: found.height, fontFaces: found.fontFaces },
-    texts: found.texts.map((text, index) => ({ ...text, fonts: fonts[index]! })),
-  };
-  await shelf.prepare(capture);
+  const { page, capture } = await openPage(language, {
+    width: 200,
+    css: `p { font-size: 20px; line-height: ${ROW}px; height: ${ROW}px; text-overflow: ellipsis }
+      ::highlight(last) { color: #0f0 }
+      ::highlight(hidden) { color: #f00 }`,
+    body: rows.map(({ text, width }) => `<p style="width:${width}px">${text}</p>`).join(''),
+  });
+
+  /** Where the glyphs of every text start. */
+  const starts = capture.texts.map((text) =>
+    shelf.typeset(text, capture, engine).pieces.flatMap(({ font, ...piece }) => {
+      const glyphs = font?.font.shape(text.text, { ...piece, language: code }) ?? [];
+      return glyphs.map((glyph) => glyph.start);
+    }),
+  );
 
   /** Paints the parts around the given ends, and says which colours can be seen in every row. */
   const colours = async (ends: number[]) => {
     const parts = ends.map((end, i) => {
       const visible = capture.texts[i]!.text.slice(0, end).trimEnd();
-      return { last: graphemes(visible).at(-1)?.start ?? 0, end };
+      // Browsers paint a glyph in the colour of its first character.
+      const last = graphemes(visible).at(-1)?.start ?? 0;
+      return { last: Math.max(0, ...starts[i]!.filter((start) => start <= last)), end };
     });
     await page.evaluate(inPage(paint, parts));
     const image = sharp(await page.screenshot({ fullPage: true }))
@@ -92,7 +80,7 @@ async function measure({ code, direction }: (typeof LANGUAGES)[number]) {
   };
   const room = capture.texts.map((text) => text.visibleEnd ?? text.text.length);
   const glyphs = capture.texts.map(
-    (text) => shelf.typeset(text, capture).visibleEnd ?? text.text.length,
+    (text) => shelf.typeset(text, capture, engine).visibleEnd ?? text.text.length,
   );
   const seen = [await colours(room), await colours(glyphs)];
   await page.close();
@@ -110,12 +98,12 @@ async function measure({ code, direction }: (typeof LANGUAGES)[number]) {
   return { code, ...result };
 }
 
-const results = await Promise.all(LANGUAGES.filter(({ code }) => code !== 'en').map(measure));
+const results = await Promise.all(LANGUAGES.map(measure));
 await browser.close();
 const sum = (name: 'rows' | 'room' | 'glyphs' | 'inside') =>
   results.reduce((all, result) => all + result[name], 0);
 const percent = (n: number) => `${((n / sum('rows')) * 100).toFixed(1)} %`;
-console.log(`${sum('rows')} shortened texts`);
+console.log(`${sum('rows')} shortened texts in ${engine} ${browser.version()}`);
 console.log(`Characters that have room: ${percent(sum('room'))} right`);
 console.log(`Glyphs that have room:     ${percent(sum('glyphs'))} right`);
 console.log(`The browser stopped inside a syllable ${sum('inside')} times.`);

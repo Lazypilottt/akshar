@@ -160,10 +160,13 @@ export function createProgram(): Command {
     .option('--run <folder>', 'folder of the run', '.akshar/run')
     .option('--require <percent>', 'fail when recall or precision is lower', Number)
     .action(async (flags: { planted: string; run: string; require?: number }) => {
-      const result = await evaluateRun(resolve(flags.run), resolve(flags.planted));
-      console.log(formatEvaluation(result));
-      const { recall = 1, precision = 1 } = result.total;
-      if (Math.min(recall, precision) * 100 < (flags.require ?? 0)) process.exitCode = 1;
+      const results = await evaluateRun(resolve(flags.run), resolve(flags.planted));
+      for (const { engine, evaluation } of results) {
+        if (results.length > 1) console.log(`\n## ${engine}\n`);
+        console.log(formatEvaluation(evaluation));
+        const { recall = 1, precision = 1 } = evaluation.total;
+        if (Math.min(recall, precision) * 100 < (flags.require ?? 0)) process.exitCode = 1;
+      }
     });
   for (const [name, description] of PLANNED) {
     program

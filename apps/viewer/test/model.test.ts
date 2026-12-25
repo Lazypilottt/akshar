@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 import { filtersFrom } from '../src/report/filters';
-import { buildWall, filterFindings } from '../src/report/model';
+import { buildWall, filterFindings, inEveryBrowser, onlyIn } from '../src/report/model';
+import { engineNames } from '../src/report/names';
 import { finding, report, screen } from './report';
 
 const small = screen('cart', 'ta');
@@ -67,4 +68,29 @@ describe('buildWall', () => {
     expect(found.map((row) => row.route.id)).toEqual(['home', 'cart']);
     expect(found[1]?.cells.map((cell) => cell.matches)).toEqual([false, true, false]);
   });
+});
+
+test('knows which findings are not in every browser', () => {
+  const [chromium, firefox, webkit] = ['chromium', 'firefox', 'webkit'].map((engine) => ({
+    ...screen('home', 'ta'),
+    ...{ id: `home--ta--${engine}`, engine: engine as 'chromium' },
+  }));
+  const other = screen('home', 'ta', 'large');
+  const all = [chromium!, firefox!, webkit!];
+  const everywhere = finding(
+    'a',
+    all.map((item) => ({ screen: item })),
+  );
+  const some = finding('b', [{ screen: firefox! }, { screen: webkit! }, { screen: other }]);
+  const elsewhere = finding('c', [{ screen: other }]);
+  const known = report([everywhere, some, elsewhere], { screens: [...all, other] });
+  expect(inEveryBrowser(known, firefox!)).toEqual(all);
+  expect(onlyIn(everywhere, all)).toBeUndefined();
+  expect(onlyIn(some, all)).toEqual(['firefox', 'webkit']);
+  // Another size says nothing about browsers.
+  expect(onlyIn(elsewhere, all)).toBeUndefined();
+  // A screen that failed says nothing either.
+  const failed = { ...chromium!, status: 'failed' as const };
+  expect(onlyIn(some, [failed, firefox!, webkit!])).toBeUndefined();
+  expect(engineNames(['firefox', 'webkit'])).toBe('Firefox and WebKit');
 });

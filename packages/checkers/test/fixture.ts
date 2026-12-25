@@ -1,16 +1,22 @@
 import { mkdtemp, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, type Browser } from 'playwright';
+import { chromium, firefox, webkit, type Browser } from 'playwright';
 import { afterAll, beforeAll } from 'vitest';
 import { inPage, notoFonts, prepareFontProfile, probe, usedFonts } from '@akshar/capture';
-import { SCHEMA_VERSION, type Capture, type Run, type Screen } from '@akshar/capture/schema';
+import {
+  SCHEMA_VERSION,
+  type Capture,
+  type Engine,
+  type Run,
+  type Screen,
+} from '@akshar/capture/schema';
 import { checkScreen, FontShelf, type Problem, type Wording } from '../src';
 
 const VIEWPORT = { name: 'phone', width: 360, height: 640, scale: 1 };
 
-/** Opens small pages in Chromium with the Noto fonts and runs the checkers on them. */
-export function fixtures() {
+/** Opens small pages in one browser with the Noto fonts and runs the checkers on them. */
+export function fixtures(engine: Engine = 'chromium') {
   let browser: Browser;
   let shelf: FontShelf;
   let work: string;
@@ -24,7 +30,9 @@ export function fixtures() {
       Object.fromEntries(files.map((file) => [file.slice(0, -4), join(folder, file)])),
     );
     const env = await prepareFontProfile('noto', folder, work);
-    browser = await chromium.launch({ env: { ...process.env, ...env } as Record<string, string> });
+    browser = await { chromium, firefox, webkit }[engine].launch({
+      env: { ...process.env, ...env } as Record<string, string>,
+    });
   });
   afterAll(() => browser.close());
 
@@ -35,10 +43,13 @@ export function fixtures() {
       ${html}</html>`);
     const options = { keyAttribute: 'data-key', stableAttributes: ['data-key'] };
     const found = (await page.evaluate(inPage(probe, options))) as ReturnType<typeof probe>;
-    const session = await page.context().newCDPSession(page);
-    await session.send('DOM.enable');
-    await session.send('CSS.enable');
-    const fonts = await usedFonts(session, found.texts.length);
+    let fonts: Capture['texts'][number]['fonts'][] = [];
+    if (engine === 'chromium') {
+      const session = await page.context().newCDPSession(page);
+      await session.send('DOM.enable');
+      await session.send('CSS.enable');
+      fonts = await usedFonts(session, found.texts.length);
+    }
     const picture = await page.screenshot({ fullPage: true });
     await page.close();
     const fontFaces = await Promise.all(
@@ -52,7 +63,7 @@ export function fixtures() {
     const capture: Capture = {
       ...{ schemaVersion: SCHEMA_VERSION, screen: lang, title: found.title, lang: found.lang },
       ...{ dir: found.dir, width: found.width, height: found.height, fontFaces },
-      texts: found.texts.map((text, index) => ({ ...text, fonts: fonts[index]! })),
+      texts: found.texts.map((text, index) => ({ ...text, fonts: fonts[index] ?? [] })),
     };
     await shelf.prepare(capture);
     return { capture, picture };
@@ -68,7 +79,7 @@ export function fixtures() {
     mode: Run['mode'] = 'translations',
   ): Promise<Problem[]> {
     const screen: Screen = {
-      ...{ id: language, route: 'home', language, viewport: 'phone', engine: 'chromium' },
+      ...{ id: language, route: 'home', language, viewport: 'phone', engine },
       ...{ fonts: 'noto', url: '', status: 'ok', width: 360, height: 640, texts: 0 },
     };
     const run = { mode, viewports: [VIEWPORT], allowWords };
@@ -80,7 +91,7 @@ export function fixtures() {
   /** The first text of a page as Akshar lays it out, and a picture of the page. */
   async function layout(language: string, html: string) {
     const { capture, picture } = await open(html, language);
-    return { layout: shelf.typeset(capture.texts[0]!, capture), picture };
+    return { layout: shelf.typeset(capture.texts[0]!, capture, engine), picture };
   }
   /** The problems on a page with stress text. */
   const stress = (language: string, html: string, english: string) =>

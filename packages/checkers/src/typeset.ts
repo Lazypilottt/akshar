@@ -4,7 +4,8 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Capture, CapturedText, FontFace, Run } from '@akshar/capture/schema';
+import type { Capture, CapturedText, Engine, FontFace, Run } from '@akshar/capture/schema';
+import { graphemes } from '@akshar/script';
 import { isInvisible, pieces, type Font, type Glyph, type Piece } from '@akshar/script/shape';
 import { readFont } from '@akshar/script/read-font';
 
@@ -154,7 +155,7 @@ export class FontShelf {
     return [...listed, ...system];
   }
 
-  typeset(text: CapturedText, capture: Capture): Typeset {
+  typeset(text: CapturedText, capture: Capture, engine: Engine = 'chromium'): Typeset {
     const stack = this.#stack(text, capture.fontFaces);
     const found = pieces(text.text, (syllable) => {
       const codePoints = Array.from(syllable, (char) => char.codePointAt(0)!);
@@ -189,7 +190,7 @@ export class FontShelf {
       .filter((face) => !face.file)
       .map((face) => rangeTest(face.unicodeRange));
     const isWaiting = (codePoint: number) => absent.some((covers) => covers(codePoint));
-    return new Typeset(text, found, { missing, webFamily, isWaiting });
+    return new Typeset(text, found, { missing, webFamily, isWaiting, engine });
   }
 }
 
@@ -201,6 +202,8 @@ export interface PlacedGlyph extends Glyph {
 }
 
 interface FontFacts {
+  /** The browser that drew the text. */
+  engine: Engine;
   /** The characters that no font has, so that the reader sees boxes. Empty when nobody knows. */
   missing: string[];
   /** The first family of the font list that comes from the page. */
@@ -213,6 +216,7 @@ interface FontFacts {
 export class Typeset implements FontFacts {
   readonly text: CapturedText;
   readonly pieces: TextPiece[];
+  readonly engine: Engine;
   readonly missing: string[];
   readonly webFamily: string | undefined;
   readonly isWaiting: (codePoint: number) => boolean;
@@ -221,6 +225,7 @@ export class Typeset implements FontFacts {
   constructor(text: CapturedText, found: TextPiece[], facts: FontFacts) {
     this.text = text;
     this.pieces = found;
+    this.engine = facts.engine;
     this.missing = facts.missing;
     this.webFamily = facts.webFamily;
     this.isWaiting = facts.isWaiting;
@@ -235,17 +240,29 @@ export class Typeset implements FontFacts {
   }
 
   /**
-   * How much of a shortened text the reader sees. The browser says how many characters have room,
-   * but it cuts between glyphs, and a glyph can stand for several characters.
+   * How much of a shortened text the reader sees. The probe says how many characters have room, but
+   * browsers do not cut between characters:
+   *
+   * - Chromium hides a glyph that has not enough room, and a glyph can stand for several characters.
+   * - Firefox hides whole grapheme clusters, and paints half a glyph that belongs to two of them.
+   * - WebKit names the first character of the last glyph that it shows.
    */
   get visibleEnd(): number | undefined {
     const { text, lang, visibleEnd } = this.text;
-    const piece = this.pieces.find((item) => item.start < visibleEnd! && visibleEnd! < item.end);
-    if (visibleEnd === undefined || !piece?.font) return visibleEnd;
+    if (visibleEnd === undefined) return undefined;
+    if (this.engine === 'firefox') {
+      const cut = graphemes(text).find(({ start, end }) => start < visibleEnd && visibleEnd < end);
+      return cut?.start ?? visibleEnd;
+    }
+    const piece = this.pieces.find((item) => item.start < visibleEnd && visibleEnd < item.end);
+    if (!piece?.font) return visibleEnd;
     const options = { script: piece.script, language: lang, start: piece.start, end: piece.end };
     const glyphs = piece.font.font.shape(text, options);
-    const starts = glyphs.map((glyph) => glyph.start).filter((start) => start <= visibleEnd);
-    return Math.max(piece.start, ...starts);
+    const starts = glyphs.map((glyph) => glyph.start);
+    if (this.engine === 'webkit') {
+      return Math.min(piece.end, ...starts.filter((start) => start >= visibleEnd));
+    }
+    return Math.max(piece.start, ...starts.filter((start) => start <= visibleEnd));
   }
 
   /** The glyphs of every line, each line from left to right. */

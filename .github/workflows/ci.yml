@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
         with:
-          browsers: chromium
+          browsers: chromium firefox webkit
       - run: pnpm gen:check
       - run: pnpm lint
       - run: pnpm typecheck
@@ -32,12 +32,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [stories, viewer, bugbazaar, capture]
+        part: [stories, viewer, bugbazaar, capture, browsers]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
         with:
-          browsers: chromium
+          browsers: chromium firefox webkit
       - run: pnpm build:fonts
       - if: matrix.part == 'stories'
         run: |
@@ -64,6 +64,11 @@ jobs:
           pnpm akshar eval --planted apps/bugbazaar/planted.yaml --run apps/bugbazaar/.akshar/run --require 95
           pnpm akshar run --pseudo --viewports phone --config apps/bugbazaar/akshar.config.ts
           pnpm akshar eval --planted apps/bugbazaar/planted.yaml --run apps/bugbazaar/.akshar/pseudo/run --require 95
+      - if: matrix.part == 'browsers'
+        run: |
+          pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build
+          pnpm akshar run --engines firefox,webkit --viewports phone --config apps/bugbazaar/akshar.config.ts
+          pnpm akshar eval --planted apps/bugbazaar/planted.yaml --run apps/bugbazaar/.akshar/run --require 95
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

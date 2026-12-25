@@ -1,8 +1,10 @@
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { firefox, webkit } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { resolveConfig, type AksharConfig } from '../src/config';
 import { captureRun } from '../src/run';
@@ -224,3 +226,26 @@ describe('a run', () => {
     await expect(captureRun(broken)).rejects.toThrow('"exit 3" stopped with code 3');
   });
 });
+
+const others = [firefox, webkit].every((browser) => existsSync(browser.executablePath()));
+test.skipIf(!others && !process.env['CI'])(
+  'captures the same screens in every browser',
+  async () => {
+    const out = join(folder, 'browsers');
+    const engines = ['chromium', 'firefox', 'webkit'] as const;
+    // The browsers start at the same time and share the fonts.
+    const settings = config(out, { engines: [...engines], fontProfiles: ['noto'], routes: ['/'] });
+    await captureRun(settings);
+    const run = await readRun(join(out, 'run'));
+    expect(run.screens.map(({ language, engine, status }) => [language, engine, status])).toEqual(
+      expect.arrayContaining(
+        engines.flatMap((engine) => [
+          ['en', engine, 'ok'],
+          ['hi', engine, 'ok'],
+          ['ur', engine, 'ok'],
+        ]),
+      ),
+    );
+    expect(run.engines.map(({ name }) => name)).toEqual(engines);
+  },
+);

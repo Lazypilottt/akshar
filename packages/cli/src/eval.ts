@@ -7,6 +7,7 @@ import { checkedIn } from '@akshar/checkers';
 import {
   FAILURE_CLASSES,
   findings as findingsSchema,
+  type Engine,
   type FailureClass,
   type Finding,
   type Run,
@@ -135,13 +136,30 @@ export function evaluate(
   };
 }
 
-export async function evaluateRun(folder: string, plantedFile: string): Promise<Evaluation> {
+/** The findings that one browser shows. */
+export function findingsIn(engine: Engine, { screens }: Pick<Run, 'screens'>, findings: Finding[]) {
+  const ids = new Set(screens.filter((item) => item.engine === engine).map((item) => item.id));
+  return findings.flatMap((finding) => {
+    const occurrences = finding.occurrences.filter((place) => ids.has(place.screen));
+    return occurrences.length > 0 ? [{ ...finding, occurrences }] : [];
+  });
+}
+
+/** Scores every browser of a run on its own, so that one cannot hide what another misses. */
+export async function evaluateRun(
+  folder: string,
+  plantedFile: string,
+): Promise<{ engine: Engine; evaluation: Evaluation }[]> {
   const run = await readRun(folder);
   const file = JSON.parse(await readFile(join(folder, 'findings.json'), 'utf8')) as unknown;
   const { plants } = z
     .object({ plants: z.array(plantSchema) })
     .parse(parse(await readFile(plantedFile, 'utf8')));
-  return evaluate(run, findingsSchema.parse(file).findings, plants, checkedIn(run.mode));
+  const { findings } = findingsSchema.parse(file);
+  return run.engines.map(({ name: engine }) => ({
+    engine,
+    evaluation: evaluate(run, findingsIn(engine, run, findings), plants, checkedIn(run.mode)),
+  }));
 }
 
 const percent = (share: number | undefined) =>

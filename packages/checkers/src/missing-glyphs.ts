@@ -15,8 +15,9 @@ export const missingGlyphs: Checker = ({ capture, language, typeset }) => {
     ) =>
       problems.push({
         ...{ class: 'missing-glyphs', severity, text, area: text.box },
-        // One mistake in a list of fonts shows in every text that uses the list.
-        place: `fonts ${text.style.fontFamily} ${script}`,
+        // One mistake in a list of fonts shows in every text that uses the list. Browsers write
+        // the list with different quotes and spaces.
+        place: `fonts ${familiesOf(text.style.fontFamily).join(', ')} ${script}`,
         message: {
           id,
           params: params({

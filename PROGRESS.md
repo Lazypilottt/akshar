@@ -428,6 +428,39 @@ the usual finding for "…" stands at the same place.
 that shortens text or writes numbers. Texts that the app writes again after the change stay
 English. One translation in ten is wider than stress text.
 
+## 13. Firefox and WebKit
+
+**Built.**
+
+- `akshar run --engines chromium,firefox,webkit` checks the app in all three browsers.
+- The inspector can show one screen in all browsers side by side. It says how many findings are not
+  the same everywhere, marks them with “Only in …”, and makes the others step back.
+- `akshar eval` scores every browser on its own.
+
+**Try it.** Install the browsers with `pnpm exec playwright install firefox webkit`, run
+`pnpm sample-report`, then `pnpm serve apps/viewer/.akshar/browsers/report`. Open a screen and
+choose “Compare all”.
+
+**Tested.**
+
+- The shop on the phone viewport, 312 screens: Firefox and WebKit each find all 92 planted bugs that
+  this run can show, with no false alarm. The shop without bugs, with stress text: no finding.
+- How far letters reach and where “…” cuts a text, against the pixels of each browser. The tables
+  are in [docs/accuracy.md](docs/accuracy.md).
+- The same small pages with the same expected findings in every browser.
+- Browser tests and pictures for the side-by-side view, also when one browser failed.
+
+**What went wrong.**
+
+- WebKit gives no width to the letters behind “…”, so Akshar at first saw no shortened text there.
+- Firefox makes a line's box as tall as its tallest font. In Urdu, Akshar was wrong by 19 px on
+  average. It is 0.2 px now.
+- Two browsers that started at the same time prepared the same fonts twice, and the run stopped.
+
+**Limits.** In this shop the browsers never differ in a finding, so the picture of a difference in the
+stories is made by taking one finding out. WebKit on Linux draws Urdu in Nastaliq with letters in the
+wrong places. Safari uses other code for that, and I cannot run Safari here.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the

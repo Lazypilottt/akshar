@@ -21,6 +21,9 @@ const ENGINES: Record<string, string> = {
   webkit: 'WebKit',
 };
 export const engineName = (name: string) => ENGINES[name] ?? name;
+/** Chromium and Firefox */
+export const engineNames = (names: string[]) =>
+  new Intl.ListFormat('en').format(names.map(engineName));
 
 const FONTS: Record<string, MessageKey> = {
   noto: 'fonts.noto',
@@ -35,14 +38,19 @@ export function viewportName(run: Pick<Run, 'viewports'>, name: string): string 
   return viewport ? `${viewport.width}\u00a0×\u00a0${viewport.height}` : name;
 }
 
-/** Only what tells the variants of this run apart. */
-export function variantLabel(t: Translate, { run }: Report, screen: Screen): string {
+/** The size of a variant, and its fonts when they are not the usual ones. */
+export function sizeLabel(t: Translate, { run }: Report, screen: Screen): string {
   const parts = [viewportName(run, screen.viewport)];
-  if (run.engines.length > 1) parts.push(engineName(screen.engine));
   if (run.fontProfiles.length > 1 && screen.fonts !== run.fontProfiles[0]) {
     parts.push(fontsName(t, screen.fonts));
   }
   return parts.join(', ');
+}
+
+/** Only what tells the variants of this run apart. */
+export function variantLabel(t: Translate, report: Report, screen: Screen): string {
+  const size = sizeLabel(t, report, screen);
+  return report.run.engines.length > 1 ? `${size}, ${engineName(screen.engine)}` : size;
 }
 
 /** The name of one value of a filter. */

@@ -67,6 +67,16 @@ a few Playwright steps. Steps can also open a menu or a dialog before a screen i
 Storybook works in place of routes. The comments in
 [`config.ts`](packages/capture/src/config.ts) describe every setting.
 
+Akshar uses Chromium unless you name other browsers:
+
+```bash
+pnpm exec playwright install firefox webkit
+```
+
+```bash
+pnpm akshar run -c path/to/akshar.config.mjs --engines chromium,firefox,webkit
+```
+
 Check only apps that are yours or that you may test. On sites that are not on your machine,
 Akshar follows `robots.txt`, opens one page at a time and waits between pages.
 
@@ -101,7 +111,7 @@ Malayalam and Urdu.
 
 ## How it works
 
-1. **Capture.** Chromium opens every screen in every language and size. A script that changes
+1. **Capture.** Chromium, Firefox or WebKit opens every screen in every language and size. A script that changes
    nothing records each piece of text: its place, its lines, its fonts, the box that cuts it
    off, and a picture of the whole page. Everything goes into a folder as JSON and WebP.
 2. **Check.** Checkers read that folder and never the page itself. Each finding names the
@@ -112,7 +122,8 @@ Malayalam and Urdu.
 
 - The **wall** shows every screen in every language. The worst screens come first.
 - The **inspector** shows one screen next to the English one, with the exact place, the cause
-  and a fix for each finding.
+  and a fix for each finding. After a run in several browsers it can also show them side by
+  side, and names the findings that only some of them have.
 - The **table of findings** has the same content for reading in order and for screen readers.
 
 Filters, search and the open finding are part of the address, so you can send a link to any
@@ -129,7 +140,10 @@ same project planted these bugs and wrote the checkers, so expect worse results 
 - It checks what the browser draws. It does not judge whether a translation is good.
 - The translations of the demo shop were written by a machine. No fluent reader has checked
   them yet.
-- Only Chromium is used so far.
+- Only Chromium says which fonts of the system it used. In Firefox and WebKit, texts in such fonts
+  are checked less closely.
+- WebKit on Linux draws Urdu in Nastaliq with letters in the wrong places. Safari uses other code
+  for this, so look at Urdu in Safari itself.
 - Text that the app itself cuts or wraps in a syllable is recognised with the translation files,
   or when the same text stands complete on another screen. Without either, only the clear cases
   are found.

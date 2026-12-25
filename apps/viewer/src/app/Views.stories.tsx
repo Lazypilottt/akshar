@@ -13,14 +13,22 @@ export default {
   parameters: { layout: 'fullscreen' },
 } satisfies Meta;
 
-function View({ at = '/', state }: { at?: string; state: ReportState }) {
+function View({
+  at = '/',
+  base = 'sample/',
+  state,
+}: {
+  at?: string;
+  base?: string;
+  state: ReportState;
+}) {
   const router = useMemo(
     () => createAppRouter(createMemoryHistory({ initialEntries: [at] })),
     [at],
   );
   return (
     <ToastProvider>
-      <ReportProvider base="sample/" state={state}>
+      <ReportProvider base={base} state={state}>
         <RouterProvider router={router} />
       </ReportProvider>
     </ToastProvider>
@@ -35,10 +43,11 @@ const fixed = (state: ReportState, at?: string): StoryObj => ({
 const sample = (
   at: string,
   change: (run: Run, findings: Findings) => [Run, Findings] = (run, findings) => [run, findings],
+  base = 'sample/',
 ): StoryObj => ({
   loaders: [
     async () => {
-      const read = async <T,>(file: string) => (await (await fetch(`sample/${file}`)).json()) as T;
+      const read = async <T,>(file: string) => (await (await fetch(`${base}${file}`)).json()) as T;
       const [run, findings] = change(
         await read<Run>('run.json'),
         await read<Findings>('findings.json'),
@@ -47,7 +56,7 @@ const sample = (
     },
   ],
   render: (_, { loaded }) => (
-    <View at={at} state={{ status: 'ready', report: loaded['report'] as never }} />
+    <View at={at} base={base} state={{ status: 'ready', report: loaded['report'] as never }} />
   ),
 });
 
@@ -92,6 +101,39 @@ export const Inspector = sample('/screen/home/ta');
 export const InspectorDesktop = sample(
   '/screen/home/ur?variant=desktop--chromium--contrast&show=target',
 );
+/** The same screen in three browsers, from a real run. */
+const browsers = (at: string, change?: Parameters<typeof sample>[1]) =>
+  sample(at, change, 'browsers/');
+export const CompareBrowsers = browsers('/screen/search/ur?show=browsers');
+/** All browsers agree in the sample, so one finding is taken out of WebKit here. */
+export const CompareBrowsersDiffer = browsers(
+  '/screen/search/ur?show=browsers',
+  (run, { findings, ...rest }) => [
+    run,
+    {
+      ...rest,
+      findings: findings.map((finding) =>
+        finding.class === 'untranslated'
+          ? {
+              ...finding,
+              occurrences: finding.occurrences.filter((place) => !place.screen.includes('webkit')),
+            }
+          : finding,
+      ),
+    },
+  ],
+);
+export const CompareBrowsersFailed = browsers('/screen/home/ta?show=browsers', (run, findings) => [
+  {
+    ...run,
+    screens: run.screens.map((screen) =>
+      screen.engine === 'webkit'
+        ? { ...screen, status: 'failed', error: 'Timeout: "main h1" did not appear in 30 s.' }
+        : screen,
+    ),
+  },
+  findings,
+]);
 export const InspectorSource = sample('/screen/cart/en');
 export const InspectorFailedScreen = sample('/screen/home/ta', failSome);
 export const InspectorUnknownScreen = sample('/screen/nowhere/ta');

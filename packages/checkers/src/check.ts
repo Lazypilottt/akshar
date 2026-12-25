@@ -65,7 +65,7 @@ export function checkScreen(
   const pair = pairTexts(source);
   const laidOut = new Map<CapturedText, Typeset>();
   const typeset = (text: CapturedText) => {
-    const known = laidOut.get(text) ?? fonts.typeset(text, capture);
+    const known = laidOut.get(text) ?? fonts.typeset(text, capture, screen.engine);
     laidOut.set(text, known);
     return known;
   };

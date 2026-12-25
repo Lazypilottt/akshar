@@ -10,13 +10,31 @@ import { useCapture, useReport } from '../report/context';
 import { validateSearch, withValue } from '../report/filters';
 import {
   filterFindings,
+  inEveryBrowser,
+  onlyIn,
   variantName,
   variantsOf,
   type Finding,
   type Screen,
 } from '../report/model';
-import { findingText, languageName, routeName, variantLabel } from '../report/names';
-import { cx, EmptyState, ErrorState, IconButton, Segmented, SeverityMark, SplitPane } from '../ui';
+import {
+  engineName,
+  engineNames,
+  findingText,
+  languageName,
+  routeName,
+  sizeLabel,
+} from '../report/names';
+import {
+  Badge,
+  cx,
+  EmptyState,
+  ErrorState,
+  IconButton,
+  Segmented,
+  SeverityMark,
+  SplitPane,
+} from '../ui';
 import { FindingDetails } from './FindingDetails';
 import { Shot, type Mark } from './Shot';
 import styles from './Inspector.module.css';
@@ -174,7 +192,13 @@ export function Inspector() {
                 setSearch((current) => withValue(current, 'show', value === 'both' ? '' : value))
               }
               onVariant={(variant) =>
-                setSearch((current) => withValue(current, 'variant', variantName(variant)))
+                setSearch((current) => {
+                  const next = withValue(current, 'variant', variantName(variant));
+                  // Choosing one browser ends the comparison. Another size does not.
+                  return variant.engine === screen.engine && current.show === 'browsers'
+                    ? next
+                    : withValue(next, 'show', next.show === 'browsers' ? '' : (next.show ?? ''));
+                })
               }
               onSelect={(id) => open(here.find((item) => item.id === id)!)}
             />
@@ -238,45 +262,91 @@ function Pictures({
   const report = useReport();
   const source = useSourceScreen(screen);
   const name = routeName(report.run, screen.route);
-  const marks = findings.flatMap((finding, index): Mark[] =>
-    finding.occurrences
-      .filter((place) => place.screen === screen.id)
-      .map((place) => ({ finding, number: index + 1, place })),
-  );
+  const marksOn = ({ id }: Screen) =>
+    findings.flatMap((finding, index): Mark[] =>
+      finding.occurrences
+        .filter((place) => place.screen === id)
+        .map((place) => ({ finding, number: index + 1, place })),
+    );
   const common = { routeName: name, onSelect, actualSize };
   // Phone screens stand side by side. Wide screens would become too small to read, so the
   // English one stands below.
   const { viewports } = report.run;
+  const browsers = inEveryBrowser(report, screen);
+  const sizes = variants.filter((item) => item.engine === screen.engine);
+  const comparing = show === 'browsers' && browsers.length > 1;
+  const differing = findings.filter((finding) => onlyIn(finding, browsers)).length;
   const viewport = viewports.find((item) => item.name === screen.viewport);
   const wide = viewport !== undefined && viewport.width > viewport.height;
-  const shots = [
+  const inBrowsers = () =>
+    browsers.map((item) =>
+      item.status === 'failed' ? (
+        <ErrorState
+          key={item.id}
+          title={t('inspect.failedIn', { browser: engineName(item.engine) })}
+          detail={item.error ?? ''}
+        />
+      ) : (
+        <Shot
+          key={item.id}
+          {...common}
+          browser
+          screen={item}
+          marks={marksOn(item).map((mark) => ({
+            ...mark,
+            everywhere: !onlyIn(mark.finding, browsers),
+          }))}
+          selected={selected?.id}
+        />
+      ),
+    );
+  const inLanguages = [
     source && show !== 'target' && (
       <Shot key="source" {...common} screen={source} marks={[]} selected={undefined} />
     ),
     (show !== 'source' || !source) && (
-      <Shot key="target" {...common} screen={screen} marks={marks} selected={selected?.id} />
+      <Shot
+        key="target"
+        {...common}
+        screen={screen}
+        marks={marksOn(screen)}
+        selected={selected?.id}
+      />
     ),
   ];
   return (
     <section className={styles.pictures} aria-label={t('inspect.pictures')}>
       <div className={styles.controls}>
-        {variants.length > 1 && (
+        {sizes.length > 1 && (
           <Segmented
             label={t('inspect.variant')}
             value={variantName(screen)}
-            onValueChange={(value) =>
-              onVariant(variants.find((item) => variantName(item) === value)!)
-            }
-            segments={variants.map((item) => ({
+            onValueChange={(value) => onVariant(sizes.find((item) => variantName(item) === value)!)}
+            segments={sizes.map((item) => ({
               value: variantName(item),
-              label: variantLabel(t, report, item),
+              label: sizeLabel(t, report, item),
             }))}
           />
         )}
-        {source && (
+        {browsers.length > 1 && (
+          <Segmented
+            label={t('inspect.browser')}
+            value={comparing ? 'browsers' : screen.engine}
+            onValueChange={(value) => {
+              const item = browsers.find(({ engine }) => engine === value);
+              if (item) onVariant(item);
+              else onShow('browsers');
+            }}
+            segments={[
+              ...browsers.map(({ engine }) => ({ value: engine, label: engineName(engine) })),
+              { value: 'browsers', label: t('inspect.compare') },
+            ]}
+          />
+        )}
+        {source && !comparing && (
           <Segmented
             label={t('inspect.show')}
-            value={show}
+            value={show === 'browsers' ? 'both' : show}
             onValueChange={onShow}
             segments={[
               { value: 'both', label: t('inspect.both') },
@@ -295,6 +365,17 @@ function Pictures({
           ]}
         />
       </div>
+      {comparing && (
+        <p className={styles.differ}>
+          {differing > 0
+            ? t('inspect.differ', { n: differing })
+            : t(
+                browsers.every((item) => item.status === 'ok')
+                  ? 'inspect.sameEverywhere'
+                  : 'inspect.sameElsewhere',
+              )}
+        </p>
+      )}
       {/* Scrolls by keyboard as well, so it needs to be a tab stop. */}
       <div
         className={styles.canvas}
@@ -304,11 +385,11 @@ function Pictures({
         role="group"
         aria-label={t('inspect.pictures')}
       >
-        {screen.status === 'failed' ? (
+        {screen.status === 'failed' && !comparing ? (
           <ErrorState title={t('inspect.failed')} detail={screen.error ?? ''} />
         ) : (
           <div className={cx(styles.pair, wide && styles.stacked)}>
-            {wide ? shots.toReversed() : shots}
+            {comparing ? inBrowsers() : wide ? inLanguages.toReversed() : inLanguages}
           </div>
         )}
       </div>
@@ -332,6 +413,7 @@ function Panel({
   const t = useT();
   const report = useReport();
   const list = useRef<HTMLOListElement>(null);
+  const browsers = inEveryBrowser(report, screen);
   const sourceScreen = useSourceScreen(screen);
   const capture = useCapture(screen.capture && screen.id);
   const sourceCapture = useCapture(sourceScreen?.id);
@@ -373,6 +455,7 @@ function Panel({
       <ol ref={list} className={styles.findings}>
         {findings.map((finding, index) => {
           const isOpen = finding.id === selected?.id;
+          const some = onlyIn(finding, browsers);
           return (
             <li key={finding.id} className={cx(styles.finding, isOpen && styles.open)}>
               <h2 className={styles.heading}>
@@ -387,6 +470,13 @@ function Panel({
                   <span className={styles.name}>
                     <span className="visually-hidden">{t(`severity.${finding.severity}`)}: </span>
                     {findingText(finding.message).title}
+                    {some && (
+                      <span className={styles.some}>
+                        <Badge tone="accent">
+                          {t('inspect.onlyIn', { browsers: engineNames(some) })}
+                        </Badge>
+                      </span>
+                    )}
                   </span>
                 </button>
               </h2>

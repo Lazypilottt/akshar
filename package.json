@@ -20,7 +20,7 @@
     "changeset": "changeset",
     "build:fonts": "tsx scripts/build-fonts.ts",
     "build": "pnpm build:fonts && pnpm -r build",
-    "sample-report": "pnpm akshar run --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar --languages hi,ta,te,ur --routes /,/product,/cart,/checkout,/profile --viewports phone-small,desktop",
+    "sample-report": "pnpm akshar run --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar --languages hi,ta,te,ur --routes /,/product,/cart,/checkout,/profile --viewports phone-small,desktop && pnpm akshar run --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar/browsers --languages hi,ta,ur --routes /,/search,/order --viewports phone --engines chromium,firefox,webkit",
     "serve": "tsx scripts/serve.ts",
     "build:stories": "pnpm --filter @akshar/viewer build-storybook",
     "size": "size-limit",

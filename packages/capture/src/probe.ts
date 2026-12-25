@@ -224,6 +224,45 @@ export function probe(options: ProbeOptions): ProbeResult {
     return { ascent: metrics.fontBoundingBoxAscent, descent: metrics.fontBoundingBoxDescent };
   }
 
+  /** From the top of a line's box to its baseline, by font and height of the box. */
+  const baselines = new Map<string, number>();
+
+  /**
+   * Firefox makes the box of a line as tall as the tallest font in it. The first font alone then
+   * does not say where the baseline is, so a hidden copy of the line does. Gives every line the
+   * height of its first font, as the other browsers do.
+   */
+  function useFirstFont(
+    element: Element,
+    line: { box: { top: number; bottom: number }; start: number; end: number },
+    text: string,
+  ) {
+    const { ascent, descent } = measure(element);
+    const height = line.box.bottom - line.box.top;
+    if (Math.abs(height - ascent - descent) <= 1) return;
+    const key = `${canvas.font} ${Math.round(height)}`;
+    if (!baselines.has(key)) {
+      const copy = document.createElement('span');
+      const mark = document.createElement('span');
+      copy.style.cssText = `all: initial; position: absolute; visibility: hidden; white-space: pre`;
+      copy.style.font = canvas.font;
+      copy.lang = langOf(element);
+      mark.style.cssText = 'all: initial; display: inline-block';
+      copy.append(text.slice(line.start, line.end), mark);
+      document.documentElement.append(copy);
+      range.selectNode(copy.firstChild!);
+      const box = range.getBoundingClientRect();
+      const same = Math.abs(box.height - height) <= 1;
+      baselines.set(key, same ? mark.getBoundingClientRect().bottom - box.top : NaN);
+      copy.remove();
+    }
+    const baseline = baselines.get(key)!;
+    // A transform can change the height, too. Then nothing is wrong with the box.
+    if (Number.isNaN(baseline)) return;
+    line.box.top += baseline - ascent;
+    line.box.bottom = line.box.top + ascent + descent;
+  }
+
   const visible = (element: Element) =>
     element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
 
@@ -239,6 +278,8 @@ export function probe(options: ProbeOptions): ProbeResult {
     const keepsSpace = /pre|break-spaces/.test(whiteSpace) && whiteSpace !== 'pre-line';
     const keepsBreak = /pre|break-spaces/.test(whiteSpace);
     let text = '';
+    /** The end of the last character that takes up space. */
+    let lastWide = 0;
     const lines: {
       box: { left: number; top: number; right: number; bottom: number };
       start: number;
@@ -259,6 +300,7 @@ export function probe(options: ProbeOptions): ProbeResult {
         const at = text.length;
         text += char;
         if (!box) continue;
+        if (box.width > 0) lastWide = at + 1;
         const last = lines.at(-1);
         if (last && Math.abs(last.box.top - box.top) <= 1) {
           last.end = at + 1;
@@ -272,11 +314,14 @@ export function probe(options: ProbeOptions): ProbeResult {
     }
     const trimmed = text.trimEnd();
     if (trimmed === '' || lines.length === 0) return;
+    const shortener = ellipsisOwner(element);
+    const cutAt = shortener ? endInWebKit(run, lines, lastWide) : undefined;
     const drawn = lines.filter((line) => line.start < trimmed.length);
     // Spaces between lines belong to the line before.
     drawn.forEach((line, index) => {
       line.end = drawn[index + 1]?.start ?? trimmed.length;
     });
+    for (const line of drawn) useFirstFont(element, line, trimmed);
     const box = {
       left: Math.min(...drawn.map((line) => line.box.left)),
       top: Math.min(...drawn.map((line) => line.box.top)),
@@ -337,18 +382,39 @@ export function probe(options: ProbeOptions): ProbeResult {
       ...(panel && { panel }),
       style,
     };
-    const shortener = ellipsisOwner(element);
     if (shortener) {
       // An ellipsis stands inside the padding, so the content box is what limits the text.
       const { inner, selector } = containerOf(shortener, getComputedStyle(shortener));
       const area = { from: inner.x, to: round(inner.x + inner.width), selector };
       if (entry.clipX && entry.box.x + entry.box.width > area.to + 0.5) entry.clipX = area;
       if (entry.clipX && entry.box.x < area.from - 0.5) entry.clipX = area;
-      const visibleEnd = endOfVisible(entry, run, text);
+      const visibleEnd = cutAt ?? endOfVisible(entry, run, text);
       if (visibleEnd < trimmed.length) entry.visibleEnd = visibleEnd;
     }
     texts.push(entry);
     nodes.push(run[0]!);
+  }
+
+  /**
+   * WebKit gives no width to the characters after an ellipsis, but it knows the width of the whole
+   * text. Makes the last line as wide as the text is, and returns where the visible part ends.
+   */
+  function endInWebKit(
+    run: Text[],
+    lines: { box: { left: number; top: number; right: number }; end: number }[],
+    lastWide: number,
+  ): number | undefined {
+    const line = lines.at(-1)!;
+    range.setStart(run[0]!, 0);
+    range.setEnd(run.at(-1)!, run.at(-1)!.data.length);
+    const whole = [...range.getClientRects()].filter((r) => Math.abs(r.top - line.box.top) <= 1);
+    const left = Math.min(...whole.map((rect) => rect.left));
+    const right = Math.max(...whole.map((rect) => rect.right));
+    const wider = Math.max(line.box.left - left, right - line.box.right) > 1;
+    if (!wider || lastWide >= line.end) return undefined;
+    line.box.left = Math.min(line.box.left, left);
+    line.box.right = Math.max(line.box.right, right);
+    return lastWide;
   }
 
   /** How many characters fit before the ellipsis. */

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { FailureClass, Finding } from '@akshar/capture/schema';
-import { evaluate, formatEvaluation, type Plant } from '../src/eval';
+import { evaluate, findingsIn, formatEvaluation, type Plant } from '../src/eval';
 
 const run = {
   routes: [
@@ -84,4 +84,13 @@ test('bugs that this run cannot show are listed with the reason, not counted', (
     'its class has no checker yet',
   ]);
   expect(formatEvaluation(result)).toContain('| all | 0 | 0 | 0 | – | – |');
+});
+
+test('every browser is scored on its own', () => {
+  const place = (screen: string) => ({ screen }) as Finding['occurrences'][number];
+  const screens = ['chromium', 'webkit'].map((engine) => ({ id: engine, engine }));
+  const both = finding({ id: 'both', occurrences: [place('chromium'), place('webkit')] });
+  const one = finding({ id: 'one', occurrences: [place('chromium')] });
+  const seen = findingsIn('webkit', { screens } as never, [both, one]);
+  expect(seen).toEqual([{ ...both, occurrences: [place('webkit')] }]);
 });

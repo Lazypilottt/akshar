@@ -3,17 +3,13 @@
  * a script's letters, and the reach of these letters in their own font. The truth comes from
  * pixels: the same page is drawn without the cut, and the ink outside each box is measured.
  *
- *   pnpm exec tsx scripts/measure-clipping.ts
+ *   pnpm exec tsx scripts/measure-clipping.ts [chromium|firefox|webkit]
  */
-import { mkdtemp, readdir, readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
 import sharp from 'sharp';
-import { inPage, notoFonts, prepareFontProfile, probe, usedFonts } from '@akshar/capture';
-import { SCHEMA_VERSION, type Capture } from '@akshar/capture/schema';
 import { INK, LANGUAGES } from '@akshar/script';
-import { FontShelf } from '../packages/checkers/src/typeset';
+import { browser, engine, openPage, shelf } from './bench';
 import { root } from './lib';
 
 const TEXTS = 60;
@@ -22,13 +18,6 @@ const SCALE = 3;
 const GAP = 100;
 /** A cut that a reader can see, in pixels. */
 const VISIBLE = 1;
-
-const folder = await notoFonts(['noto']);
-const work = await mkdtemp(join(tmpdir(), 'akshar-measure-'));
-const env = await prepareFontProfile('noto', folder, work);
-const browser = await chromium.launch({ env: { ...process.env, ...env } as never });
-const files = await readdir(folder);
-const shelf = new FontShelf(folder, Object.fromEntries(files.map((f) => [f.slice(0, -4), f])));
 
 interface Sample {
   truth: number;
@@ -49,28 +38,9 @@ async function samplesOf(language: (typeof LANGUAGES)[number]): Promise<Sample[]
     const css = `font-size:${size}px;line-height:${lineHeight};margin:${GAP}px`;
     return `<p style="${css}">${text}</p>`;
   });
-  const page = await browser.newPage({
-    viewport: { width: 700, height: 800 },
-    deviceScaleFactor: SCALE,
+  const { page, capture } = await openPage(language, {
+    ...{ width: 700, scale: SCALE, css: '', body: boxes.join('') },
   });
-  await page.setContent(`<!doctype html><html lang="${language.code}" dir="${language.direction}">
-    <style>body { margin: 0; font-family: 'Noto Sans', sans-serif; background: #fff; color: #000 }
-      p { overflow: hidden; white-space: nowrap }</style>${boxes.join('')}</html>`);
-  await page.evaluate(() => document.fonts.ready);
-  const found = (await page.evaluate(
-    inPage(probe, { keyAttribute: null, stableAttributes: [] }),
-  )) as ReturnType<typeof probe>;
-  const session = await page.context().newCDPSession(page);
-  await session.send('DOM.enable');
-  await session.send('CSS.enable');
-  const fonts = await usedFonts(session, found.texts.length);
-  const capture: Capture = {
-    ...{ schemaVersion: SCHEMA_VERSION, screen: language.code, title: '', lang: language.code },
-    ...{ dir: found.dir, width: found.width, height: found.height, fontFaces: [] },
-    texts: found.texts.map((text, index) => ({ ...text, fonts: fonts[index]! })),
-  };
-  await shelf.prepare(capture);
-
   await page.addStyleTag({ content: 'p { overflow: visible !important }' });
   const { data, info } = await sharp(await page.screenshot({ fullPage: true }))
     .greyscale()
@@ -99,7 +69,7 @@ async function samplesOf(language: (typeof LANGUAGES)[number]): Promise<Sample[]
     return {
       truth: Math.max(stickingOut(clipY!.from, -1), stickingOut(clipY!.to, 1)),
       usual: cut({ above: above * style.fontSize, below: below * style.fontSize }),
-      measured: cut(shelf.typeset(text, capture).reach()[0]!),
+      measured: cut(shelf.typeset(text, capture, engine).reach()[0]!),
     };
   });
 }

@@ -60,6 +60,16 @@
   padding: var(--space-3) var(--space-4);
 }
 
+.differ {
+  padding: 0 var(--space-4) var(--space-2);
+  color: var(--text-muted);
+}
+
+.some {
+  display: block;
+  margin-top: var(--space-1);
+}
+
 .canvas {
   position: relative;
   flex: 1;
