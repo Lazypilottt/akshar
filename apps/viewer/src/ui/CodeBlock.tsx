@@ -18,7 +18,7 @@ export function CodeBlock({
   return (
     <div className={styles.block}>
       <pre className={styles.code}>
-        <code>{code}</code>
+        <code translate="no">{code}</code>
       </pre>
       <IconButton
         size="sm"

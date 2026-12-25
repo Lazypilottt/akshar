@@ -139,12 +139,13 @@ export function createProgram(): Command {
       const counts = SEVERITIES.map(
         (severity) => `${findings.filter((item) => item.severity === severity).length} ${severity}`,
       );
-      console.log(`${findings.length} findings: ${counts.join(', ')}`);
+      const total = findings.length === 1 ? '1 finding' : `${findings.length} findings`;
+      console.log(findings.length > 0 ? `${total}: ${counts.join(', ')}` : total);
       if (inCode.length > 0) {
         console.log(`${inCode.length} more in the code, which no screen of this run shows`);
       }
       const { css } = await suggestCss(folder, note);
-      console.log(`${css.length} of them can be fixed in the style sheet`);
+      if (css.length > 0) console.log(`${css.length} can be fixed in the style sheet`);
       await buildReport(folder, join(config.out, 'report'));
       console.log(`Report: ${config.out}/report`);
       if (failed.length > 0) process.exitCode = 1;

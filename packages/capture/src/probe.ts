@@ -44,8 +44,9 @@ export function probe(options: ProbeOptions): ProbeResult {
   function findSelector(element: Element): string {
     const scope = scopeOf(element);
     const host = scope instanceof ShadowRoot ? `${selectorOf(scope.host)} >>> ` : '';
-    // Generated ids such as :r1: or radix-12 change from one build to the next.
-    if (/^[a-z][a-z_-]*$/i.test(element.id) && only(scope, `#${element.id}`)) {
+    // Generated ids such as radix-12, and :r1: or _r_h_ by React, change from build to build.
+    const lasts = /^[a-z][a-z_-]*$/i.test(element.id) && !/_r_[a-z]+_/i.test(element.id);
+    if (lasts && only(scope, `#${element.id}`)) {
       return `${host}#${element.id}`;
     }
     for (const name of options.stableAttributes) {
@@ -104,6 +105,27 @@ export function probe(options: ProbeOptions): ProbeResult {
       .map(([name, value]) => [name, round(parseFloat(value!))]);
     return fixed.length > 0 ? { fixed: Object.fromEntries(fixed) } : {};
   }
+  const scrolls = (element: Element, style: CSSStyleDeclaration, axis: 'X' | 'Y') =>
+    /auto|scroll/.test(style[`overflow${axis}`]) &&
+    (axis === 'X'
+      ? element.scrollWidth > element.clientWidth
+      : element.scrollHeight > element.clientHeight);
+  /** What a reader can scroll to. Text in it runs over nothing, wherever it is right now. */
+  function scrollArea(element: Element, style: CSSStyleDeclaration, outer: DOMRect) {
+    const area = { left: outer.left, top: outer.top, width: outer.width, height: outer.height };
+    if (scrolls(element, style, 'X')) {
+      // From right to left, scrolling begins at the right and goes below zero.
+      const hidden = element.scrollWidth - element.clientWidth;
+      const start = style.direction === 'rtl' ? hidden : 0;
+      area.left += element.clientLeft - element.scrollLeft - start;
+      area.width = element.scrollWidth;
+    }
+    if (scrolls(element, style, 'Y')) {
+      area.top += element.clientTop - element.scrollTop;
+      area.height = element.scrollHeight;
+    }
+    return area;
+  }
   function containerOf(element: Element, style: CSSStyleDeclaration): Container {
     const outer = element.getBoundingClientRect();
     const inset = (side: 'Left' | 'Right' | 'Top' | 'Bottom') =>
@@ -115,12 +137,27 @@ export function probe(options: ProbeOptions): ProbeResult {
       height: Math.max(0, outer.height - inset('Top') - inset('Bottom')),
     };
     return {
-      box: pageRect(outer),
+      box: pageRect(scrollArea(element, style, outer)),
       inner: pageRect(inner),
       selector: selectorOf(element),
       ...fixedSize(element, style),
     };
   }
+  /**
+   * A box that sticks inside a scroll container and fills it is a window: while the reader scrolls,
+   * a script moves what is in it. Long lists and large canvases are often made like this.
+   */
+  function isWindow(element: Element, style: CSSStyleDeclaration, axis: 'X' | 'Y') {
+    if (style.position !== 'sticky') return false;
+    let outer = parentOf(element);
+    while (outer && !scrolls(outer, getComputedStyle(outer), axis)) outer = parentOf(outer);
+    if (!outer) return false;
+    const { width, height } = element.getBoundingClientRect();
+    return axis === 'X'
+      ? Math.abs(width - outer.clientWidth) <= 1
+      : Math.abs(height - outer.clientHeight) <= 1;
+  }
+
   const boxes = new Map<Element, Box>();
   function boxOf(start: Element): Box {
     const known = boxes.get(start);
@@ -142,7 +179,14 @@ export function probe(options: ProbeOptions): ProbeResult {
       if (inline || root) continue;
       const outer = element.getBoundingClientRect();
       if (!result.frame) result.frame = containerOf(element, style);
-      if (!result.panel && painted(style)) result.panel = containerOf(element, style);
+      const scrollsX = scrolls(element, style, 'X');
+      const scrollsY = scrolls(element, style, 'Y');
+      const windowX = isWindow(element, style, 'X');
+      const windowY = isWindow(element, style, 'Y');
+      const limits = painted(style) && !windowX && !windowY;
+      if (!result.panel && (limits || scrollsX || scrollsY)) {
+        result.panel = containerOf(element, style);
+      }
       const html = element as HTMLElement;
       const left = outer.left + element.clientLeft;
       const top = outer.top + element.clientTop;
@@ -150,10 +194,8 @@ export function probe(options: ProbeOptions): ProbeResult {
       const right = left + outer.width - (html.offsetWidth - html.clientWidth);
       const bottom = top + outer.height - (html.offsetHeight - html.clientHeight);
       // A scroll container cuts nothing off, because the reader can scroll to it.
-      const scrollsX = /auto|scroll/.test(style.overflowX) && html.scrollWidth > html.clientWidth;
-      const scrollsY = /auto|scroll/.test(style.overflowY) && html.scrollHeight > html.clientHeight;
-      if (scrollsX) openX = false;
-      if (scrollsY) openY = false;
+      if (scrollsX || windowX) openX = false;
+      if (scrollsY || windowY) openY = false;
       if (openX && style.overflowX !== 'visible') {
         const from = round(left + scrollX);
         const to = round(right + scrollX);
@@ -236,6 +278,9 @@ export function probe(options: ProbeOptions): ProbeResult {
     }
     return '';
   }
+
+  /** Names, code and quotes that stay the same in all languages. */
+  const isAsIs = (element: Element) => (element as HTMLElement).translate === false;
 
   function measure(element: Element) {
     const style = getComputedStyle(element);
@@ -400,6 +445,7 @@ export function probe(options: ProbeOptions): ProbeResult {
       tag: element.localName,
       role: roleOf(element),
       lang: langOf(element),
+      ...(isAsIs(element) && { asIs: true as const }),
       dir,
       box: pageBox,
       lines: drawn.map((line) => ({
@@ -425,7 +471,8 @@ export function probe(options: ProbeOptions): ProbeResult {
       if (visibleEnd < trimmed.length) entry.visibleEnd = visibleEnd;
     }
     texts.push(entry);
-    nodes.push(run[0]!);
+    // The browser cannot tell the font of a node that is only white space.
+    nodes.push(run.find((node) => /\S/.test(node.data)) ?? run[0]!);
   }
 
   /**
@@ -510,6 +557,7 @@ export function probe(options: ProbeOptions): ProbeResult {
       tag: input.localName,
       role: button ? 'button' : 'field',
       lang: langOf(input),
+      ...(isAsIs(input) && { asIs: true as const }),
       dir: rtl ? 'rtl' : 'ltr',
       box: pageRect(area),
       lines: [],

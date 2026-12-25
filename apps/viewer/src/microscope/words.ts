@@ -1,4 +1,5 @@
 import type { MessageKey, Translate } from '../i18n';
+import { listOf } from '../report/names';
 import { changedKeys, type Step, type Syllable } from './layout';
 
 /** Says in plain words what happens in each step. */
@@ -36,8 +37,6 @@ export interface Words {
 /** Keeps the direction of a quoted text from changing the sentence around it. */
 export const isolate = (text: string) => `\u2068${text}\u2069`;
 
-const list = (parts: string[]) => new Intl.ListFormat('en').format(parts);
-
 export function describeStep(t: Translate, syllable: Syllable, index: number): Words {
   const { steps, characters } = syllable;
   const step = steps[index]!;
@@ -66,7 +65,7 @@ export function describeStep(t: Translate, syllable: Syllable, index: number): W
     case 'combine': {
       const made = step.glyphs.find(({ key }) => changed.has(key))!;
       const parts = made.of.map((at) => showCharacter(characters[at]!.char));
-      return say('step.combine', t('step.combineText', { names: list(parts) }));
+      return say('step.combine', t('step.combineText', { names: listOf(t, parts) }));
     }
     case 'syllable':
       return isArabic
@@ -93,7 +92,7 @@ export function describeStep(t: Translate, syllable: Syllable, index: number): W
       const names = characters
         .filter(({ missing }) => missing)
         .map(({ char }) => isolate(showCharacter(char)));
-      const boxes = { names: list(names), n: names.length };
+      const boxes = { names: listOf(t, names), n: names.length };
       return say('step.place', names.length > 0 ? t('step.boxesText', boxes) : t('step.placeText'));
     }
   }
@@ -116,7 +115,7 @@ function changesOf(
     const [only] = parents;
     const heirs = made.filter(({ from }) => from.some((key) => glyph.from.includes(key)));
     if (parents.length > 1) {
-      sentences.add(t('step.join', { names: list(parents.map(nameOf)) }));
+      sentences.add(t('step.join', { names: listOf(t, parents.map(nameOf)) }));
     } else if (only) {
       sentences.add(
         heirs.length > 1

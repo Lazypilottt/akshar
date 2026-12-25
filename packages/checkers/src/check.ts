@@ -59,6 +59,10 @@ const checkersFor = (mode: Run['mode']): Partial<Record<FailureClass, Checker>> 
 /** The kinds of bugs that Akshar looks for so far. */
 export const checkedIn = (mode: Run['mode']) => Object.keys(checkersFor(mode)) as FailureClass[];
 
+/** Mistakes in the words themselves. Who quotes somebody else's words with them made no mistake. */
+const isInTheWords = ({ message: { id } }: Problem) =>
+  /^(untranslated|format)\.|^shaping\.(loose-mark|vowel|letter-forms)$|-syllable\.code$/.test(id);
+
 export function checkScreen(
   run: Pick<Run, 'viewports' | 'allowWords' | 'mode'>,
   screen: Screen,
@@ -88,7 +92,9 @@ export function checkScreen(
     wording,
     code,
   };
-  const problems = Object.values(checkersFor(run.mode)).flatMap((check) => check(input));
+  const problems = Object.values(checkersFor(run.mode))
+    .flatMap((check) => check(input))
+    .filter((problem) => !(problem.text.asIs && isInTheWords(problem)));
   if (run.mode === 'translations') return problems;
   // Nobody can read stress text, so the findings quote the text that it replaced.
   for (const { text, message } of problems) {

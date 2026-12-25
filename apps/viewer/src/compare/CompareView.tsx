@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { groupChanges } from '@akshar/checkers/changes';
-import { useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { FilterBar } from '../app/FilterBar';
 import { Page } from '../app/Page';
 import { useShortcuts } from '../app/shortcuts';
@@ -17,7 +17,8 @@ import {
   type CodeFinding,
   type Finding,
 } from '../report/model';
-import { dateOf, dayOf, findingText, languageName, routeName } from '../report/names';
+import { dateOf, dayOf, languageName, routeName } from '../report/names';
+import { Quote, sayFinding } from '../report/say';
 import { Badge, CopyField, cx, EmptyState, Segmented, SeverityMark, SplitPane } from '../ui';
 import styles from './CompareView.module.css';
 import { Pictures } from './Pictures';
@@ -83,7 +84,7 @@ export function CompareView() {
   if (!comparison) {
     return (
       <Page title={t('nav.compare')} hideTitle>
-        <EmptyState title={t('compare.none')} detail="akshar compare">
+        <EmptyState title={t('compare.none')} detail={<Quote>akshar compare</Quote>}>
           <p>{t('compare.noneText')}</p>
         </EmptyState>
       </Page>
@@ -113,7 +114,7 @@ export function CompareView() {
             }))}
         />
         <p className={styles.since}>
-          {since ? t('compare.since', { date: dateOf(since) }) : t('compare.sinceNone')}
+          {since ? t('compare.since', { date: dateOf(t, since) }) : t('compare.sinceNone')}
         </p>
       </div>
       {selected ? (
@@ -188,13 +189,13 @@ function Entry({ item, isOpen, onOpen }: { item: Item; isOpen: boolean; onOpen: 
   const t = useT();
   const { run, screen } = useReport();
   const { change, finding } = item;
-  const { title, cause, fix } = findingText(finding.message);
+  const { title, cause, fix } = sayFinding(t, finding.message);
   const where = [
     t(`kind.${finding.class}`),
-    'route' in finding && routeName(run, finding.route),
-    finding.language !== undefined && languageName(finding.language),
-    !('occurrences' in finding) && `${finding.code.file}:${finding.code.line}`,
-  ];
+    'route' in finding && <Quote>{routeName(run, finding.route)}</Quote>,
+    finding.language !== undefined && languageName(t, finding.language),
+    !('occurrences' in finding) && <Quote>{`${finding.code.file}:${finding.code.line}`}</Quote>,
+  ].filter((part) => part !== false);
   const place = 'occurrences' in finding ? finding.occurrences[0] : undefined;
   // The screens of the last run can be opened. Those of the earlier one are only here.
   const shown = place && change.status !== 'fixed' && screen.get(place.screen);
@@ -206,7 +207,14 @@ function Entry({ item, isOpen, onOpen }: { item: Item; isOpen: boolean; onOpen: 
           <span className={styles.name}>
             <span className="visually-hidden">{t(`severity.${change.severity}`)}: </span>
             {title}
-            <span className={styles.where}>{where.filter(Boolean).join(', ')}</span>
+            <span className={styles.where}>
+              {where.map((part, index) => (
+                <Fragment key={index}>
+                  {index > 0 && ', '}
+                  {part}
+                </Fragment>
+              ))}
+            </span>
           </span>
         </button>
       </h2>
@@ -227,9 +235,9 @@ function Entry({ item, isOpen, onOpen }: { item: Item; isOpen: boolean; onOpen: 
           {change.status === 'unchecked' && <p>{t('compare.uncheckedText')}</p>}
           {change.accepted && (
             <p className={styles.accepted}>
-              {t('compare.acceptedUntil', {
-                date: dayOf(change.accepted.until),
-                reason: change.accepted.reason,
+              {t.rich('compare.acceptedUntil', {
+                date: dayOf(t, change.accepted.until),
+                reason: <Quote>{change.accepted.reason}</Quote>,
               })}
             </p>
           )}

@@ -8,6 +8,8 @@
     ".": "./src/index.ts",
     "./changes": "./src/changes.ts",
     "./messages": "./src/messages/index.ts",
+    "./messages/hi": "./src/messages/hi.ts",
+    "./messages/ta": "./src/messages/ta.ts",
     "./pair": "./src/pair.ts"
   },
   "scripts": {

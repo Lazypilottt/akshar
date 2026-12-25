@@ -8,6 +8,8 @@ import styles from './CommandPalette.module.css';
 export interface CommandItem {
   id: string;
   label: string;
+  /** The language of the label, when it is not that of the viewer. */
+  lang?: string;
   group: string;
   icon?: ReactNode;
   shortcut?: string;
@@ -52,7 +54,9 @@ export function CommandPalette({
                     }}
                   >
                     {item.icon}
-                    <span className={styles.label}>{item.label}</span>
+                    <span className={styles.label} lang={item.lang}>
+                      {item.label}
+                    </span>
                     {item.shortcut && <Kbd keys={item.shortcut} />}
                   </Command.Item>
                 ))}

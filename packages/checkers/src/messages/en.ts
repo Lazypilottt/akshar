@@ -374,4 +374,7 @@ export type FindingCatalog = {
     keyof (typeof en)[Part],
     Part extends 'findings' ? FindingText : string
   >;
+} & {
+  /** The name of a language or script as it stands before a noun, where that is another word. */
+  beforeNoun?: (name: string) => string;
 };

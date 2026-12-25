@@ -300,7 +300,7 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
   }
 }
 
-/** Waits until fonts are loaded and the page has stopped changing, for at most `limit` ms. */
+/** Waits until fonts are loaded and the page is quiet, for at most `limit` ms. Says if it is. */
 async function waitForQuiet(limit: number) {
   const frame = () => new Promise((next) => requestAnimationFrame(next));
   const deadline = performance.now() + limit;
@@ -318,8 +318,38 @@ async function waitForQuiet(limit: number) {
     await frame();
   } while (performance.now() - changed < 100 && performance.now() < deadline);
   observer.disconnect();
+  return performance.now() - changed >= 100;
 }
-const settle = (page: Page) => page.evaluate(inPage(waitForQuiet, 5000));
+const settle = (page: Page) => page.evaluate(inPage(waitForQuiet, 5000)) as Promise<boolean>;
+
+/** Notes from now on whether the page changes. */
+function watchChanges() {
+  const page = window as { __aksharChanged?: () => boolean };
+  // For a picture Playwright hides the caret in a field, and adds a style sheet in WebKit.
+  const isOurs = ({ type, target, attributeName, addedNodes, removedNodes }: MutationRecord) =>
+    type === 'childList'
+      ? [...addedNodes, ...removedNodes].every((node) => node instanceof HTMLStyleElement)
+      : attributeName === 'style' &&
+        (target as Element).matches('input, textarea, [contenteditable]');
+  let changed = false;
+  const note = (records: MutationRecord[]) => (changed ||= !records.every(isOurs));
+  const observer = new MutationObserver(note);
+  observer.observe(document, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+  });
+  page.__aksharChanged = () => {
+    note(observer.takeRecords());
+    observer.disconnect();
+    return changed;
+  };
+}
+const hasChanged = (page: Page) =>
+  page.evaluate(() => (window as { __aksharChanged?: () => boolean }).__aksharChanged?.() ?? true);
+/** How often a screen is measured when it changes each time. */
+const MAX_LOOKS = 3;
 
 async function setLanguage(context: BrowserContext, config: ResolvedConfig, language: string) {
   const { switchLanguage: how } = config;
@@ -374,27 +404,42 @@ async function captureScreen(
       await settle(page);
     }
 
-    const found = (await page.evaluate(
-      inPage(probe, {
-        keyAttribute: config.keyAttribute ?? null,
-        stableAttributes: config.keyAttribute
-          ? [config.keyAttribute, ...config.stableAttributes]
-          : config.stableAttributes,
-      }),
-    )) as ReturnType<typeof probe>;
-
-    let fonts: Capture['texts'][number]['fonts'][] = [];
-    if (screen.engine === 'chromium') {
-      const session = await context.newCDPSession(page);
-      await session.send('DOM.enable');
-      await session.send('CSS.enable');
-      fonts = await usedFonts(session, found.texts.length);
-      await session.detach();
+    const measure = async () => {
+      await page.evaluate(inPage(watchChanges, null));
+      return (await page.evaluate(
+        inPage(probe, {
+          keyAttribute: config.keyAttribute ?? null,
+          stableAttributes: config.keyAttribute
+            ? [config.keyAttribute, ...config.stableAttributes]
+            : config.stableAttributes,
+        }),
+      )) as ReturnType<typeof probe>;
+    };
+    const look = async (found: ReturnType<typeof probe>) => {
+      let fonts: Capture['texts'][number]['fonts'][] = [];
+      if (screen.engine === 'chromium') {
+        const session = await context.newCDPSession(page);
+        await session.send('DOM.enable');
+        await session.send('CSS.enable');
+        fonts = await usedFonts(session, found.texts.length);
+        await session.detach();
+      }
+      const html = await page.content();
+      const shot = { fullPage: true, animations: 'disabled', scale: 'device' } as const;
+      return { found, fonts, html, picture: await page.screenshot(shot) };
+    };
+    // What the page shows late, such as a dialog whose code had to be loaded, can appear between
+    // the measurement and the picture. Then the picture shows texts that were not measured. A page
+    // that never stops changing, such as one with a clock, is measured once.
+    let seen = await look(await measure());
+    for (let looks = 1; looks < MAX_LOOKS && (await hasChanged(page)); looks += 1) {
+      if (!(await settle(page))) break;
+      const found = await measure();
+      if (JSON.stringify(found.texts) === JSON.stringify(seen.found.texts)) break;
+      seen = await look(found);
     }
-    const html = await page.content();
-    const image = sharp(
-      await page.screenshot({ fullPage: true, animations: 'disabled', scale: 'device' }),
-    );
+    const { found, fonts, html } = seen;
+    const image = sharp(seen.picture);
     const { width, height } = await image.metadata();
     const cropped = height > MAX_IMAGE_HEIGHT;
     if (cropped) image.extract({ left: 0, top: 0, width, height: MAX_IMAGE_HEIGHT });

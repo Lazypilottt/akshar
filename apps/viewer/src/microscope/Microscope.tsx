@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useT } from '../i18n';
 import type { Finding } from '../report/model';
+import { Quote } from '../report/say';
 import { Button, cx, EmptyState, IconButton, Segmented, Skeleton } from '../ui';
 import { Dialog } from '../ui/Dialog';
 import { arrange, changedKeys, type Syllable } from './layout';
@@ -95,9 +96,9 @@ function Content({
     <div className={styles.content}>
       {font && (
         <p className={styles.intro}>
-          {t(isArabic ? 'micro.introJoined' : 'micro.intro', {
-            font: font.family,
-            text: isolate(finding.text),
+          {t.rich(isArabic ? 'micro.introJoined' : 'micro.intro', {
+            font: <Quote>{font.family}</Quote>,
+            text: <Quote lang={finding.language}>{isolate(finding.text)}</Quote>,
           })}
         </p>
       )}
@@ -249,7 +250,9 @@ function Steps({
             <p className={styles.rules}>
               {t('micro.rules', { n: rules.length })}{' '}
               {rules.map((rule) => (
-                <code key={rule}>{rule}</code>
+                <code key={rule} translate="no">
+                  {rule}
+                </code>
               ))}
             </p>
           )}
@@ -265,7 +268,7 @@ function Steps({
                   {showCharacter(char)}
                 </span>
                 <span>
-                  <code>{codeOf(char)}</code>
+                  <code translate="no">{codeOf(char)}</code>
                   <span className={styles.role}>
                     {t(`role.${role}`)}
                     {missing && `, ${t('micro.missing')}`}

@@ -21,10 +21,10 @@ export function CopyField({
     <span className={styles.field}>
       {href ? (
         <a href={href} target="_blank" rel="noreferrer">
-          <code>{text}</code>
+          <code translate="no">{text}</code>
         </a>
       ) : (
-        <code>{text}</code>
+        <code translate="no">{text}</code>
       )}
       <IconButton size="sm" label={label} onClick={() => void copy(text, copied)}>
         <Copy />

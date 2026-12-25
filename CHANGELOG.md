@@ -23,6 +23,15 @@
 - The width of the boxes for missing letters is no longer reported as text that is too wide.
 - The advised line height was too small for Telugu, Tamil, Malayalam and Kannada. It is now measured
   on both sides of the line.
+- The report can be read in Hindi and Tamil. The translations are drafts that nobody has checked yet.
+- What a page shows late, such as a dialog whose code is loaded first, could be in the picture and
+  not in the measurements. Akshar now measures again when the page changed before the picture.
+- Text marked with `translate="no"` is no longer checked for its language and spelling.
+- Text in a box that scrolls is no longer reported as outside the box around it.
+- A name in `allowWords` that begins like a shorter one is now recognised.
+- Ids that React 19 makes up are no longer part of what identifies a finding.
+- A page with a text that begins with a separate space, as React can make it, could not be captured.
+- The handle between the two pictures in Compare was an empty box on systems without its arrow.
 - A run that cannot start, for example without a browser, leaves the folder of the last run alone.
 
 The format of captures is now 1.2. Runs of older versions can still be opened.

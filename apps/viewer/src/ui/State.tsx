@@ -6,7 +6,7 @@ interface StateProps {
   title: string;
   children?: ReactNode;
   /** A command to run or the technical message, shown in a monospaced block. */
-  detail?: string;
+  detail?: ReactNode;
   action?: ReactNode;
 }
 

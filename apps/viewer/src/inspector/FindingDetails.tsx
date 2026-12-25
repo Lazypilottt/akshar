@@ -4,7 +4,8 @@ import { Microscope } from 'lucide-react';
 import { useT } from '../i18n';
 import { CloseUp, CloseUpSkeleton } from '../report/CloseUp';
 import type { Finding, Occurrence, Rect, Report, Screen } from '../report/model';
-import { findingText, languageName, reasonText, variantLabel } from '../report/names';
+import { languageName, variantLabel } from '../report/names';
+import { sayFinding, sayReason } from '../report/say';
 import { Badge, Button, CodeBlock, CopyField } from '../ui';
 import styles from './FindingDetails.module.css';
 import { Shorter } from './Shorter';
@@ -36,7 +37,7 @@ export function FindingDetails({
   onMicroscope: () => void;
 }) {
   const t = useT();
-  const { cause, fix } = findingText(place?.message ?? finding.message);
+  const { cause, fix } = sayFinding(t, place?.message ?? finding.message);
   const css = report.css.get(finding.id);
   const shorter = report.shorter.get(finding.id);
   const others = [...new Set(finding.occurrences.map((item) => item.screen))]
@@ -62,7 +63,7 @@ export function FindingDetails({
               copied={t('fix.copied')}
             />
             {css.reasons.map((reason) => (
-              <p key={reason.id}>{reasonText(reason)}</p>
+              <p key={reason.id}>{sayReason(t, reason)}</p>
             ))}
           </div>
         )}
@@ -72,7 +73,7 @@ export function FindingDetails({
           {source === 'loading' && (
             <figure data-pending>
               <CloseUpSkeleton area={place.area} />
-              <figcaption>{languageName(report.run.sourceLanguage)}</figcaption>
+              <figcaption>{languageName(t, report.run.sourceLanguage)}</figcaption>
             </figure>
           )}
           {source && source !== 'loading' && (
@@ -82,7 +83,7 @@ export function FindingDetails({
                 area={source.area}
                 label={t('inspect.closeUpText', { text: finding.sourceText ?? '' })}
               />
-              <figcaption>{languageName(source.screen.language)}</figcaption>
+              <figcaption>{languageName(t, source.screen.language)}</figcaption>
             </figure>
           )}
           <figure>
@@ -92,7 +93,7 @@ export function FindingDetails({
               tone={place.severity}
               label={t('inspect.closeUpText', { text: finding.text })}
             />
-            <figcaption>{languageName(screen.language)}</figcaption>
+            <figcaption>{languageName(t, screen.language)}</figcaption>
           </figure>
         </div>
       )}
@@ -105,20 +106,24 @@ export function FindingDetails({
       {shorter && <Shorter fix={shorter} report={report} />}
       <dl className={styles.facts}>
         <dt>{t(report.run.mode === 'pseudo' ? 'inspect.stressText' : 'inspect.text')}</dt>
-        <dd lang={finding.language}>{finding.text}</dd>
+        <dd lang={finding.language} translate="no">
+          {finding.text}
+        </dd>
         {finding.sourceText !== undefined && (
           <>
             <dt>
-              {t('inspect.sourceText', { language: languageName(report.run.sourceLanguage) })}
+              {t('inspect.sourceText', { language: languageName(t, report.run.sourceLanguage) })}
             </dt>
-            <dd lang={report.run.sourceLanguage}>{finding.sourceText}</dd>
+            <dd lang={report.run.sourceLanguage} translate="no">
+              {finding.sourceText}
+            </dd>
           </>
         )}
         {finding.key !== undefined && (
           <>
             <dt>{t('inspect.key')}</dt>
             <dd>
-              <code>{finding.key}</code>
+              <code translate="no">{finding.key}</code>
             </dd>
           </>
         )}

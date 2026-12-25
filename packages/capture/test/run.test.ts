@@ -12,6 +12,10 @@ import * as schema from '../src/schema';
 import { readRun, readRunMessages } from '../src/store';
 
 const GREETING: Record<string, string> = { en: 'Hello', hi: 'नमस्ते', ur: 'سلام' };
+/** Shows a text at the worst moment: a picture of the whole page makes the window taller. */
+const LATE = `<div style="height:2000px"></div><script>
+  addEventListener('resize', () => document.body.append('Late'), { once: true });
+</script>`;
 let server: Server;
 let folder: string;
 let baseURL: string;
@@ -27,7 +31,8 @@ beforeAll(async () => {
     response.end(`<!doctype html><html lang="${lang}" dir="${lang === 'ur' ? 'rtl' : 'ltr'}">
       <title>${url.pathname}</title><h1 data-key="greeting">${GREETING[lang]}</h1>
       <p id="clock"></p><button onclick="document.body.append('Menu')">Open</button>
-      <script>clock.textContent = new Date().toISOString()</script></html>`);
+      <script>clock.textContent = new Date().toISOString()</script>
+      ${url.pathname === '/late' ? LATE : ''}</html>`);
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   baseURL = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -117,6 +122,18 @@ describe('a run', () => {
       expect(capture.texts.some((text) => text.text === 'Menu')).toBe(screen.route === 'menu.open');
       expect(capture.texts.map((text) => text.text)).toContain('2026-12-24T04:30:00.000Z');
     }
+  });
+
+  test('measures what the picture shows, also when it comes late', async () => {
+    const run = await captureRun(config('late', { routes: ['/late', '/'], languages: ['hi'] }));
+    const texts = async (route: string) => {
+      const file = join(folder, `late/run/captures/${route}--hi--phone--chromium--noto.json`);
+      const capture = schema.capture.parse(JSON.parse(await readFile(file, 'utf8')));
+      return capture.texts.map((text) => text.text);
+    };
+    expect(run.screens.every((screen) => screen.status === 'ok')).toBe(true);
+    expect(await texts('late')).toContain('Late');
+    expect(await texts('home')).not.toContain('Late');
   });
 
   test('keeps a copy of the translations, also of nested ones', async () => {

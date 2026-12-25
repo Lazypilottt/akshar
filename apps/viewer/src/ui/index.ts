@@ -4,6 +4,7 @@ export { Chip } from './Chip';
 export { CodeBlock } from './CodeBlock';
 export { CopyField } from './CopyField';
 export { Kbd } from './Kbd';
+export { ChoiceMenu, type MenuChoice } from './Menu';
 export { Popover } from './Popover';
 export { Preview } from './Preview';
 export { SearchField } from './SearchField';

@@ -141,6 +141,16 @@ export const CompareBrowsersFailed = browsers('/screen/home/ta?show=browsers', (
   },
   findings,
 ]);
+/** The viewer itself in its other languages. */
+const inHindi = (story: StoryObj): StoryObj => ({ ...story, globals: { language: 'hi' } });
+const inTamil = (story: StoryObj): StoryObj => ({ ...story, globals: { language: 'ta' } });
+export const WallInHindi = inHindi(Wall);
+export const WallInTamil = inTamil(Wall);
+export const FindingsInHindi = inHindi(FindingsTable);
+export const FindingsInTamil = inTamil(FindingsTable);
+export const InspectorInHindi = inHindi(InspectorSuggestions);
+export const InspectorInTamil = inTamil(Inspector);
+
 export const InspectorSource = sample('/screen/cart/en');
 export const InspectorFailedScreen = sample('/screen/home/ta', failSome);
 export const InspectorUnknownScreen = sample('/screen/nowhere/ta');
@@ -212,3 +222,5 @@ export const CompareRunsFirst = compared(
   false,
 );
 export const CompareRunsNone = sample('/compare');
+export const CompareRunsInHindi = inHindi(CompareRuns);
+export const CompareRunsInTamil = inTamil(CompareRuns);

@@ -708,6 +708,46 @@ Akshar took them for separate lines. Both are fixed and have tests.
 **Not tested.** A real phone. The table of Android versions comes from the source code of Android, not
 from phones.
 
+## 21. The report in Hindi and Tamil
+
+**What was built.** The report can be read in English, Hindi and Tamil, with a language button, entries in
+the command palette, and the choice remembered. Findings, causes, fixes and the steps of the microscope
+are translated too. Akshar also checks its own report in both languages, in CI as well, and fails on any
+finding. Pictures are in [docs/screenshots/languages](docs/screenshots/languages).
+
+**How to try it.** `pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build && pnpm sample-report`,
+then `pnpm serve apps/viewer/.akshar/report` for the report and `pnpm test:self` for the check. The check
+takes about three minutes.
+
+**What I chose.**
+
+- The report starts in English, also in a browser that is set to Hindi, until fluent readers have checked
+  the translations.
+- Only the chosen language is loaded, so the first page stays at 164 kB of 200 kB.
+- Texts that the report quotes from the checked app are marked with `translate="no"`. Akshar leaves the
+  words in such texts alone, and still checks that they fit and have a font.
+
+**What was tested.**
+
+- `pnpm test:self`: 40 pages and dialogs in three sizes, no finding in Chromium, Firefox and WebKit. With
+  a long Tamil text put back on purpose, it fails and names the place.
+- Every message exists in all three languages, with the same placeholders and only letters of its script.
+- The language button by mouse and keyboard, the palette, a language file that does not load, and axe
+  with the menu open. 171 browser tests of the report and its stories pass.
+- The demo shop again, because the way pages are measured changed: 108 of 108 planted bugs, and 46 of 46
+  with stress text, with no false alarm. This was in Chromium only.
+- Lighthouse: 100, 100 and 100 on a desktop, 98, 100 and 100 on a phone.
+
+**What went wrong.** The first check of the report found nothing in the dialogs. They were in the
+pictures, but not in the measurements: their code is loaded late, and Akshar had already measured. I only
+saw it because a Tamil text was cut off in a picture and had no finding. The check had passed without
+looking. It now measures again when a page changed before its picture. The other mistakes that the check
+found in Akshar are in the [changelog](CHANGELOG.md). One was in the report itself: that Tamil text, which
+is shorter now.
+
+**Not tested.** No fluent reader has read the Hindi and Tamil texts. The job in CI has not run yet, because
+nothing has been pushed.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
@@ -719,7 +759,11 @@ from phones.
    and the picture of that language's planted bugs. Then set the status in `reviews.json`.
    Name a reader only if they agree. Ask the same readers to read the file of their script in
    `packages/script/test/syllables`, and note it in the table in part 9.
-4. Try `akshar fix` with a real model. This needs an API key of the Claude API and costs a little
+4. Ask one fluent reader each for Hindi and Tamil to read the report in their language, or the files
+   `apps/viewer/src/i18n/<hi or ta>.ts` and `packages/checkers/src/messages/<hi or ta>.ts`. The pictures
+   are in [docs/screenshots/languages](docs/screenshots/languages). After that, the note "A draft" at the
+   top of the files can go, and the report could follow the language of the browser.
+5. Try `akshar fix` with a real model. This needs an API key of the Claude API and costs a little
    money: at most 60 short requests for the demo shop. In the folder of the repository, run
    `pnpm akshar run -c apps/bugbazaar/akshar.config.ts`, then set `ANTHROPIC_API_KEY` and
    `AKSHAR_MODEL` (the name of a model) in the environment and run
@@ -727,7 +771,7 @@ from phones.
    report and to send you the file from "Download the patch". Then
    `pnpm exec tsx scripts/accepted-fixes.ts apps/bugbazaar/.akshar/run <files>` prints the table for
    [docs/accuracy.md](docs/accuracy.md).
-5. Run `pnpm test:speed` on a laptop with a graphics card. It prints the frame rate of the wall for
+6. Run `pnpm test:speed` on a laptop with a graphics card. It prints the frame rate of the wall for
    PixiJS and for the page. If both reach 60, PixiJS could go, which would make the code simpler.
 
 ## Blocked
@@ -739,3 +783,5 @@ Nothing.
 - Assamese and Bengali share a script. Bengali text on an Assamese screen could be recognised
   by the letter র, which Assamese writes as ৰ.
 - Report a page whose `lang` attribute does not match its text.
+- Check letters that the style sheet adds with `::before` and `::after`. Akshar does not see them now.
+- The other nine languages for the report.

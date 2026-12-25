@@ -10,6 +10,8 @@ export const en = {
   'nav.inspector': 'Inspector',
   'theme.toDark': 'Use the dark theme',
   'theme.toLight': 'Use the light theme',
+  'language.label': 'Language of this page',
+  'language.failed': 'The language did not load. Try again.',
   'palette.open': 'Search and commands',
   'palette.title': 'Command palette',
   'palette.placeholder': 'Type a command or a view',

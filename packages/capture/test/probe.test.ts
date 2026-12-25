@@ -1,5 +1,6 @@
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+import { usedFonts } from '../src/fonts';
 import { inPage, probe } from '../src/probe';
 
 let browser: Browser;
@@ -34,10 +35,24 @@ test('reads visible text once, with white space the way it is drawn', async () =
   expect(texts.map((text) => text.role)).toEqual(['heading', 'text', 'text', 'text']);
 });
 
+test('the font is known when a sentence begins with a blank of its own', async () => {
+  // React makes two pieces of text from <b>…</b>{' '}{text}.
+  const add = `const p = document.querySelector('p');
+    p.append(' ', 'सिर्फ़ कोड में');`;
+  const { texts } = await measure(`<p><b>तीन</b></p><script>${add}</script>`);
+  expect(texts.map((text) => text.text)).toEqual(['तीन', 'सिर्फ़ कोड में']);
+  const session = await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  const fonts = await usedFonts(session, texts.length);
+  expect(fonts.map((used) => used.length > 0)).toEqual([true, true]);
+});
+
 test('selectors use ids and stable attributes, and find exactly one element', async () => {
   const { texts } = await measure(`
     <main id="main"><p>a</p><p>b</p></main>
     <div id=":r1:"><i data-testid="total">c</i></div>
+    <div id="radix-_r_h_"><b>f</b></div>
     <ul><li><i data-key="remove">d</i></li><li><i data-key="remove">e</i></li></ul>`);
   const found: Record<string, string> = {};
   for (const { text, selector } of texts) {
@@ -48,6 +63,7 @@ test('selectors use ids and stable attributes, and find exactly one element', as
     a: '#main > p:nth-of-type(1)',
     b: '#main > p:nth-of-type(2)',
     c: '[data-testid="total"]',
+    f: 'body > div:nth-of-type(2) > b',
     d: 'body > ul > li:nth-of-type(1) [data-key="remove"]',
     e: 'body > ul > li:nth-of-type(2) [data-key="remove"]',
   });
@@ -75,6 +91,40 @@ test('finds the tightest area that cuts text off, per axis', async () => {
   expect(cut!.panel!.selector).toBe('#outer');
   expect(scrolls!.clipX).toBeUndefined();
   expect(free!.clipX).toBeUndefined();
+});
+
+test('a window that a script moves over a large area cuts nothing off', async () => {
+  const inside = (style: string) => `
+    <div style="overflow:auto;width:100px;height:60px">
+      <div style="width:900px;height:900px">
+        <div style="overflow:clip;top:0;left:0;height:60px;${style}">
+          <p style="margin:0;white-space:nowrap">लंबा नाम वाला बटन</p>
+        </div>
+      </div>
+    </div>`;
+  const { texts } = await measure(
+    inside('position:sticky;width:100px') +
+      inside('position:sticky;width:50px') +
+      inside('width:100px'),
+  );
+  expect(texts.map(({ clipX }) => clipX && clipX.to - clipX.from)).toEqual([undefined, 50, 100]);
+});
+
+test('text that has to be scrolled to is still inside its box', async () => {
+  const list = (dir: string) => `
+    <div dir="${dir}" style="overflow:auto;width:100px;height:60px;border:1px solid">
+      <p style="margin:0;white-space:nowrap">लंबा नाम वाला बटन</p><p>एक</p><p>दो</p><p>तीन</p>
+    </div>`;
+  const { texts } = await measure(
+    `<div style="background:#eee">${list('ltr')}${list('rtl')}</div>`,
+  );
+  expect(texts).toHaveLength(8);
+  for (const { text, box, panel } of texts) {
+    expect(panel!.box.x, text).toBeLessThanOrEqual(box.x);
+    expect(panel!.box.x + panel!.box.width, text).toBeGreaterThanOrEqual(box.x + box.width - 1);
+    expect(panel!.box.y + panel!.box.height, text).toBeGreaterThanOrEqual(box.y + box.height);
+    expect(panel!.inner.height).toBe(60);
+  }
 });
 
 test('tells sizes in pixels from those that depend on the page', async () => {

@@ -1,3 +1,4 @@
+import { MoveHorizontal } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useT } from '../i18n';
 import { useReportSource } from '../report/context';
@@ -71,7 +72,9 @@ export function Slider({ before, after }: { before: Side | undefined; after: Sid
               onChange={(event) => setAt(Number(event.currentTarget.value))}
             />
             <span aria-hidden="true" className={styles.line}>
-              <span className={styles.knob} />
+              <span className={styles.knob}>
+                <MoveHorizontal />
+              </span>
             </span>
           </>
         )}

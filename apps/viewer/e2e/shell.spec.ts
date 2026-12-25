@@ -57,6 +57,57 @@ test('remembers the theme', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test('is English until somebody chooses another language, and remembers the choice', async ({
+  browser,
+}) => {
+  // A browser set to Hindi does not decide. The page has to say what language it is in.
+  const context = await browser.newContext({ locale: 'hi-IN' });
+  const page = await context.newPage();
+  const loaded: string[] = [];
+  page.on('request', (request) => loaded.push(new URL(request.url()).pathname));
+  await open(page);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  expect(loaded.filter((path) => /\/(hi|ta)-/.test(path))).toEqual([]);
+
+  await page.getByRole('button', { name: 'Language of this page' }).click();
+  await expect(page.getByRole('menuitemradio', { name: 'English' })).toBeChecked();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+  await page.getByRole('menuitemradio', { name: 'தமிழ்' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
+  await expect(page.getByRole('button', { name: 'இந்தப் பக்கத்தின் மொழி' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('அறிக்கை எதுவும் ஏற்றப்படவில்லை');
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'சிக்கல்கள்' })).toBeVisible();
+  await context.close();
+});
+
+test('changes the language by keyboard, from the menu and from the palette', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Language of this page' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitemradio', { name: 'English' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+
+  // The names of the languages can be typed in Latin letters too.
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox').fill('engl');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('link', { name: 'Findings' })).toBeVisible();
+});
+
+test('stays in its language when the texts of another one do not load', async ({ page }) => {
+  await open(page);
+  await page.route(/\/hi-[^/]*\.js$/, (route) => route.abort());
+  await page.getByRole('button', { name: 'Language of this page' }).click();
+  await page.getByRole('menuitemradio', { name: 'हिन्दी' }).click();
+  await expect(page.getByText('The language did not load. Try again.')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
 test('explains an unknown address', async ({ page }) => {
   await page.goto('/#/nowhere');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('This view does not exist');

@@ -1,11 +1,10 @@
-import { en, renderMessage, renderReason } from '@akshar/checkers/messages';
 import { getLanguage } from '@akshar/script/languages';
 import type { MessageKey, Translate } from '../i18n';
 import type { ListFilter, Report, Run, Screen } from './model';
 
 /** Names of languages, screens and variants, in the language of the viewer. */
-export const languageName = (code: string): string =>
-  (en.languages as Record<string, string>)[code] ?? code;
+export const languageName = (t: Translate, code: string): string =>
+  (t.findings.languages as Record<string, string>)[code] ?? code;
 
 export const nativeName = (code: string): string =>
   code === 'en' ? 'English' : (getLanguage(code)?.nativeName ?? code);
@@ -13,18 +12,21 @@ export const nativeName = (code: string): string =>
 export const routeName = (run: Pick<Run, 'routes'>, id: string): string =>
   run.routes.find((route) => route.id === id)?.name ?? id;
 
-export const findingText = (message: Parameters<typeof renderMessage>[0]) => renderMessage(message);
-
-export const reasonText = (reason: Parameters<typeof renderReason>[0]) => renderReason(reason);
-
+/** English dates have the day before the month, as in India. */
+const datesOf = ({ locale }: Translate) => (locale === 'en' ? 'en-GB' : `${locale}-IN`);
 /** 24 December 2026 at 14:30, in the time zone of the reader. */
-export const dateOf = (time: string) =>
-  new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' }).format(
-    new Date(time),
-  );
+export const dateOf = (t: Translate, time: string) =>
+  new Intl.DateTimeFormat(datesOf(t), {
+    dateStyle: 'long',
+    timeStyle: 'short',
+    hourCycle: 'h23',
+  }).format(new Date(time));
 /** A day without a time, which is the same in every time zone. */
-export const dayOf = (day: string) =>
-  new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(day));
+export const dayOf = (t: Translate, day: string) =>
+  new Intl.DateTimeFormat(datesOf(t), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(day));
+/** One, two and three */
+export const listOf = ({ locale }: Translate, parts: string[]) =>
+  new Intl.ListFormat(locale).format(parts);
 
 const ENGINES: Record<string, string> = {
   chromium: 'Chromium',
@@ -33,8 +35,7 @@ const ENGINES: Record<string, string> = {
 };
 export const engineName = (name: string) => ENGINES[name] ?? name;
 /** Chromium and Firefox */
-export const engineNames = (names: string[]) =>
-  new Intl.ListFormat('en').format(names.map(engineName));
+export const engineNames = (t: Translate, names: string[]) => listOf(t, names.map(engineName));
 
 const FONTS: Record<string, MessageKey> = {
   noto: 'fonts.noto',
@@ -71,7 +72,7 @@ export function filterValueName(t: Translate, run: Report['run'], name: ListFilt
     case 'kind':
       return t(`${name}.${value}` as MessageKey);
     case 'language':
-      return languageName(value);
+      return languageName(t, value);
     case 'route':
       return routeName(run, value);
     case 'viewport':

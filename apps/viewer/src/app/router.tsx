@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { useT, type MessageKey } from '../i18n';
 import { useReportSource } from '../report/context';
 import { parseSearch, stringifySearch, validateSearch } from '../report/filters';
+import { Quote } from '../report/say';
 import { InspectorSkeleton } from '../inspector/InspectorSkeleton';
 import { EmptyState, ErrorState } from '../ui';
 import { WallSkeleton } from '../wall/Wall';
@@ -61,7 +62,7 @@ function WithReport({
     case 'none':
       return (
         <Page title={t(title)} hideTitle>
-          <EmptyState title={t('state.noReport')} detail="akshar run">
+          <EmptyState title={t('state.noReport')} detail={<Quote>akshar run</Quote>}>
             <p>{t('state.noReportText')}</p>
           </EmptyState>
         </Page>
@@ -80,7 +81,7 @@ function WithReport({
     case 'broken':
       return (
         <Page title={t(title)} hideTitle>
-          <ErrorState title={t('state.broken')} detail={state.detail}>
+          <ErrorState title={t('state.broken')} detail={<Quote>{state.detail}</Quote>}>
             <p>{t('state.brokenText')}</p>
           </ErrorState>
         </Page>

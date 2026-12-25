@@ -18,14 +18,8 @@ import {
   type Finding,
   type Screen,
 } from '../report/model';
-import {
-  engineName,
-  engineNames,
-  findingText,
-  languageName,
-  routeName,
-  sizeLabel,
-} from '../report/names';
+import { engineName, engineNames, languageName, routeName, sizeLabel } from '../report/names';
+import { Quote, sayFinding } from '../report/say';
 import {
   Badge,
   cx,
@@ -105,8 +99,7 @@ export function Inspector() {
     previousLanguage: () => goTo(languages[at - 1]),
   });
 
-  const names = { screen: routeName(run, route), language: languageName(language) };
-  const title = t('inspect.title', names);
+  const names = { screen: routeName(run, route), language: languageName(t, language) };
   if (!screen) {
     return (
       <Page title={t('state.noScreen')} hideTitle>
@@ -118,7 +111,7 @@ export function Inspector() {
   }
 
   return (
-    <Page title={title} hideTitle fill>
+    <Page title={t('inspect.title', names)} hideTitle fill>
       <div className={styles.bar}>
         <Link to="/" search={wallSearch(search)} className={styles.back}>
           <ArrowLeft aria-hidden="true" />
@@ -127,7 +120,7 @@ export function Inspector() {
         <div className={styles.where}>
           {/* The heading of the page says the same and takes the focus. */}
           <span className={styles.title} aria-hidden="true">
-            {title}
+            {t.rich('inspect.title', { ...names, screen: <Quote>{names.screen}</Quote> })}
           </span>
           <IconButton
             size="sm"
@@ -303,7 +296,7 @@ function Pictures({
         <ErrorState
           key={item.id}
           title={t('inspect.failedIn', { browser: engineName(item.engine) })}
-          detail={item.error ?? ''}
+          detail={<Quote>{item.error}</Quote>}
         />
       ) : (
         <Shot
@@ -369,8 +362,8 @@ function Pictures({
             onValueChange={onShow}
             segments={[
               { value: 'both', label: t('inspect.both') },
-              { value: 'target', label: languageName(screen.language) },
-              { value: 'source', label: languageName(source.language) },
+              { value: 'target', label: languageName(t, screen.language) },
+              { value: 'source', label: languageName(t, source.language) },
             ]}
           />
         )}
@@ -405,7 +398,7 @@ function Pictures({
         aria-label={t('inspect.pictures')}
       >
         {screen.status === 'failed' && !comparing ? (
-          <ErrorState title={t('inspect.failed')} detail={screen.error ?? ''} />
+          <ErrorState title={t('inspect.failed')} detail={<Quote>{screen.error}</Quote>} />
         ) : (
           <div className={cx(styles.pair, wide && styles.stacked)}>
             {comparing ? inBrowsers() : wide ? inLanguages.toReversed() : inLanguages}
@@ -456,7 +449,7 @@ function Panel({
   }, [id]);
 
   if (findings.length === 0) {
-    const language = languageName(screen.language);
+    const language = languageName(t, screen.language);
     const isSource = screen.language === report.run.sourceLanguage;
     const failed = screen.status === 'failed';
     return (
@@ -490,11 +483,11 @@ function Panel({
                   <SeverityMark tone={finding.severity} />
                   <span className={styles.name}>
                     <span className="visually-hidden">{t(`severity.${finding.severity}`)}: </span>
-                    {findingText(finding.message).title}
+                    {sayFinding(t, finding.message).title}
                     {some && (
                       <span className={styles.some}>
                         <Badge tone="accent">
-                          {t('inspect.onlyIn', { browsers: engineNames(some) })}
+                          {t('inspect.onlyIn', { browsers: engineNames(t, some) })}
                         </Badge>
                       </span>
                     )}

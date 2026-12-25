@@ -68,6 +68,9 @@ a few Playwright steps. Steps can also open a menu or a dialog before a screen i
 Storybook works in place of routes. The comments in
 [`config.ts`](packages/capture/src/config.ts) describe every setting.
 
+Names and code that stay in English go into `allowWords`. A part of the page that the app marks with
+`translate="no"`, such as a quote, may say anything, but it still has to fit and to have a font.
+
 Akshar uses Chromium unless you name other browsers:
 
 ```bash
@@ -219,6 +222,9 @@ Malayalam and Urdu.
 Filters, search and the open finding are part of the address, so you can send a link to any
 view. Everything works by keyboard; `?` lists the shortcuts.
 
+The report itself can be read in English, [Hindi and Tamil](docs/screenshots/languages). It starts in
+English, and the button beside the search changes the language.
+
 ## Accuracy
 
 The demo shop has 108 planted bugs of nine kinds that show in translations. Akshar finds all 108
@@ -234,6 +240,8 @@ same project planted these bugs and wrote the checkers, so expect worse results 
   suggestions are. The shop uses examples that were written by a machine in advance.
 - The translations of the demo shop were written by a machine. No fluent reader has checked
   them yet.
+- The Hindi and Tamil texts of the report are drafts. No fluent reader has checked them yet either.
+- Letters that a style sheet adds with `::before` or `::after` are not checked.
 - Only Chromium says which fonts of the system it used. In Firefox and WebKit, texts in such fonts
   are checked less closely.
 - The font profile for low-end Android phones shows which texts need a font of the phone. It is not a

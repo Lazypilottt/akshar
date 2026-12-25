@@ -14,8 +14,18 @@ export function shorten(text: string, limit = 60): string {
 /** Keeps Urdu that starts with a number from changing the order of the sentence around it. */
 const isolate = (text: string) => (/\p{Script=Arabic}/u.test(text) ? `\u2068${text}\u2069` : text);
 
+/** A catalogue in another language, and how to mark what comes from the app and not from Akshar. */
+export interface Rendering {
+  catalog?: FindingCatalog;
+  locale?: string;
+  quote?: (text: string, param: string) => string;
+}
+
 /** Fills values into a sentence of the catalogue. */
-function filler(params: Message['params'], catalog: FindingCatalog, locale: string) {
+function filler(
+  params: Message['params'],
+  { catalog = en, locale = 'en', quote = (text) => text }: Rendering,
+) {
   const number = new Intl.NumberFormat(locale);
   const named: Record<string, Record<string, string>> = {
     role: catalog.roles,
@@ -25,12 +35,15 @@ function filler(params: Message['params'], catalog: FindingCatalog, locale: stri
     script: catalog.scripts,
     foundScript: catalog.scripts,
   };
+  const { beforeNoun = (word) => word } = catalog;
   const value = (name: string) => {
     const param = params[name];
     if (param === undefined) return undefined;
     if (typeof param === 'number') return number.format(param);
     const short = name === 'text' || name === 'hidden' ? shorten(param) : param;
-    return named[name]?.[param] ?? isolate(short);
+    const word = named[name]?.[param];
+    if (word === undefined) return quote(isolate(short), name);
+    return name === 'role' || name === 'edge' ? word : beforeNoun(word);
   };
   return (template: string) =>
     template
@@ -43,24 +56,16 @@ function filler(params: Message['params'], catalog: FindingCatalog, locale: stri
 }
 
 /** Fills in a message of a finding in the language of the catalogue. */
-export function renderMessage(
-  { id, params }: Message,
-  catalog: FindingCatalog = en,
-  locale = 'en',
-): FindingText {
-  const text = catalog.findings[id as MessageId];
+export function renderMessage({ id, params }: Message, rendering: Rendering = {}): FindingText {
+  const text = (rendering.catalog ?? en).findings[id as MessageId];
   if (!text) throw new Error(`There is no message "${id}".`);
-  const fill = filler(params, catalog, locale);
+  const fill = filler(params, rendering);
   return { title: fill(text.title), cause: fill(text.cause), fix: fill(text.fix) };
 }
 
 /** Says why a suggested rule for the style sheet helps. */
-export function renderReason(
-  { id, params }: Message,
-  catalog: FindingCatalog = en,
-  locale = 'en',
-): string {
-  const text = catalog.css[id as ReasonId];
+export function renderReason({ id, params }: Message, rendering: Rendering = {}): string {
+  const text = (rendering.catalog ?? en).css[id as ReasonId];
   if (!text) throw new Error(`There is no reason "${id}".`);
-  return filler(params, catalog, locale)(text);
+  return filler(params, rendering)(text);
 }

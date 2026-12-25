@@ -72,7 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [stories, viewer, bugbazaar, capture, browsers]
+        part: [stories, viewer, self, bugbazaar, capture, browsers]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -93,6 +93,12 @@ jobs:
           pnpm test:viewer
           pnpm test:speed
           pnpm lighthouse
+      # Akshar checks its own report in Hindi and Tamil. Any finding fails.
+      - if: matrix.part == 'self'
+        run: |
+          pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build
+          pnpm sample-report
+          pnpm test:self
       - if: matrix.part == 'bugbazaar'
         run: |
           pnpm --filter @akshar/bugbazaar build
@@ -116,3 +122,4 @@ jobs:
           path: |
             playwright-report
             test-results
+            apps/viewer/.akshar/self/report

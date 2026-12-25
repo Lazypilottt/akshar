@@ -1,7 +1,8 @@
 import { ChevronRight } from 'lucide-react';
 import { useT } from '../i18n';
 import type { CodeFinding } from '../report/model';
-import { findingText, languageName } from '../report/names';
+import { languageName } from '../report/names';
+import { sayFinding } from '../report/say';
 import { Badge, CopyField } from '../ui';
 import styles from './InCode.module.css';
 
@@ -28,7 +29,7 @@ export function InCode({ findings, isOpen }: { findings: CodeFinding[]; isOpen: 
 
 function Item({ finding }: { finding: CodeFinding }) {
   const t = useT();
-  const { title, cause, fix } = findingText(finding.message);
+  const { title, cause, fix } = sayFinding(t, finding.message);
   const { file, line, url } = finding.code;
   return (
     <li className={styles.item}>
@@ -36,7 +37,7 @@ function Item({ finding }: { finding: CodeFinding }) {
         <Badge tone={finding.severity}>{t(`severity.${finding.severity}`)}</Badge>
         <span>
           {t(`kind.${finding.class}`)}
-          {finding.language !== undefined && `, ${languageName(finding.language)}`}
+          {finding.language !== undefined && `, ${languageName(t, finding.language)}`}
         </span>
       </p>
       <h2 className={styles.title}>{title}</h2>

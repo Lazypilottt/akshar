@@ -16,7 +16,7 @@ const NAMES: Record<string, string> = {
 /** Shows a shortcut such as "mod+k" (⌘K on a Mac, Ctrl K elsewhere) or "g w" (G, then W). */
 export function Kbd({ keys, inverse = false }: { keys: string; inverse?: boolean }) {
   return (
-    <kbd className={cx(styles.keys, inverse && styles.inverse)}>
+    <kbd className={cx(styles.keys, inverse && styles.inverse)} translate="no">
       {keys.split(/(?<=.)[+ ](?=.)/).map((key, index) => (
         <span key={index} className={styles.key}>
           {key === 'mod' ? (isMac() ? '⌘' : 'Ctrl') : (NAMES[key] ?? key.toUpperCase())}

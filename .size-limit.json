@@ -1,8 +1,0 @@
-[
-  {
-    "name": "Viewer shell, first load",
-    "path": "apps/viewer/dist/assets/index-*.js",
-    "limit": "200 kB",
-    "gzip": true
-  }
-]

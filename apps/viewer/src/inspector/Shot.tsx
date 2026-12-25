@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useT } from '../i18n';
 import { useReportSource } from '../report/context';
 import type { Finding, Occurrence, Screen } from '../report/model';
-import { engineName, findingText, languageName, nativeName } from '../report/names';
+import { engineName, languageName, nativeName } from '../report/names';
+import { findingText } from '../report/say';
 import { cx } from '../ui';
 import styles from './Shot.module.css';
 
@@ -54,7 +55,7 @@ export function Shot({
     const mark = figure.current?.querySelector('[aria-pressed="true"]');
     if (mark) showInPane(mark);
   }, [selected, screen.id]);
-  const language = languageName(screen.language);
+  const language = languageName(t, screen.language);
   const percent = (value: number, whole: number) => `${(value / whole) * 100}%`;
   return (
     <figure
@@ -92,7 +93,7 @@ export function Shot({
             type="button"
             className={cx(styles.mark, styles[place.severity], everywhere && styles.everywhere)}
             aria-pressed={finding.id === selected}
-            aria-label={`${number}. ${findingText(place.message).title}`}
+            aria-label={`${number}. ${findingText(t, place.message).title}`}
             onClick={() => onSelect(finding.id)}
             style={{
               left: percent(place.area.x, screen.width),

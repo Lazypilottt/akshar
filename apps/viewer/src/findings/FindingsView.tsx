@@ -7,8 +7,9 @@ import { useT } from '../i18n';
 import { useReport } from '../report/context';
 import { withoutFilters, type Search } from '../report/filters';
 import { filterFindings, filterInCode, variantName, type Finding } from '../report/model';
-import { findingText, languageName, routeName, variantLabel } from '../report/names';
+import { languageName, routeName, variantLabel } from '../report/names';
 import { Notices } from '../report/Notices';
+import { Quote, sayFinding } from '../report/say';
 import { Badge, Button, EmptyState } from '../ui';
 import styles from './FindingsView.module.css';
 import { InCode } from './InCode';
@@ -82,12 +83,12 @@ export function FindingsView() {
 function Row({ finding, search }: { finding: Finding; search: Search }) {
   const t = useT();
   const report = useReport();
-  const { title, cause } = findingText(finding.message);
+  const { title, cause } = sayFinding(t, finding.message);
   const screens = [...new Set(finding.occurrences.map((place) => place.screen))].map((id) =>
     report.screen.get(id)!,
   );
   const route = routeName(report.run, finding.route);
-  const language = languageName(finding.language);
+  const language = languageName(t, finding.language);
   return (
     <tr>
       <td>
@@ -104,12 +105,12 @@ function Row({ finding, search }: { finding: Finding; search: Search }) {
           <p className={styles.cause}>{cause}</p>
           {/* Takes the place of the other columns where there is no room for them. */}
           <p className={styles.meta} aria-hidden="true">
-            {route}, {language}
+            <Quote>{route}</Quote>, {language}
           </p>
         </div>
       </td>
       <td>{t(`kind.${finding.class}`)}</td>
-      <td>{route}</td>
+      <td translate="no">{route}</td>
       <td>{language}</td>
       <td className={styles.where}>
         {screens.map((screen) => variantLabel(t, report, screen)).join('; ')}

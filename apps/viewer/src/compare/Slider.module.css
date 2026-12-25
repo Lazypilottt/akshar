@@ -98,14 +98,8 @@
   border: var(--ring) solid var(--bg-raised);
   border-radius: var(--radius-full);
   background: var(--accent);
-  box-shadow: var(--shadow-2);
-}
-
-.knob::before {
-  content: '⇆';
-  font-size: var(--text-lg);
-  line-height: 1;
   color: var(--on-accent);
+  box-shadow: var(--shadow-2);
 }
 
 .range:focus-visible ~ .line .knob {

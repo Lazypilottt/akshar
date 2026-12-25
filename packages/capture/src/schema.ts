@@ -112,7 +112,7 @@ const edges = z.object({
 });
 
 const container = z.object({
-  box: rect.describe('The border box'),
+  box: rect.describe('The border box, or everything that can be scrolled to in it'),
   inner: rect.describe('The room for content: without borders and padding'),
   selector: z.string(),
   fixed: fixedSize,
@@ -143,6 +143,7 @@ export const text = z.object({
   tag: z.string(),
   role: z.enum(['heading', 'button', 'link', 'label', 'field', 'item', 'text']),
   lang: z.string(),
+  asIs: z.literal(true).optional().describe('The page marks it with translate="no"'),
   dir: z.enum(['ltr', 'rtl']),
   box: rect,
   lines: z.array(line),

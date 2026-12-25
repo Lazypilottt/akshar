@@ -115,6 +115,7 @@ export function FilterBar({
                       <Chip
                         key={value}
                         selected={(filters[name] as string[]).includes(value)}
+                        translate={name === 'route' ? 'no' : undefined}
                         onClick={() => onChange((current) => toggle(current, name, value))}
                       >
                         {filterValueName(t, run, name, value)}
@@ -144,6 +145,7 @@ export function FilterBar({
                   key={`${name} ${value}`}
                   type="button"
                   className={styles.active}
+                  translate={name === 'route' ? 'no' : undefined}
                   aria-label={t('filter.remove', { name: label })}
                   onClick={() => onChange((current) => toggle(current, name, value))}
                 >

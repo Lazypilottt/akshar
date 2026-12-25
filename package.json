@@ -29,6 +29,7 @@
     "test:stories": "playwright test --project stories",
     "test:viewer": "playwright test --project viewer",
     "test:speed": "pnpm large-report && playwright test --project speed --workers 1",
+    "test:self": "tsx scripts/self-test.ts",
     "test:bugbazaar": "playwright test --project bugbazaar"
   },
   "devDependencies": {

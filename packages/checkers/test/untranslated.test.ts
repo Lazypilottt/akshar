@@ -51,6 +51,8 @@ test('names, abbreviations, units and addresses may stay in Latin letters', asyn
   for (const text of fine) {
     expect(await ids('hi', p(text), p(text), ['BugBazaar']), text).toEqual([]);
   }
+  const command = p('अब “akshar run” चलाएँ');
+  expect(await ids('hi', command, command, ['Akshar', 'akshar run'])).toEqual([]);
 });
 
 test('an English month in a date is one finding, not two', async () => {
@@ -60,6 +62,21 @@ test('an English month in a date is one finding, not two', async () => {
 test('a part with its own language, and names of languages, are left alone', async () => {
   expect(await ids('hi', '<p>यह <i lang="en">terms of service</i> है</p>')).toEqual([]);
   expect(await ids('hi', '<ul><li>தமிழ்</li><li>English</li><li>বাংলা</li></ul>')).toEqual([]);
+});
+
+test('what the page marks as not to be translated is left alone, but still has to fit', async () => {
+  const quote = (text: string) => `<p>खोज: <q translate="no">${text}</q></p>`;
+  // Not translated, a wrong format, a mark without a letter, and a text cut inside a syllable.
+  for (const text of ['Cash on delivery', '₹145,000', 'संग्रह के िलए', 'भुगतान क्…']) {
+    expect(await ids('hi', `<p>खोज: ${text}</p>`), text).toHaveLength(1);
+    expect(await ids('hi', quote(text)), text).toEqual([]);
+  }
+  expect(await ids('hi', `<p translate="no"><b>Cash</b></p>`)).toEqual([]);
+  expect(await ids('hi', `<p translate="no"><b translate="yes">Cash</b></p>`)).toEqual([
+    'untranslated.latin serious',
+  ]);
+  const narrow = '<p translate="no" style="width:60px;overflow:hidden;white-space:nowrap">';
+  expect(await ids('hi', `${narrow}Cash on delivery</p>`)).toEqual(['overflow.cut serious']);
 });
 
 test('a page that forgot to say its language is still checked', async () => {

@@ -7,6 +7,7 @@ import {
   inEveryBrowser,
   onlyIn,
 } from '../src/report/model';
+import { createTranslate } from '../src/i18n';
 import { engineNames } from '../src/report/names';
 import { finding, report, screen } from './report';
 
@@ -116,5 +117,5 @@ test('knows which findings are not in every browser', () => {
   // A screen that failed says nothing either.
   const failed = { ...chromium!, status: 'failed' as const };
   expect(onlyIn(some, [failed, firefox!, webkit!])).toBeUndefined();
-  expect(engineNames(['firefox', 'webkit'])).toBe('Firefox and WebKit');
+  expect(engineNames(createTranslate('en'), ['firefox', 'webkit'])).toBe('Firefox and WebKit');
 });

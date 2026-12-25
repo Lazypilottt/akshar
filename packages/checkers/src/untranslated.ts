@@ -15,11 +15,10 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Class 7: text that is not translated, in the wrong script, or a mix of scripts. */
 export const untranslated: Checker = ({ capture, language, sourceOf, allowWords }) => {
-  const allowed = allowWords.length
-    ? new RegExp(
-        `(?<![\\p{L}\\p{M}])(?:${allowWords.map(escape).join('|')})(?![\\p{L}\\p{M}])`,
-        'giu',
-      )
+  // The longest first, so that "Akshar" does not take the first word of "akshar run".
+  const names = allowWords.toSorted((a, b) => b.length - a.length).map(escape);
+  const allowed = names.length
+    ? new RegExp(`(?<![\\p{L}\\p{M}])(?:${names.join('|')})(?![\\p{L}\\p{M}])`, 'giu')
     : undefined;
   // Same length, so that offsets stay right.
   const blank = (text: string) => ' '.repeat(text.length);

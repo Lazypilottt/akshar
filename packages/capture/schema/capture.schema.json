@@ -107,6 +107,11 @@
           "lang": {
             "type": "string"
           },
+          "asIs": {
+            "description": "The page marks it with translate=\"no\"",
+            "type": "boolean",
+            "const": true
+          },
           "dir": {
             "type": "string",
             "enum": [
@@ -294,7 +299,7 @@
                   "height"
                 ],
                 "additionalProperties": false,
-                "description": "The border box"
+                "description": "The border box, or everything that can be scrolled to in it"
               },
               "inner": {
                 "type": "object",
@@ -376,7 +381,7 @@
                   "height"
                 ],
                 "additionalProperties": false,
-                "description": "The border box"
+                "description": "The border box, or everything that can be scrolled to in it"
               },
               "inner": {
                 "type": "object",

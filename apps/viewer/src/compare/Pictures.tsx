@@ -35,7 +35,7 @@ export function Pictures({ finding }: { finding: Finding | CodeFinding }) {
   const id = chosen !== undefined && screens.includes(chosen) ? chosen : screens[0]!;
   const names = {
     screen: routeName(report.run, finding.route),
-    language: languageName(finding.language),
+    language: languageName(t, finding.language),
   };
   const sideOf = (from: Report | undefined, folder: string, label: string): Side | undefined => {
     const screen = from?.screen.get(id);

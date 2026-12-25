@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { SEVERITIES, stripName, thumbnailShape } from '@akshar/capture/kinds';
+import type { ReactNode } from 'react';
 import {
   memo,
   useCallback,
@@ -19,7 +20,8 @@ import { useT } from '../i18n';
 import { useReport, useReportSource } from '../report/context';
 import { variantName, type Cell, type Report, type WallRow } from '../report/model';
 import type { Search } from '../report/filters';
-import { findingText, languageName, nativeName } from '../report/names';
+import { languageName, nativeName } from '../report/names';
+import { Quote, sayFinding } from '../report/say';
 import { CloseUp } from '../report/CloseUp';
 import { cx, Preview, SeverityMark } from '../ui';
 import { Camera } from './camera';
@@ -375,7 +377,9 @@ export function Wall({
                       {nativeName(language)}
                     </span>
                     <span className={styles.english}>
-                      {language === run.sourceLanguage ? t('wall.source') : languageName(language)}
+                      {language === run.sourceLanguage
+                        ? t('wall.source')
+                        : languageName(t, language)}
                     </span>
                   </div>
                 ))}
@@ -433,7 +437,9 @@ const Row = memo(function Row({
         className={styles.caption}
         style={{ height: `${layout.captions[index]}px` }}
       >
-        <span className={styles.name}>{row.route.name}</span>
+        <span className={styles.name} translate="no">
+          {row.route.name}
+        </span>
         <span className={styles.counts}>
           {SEVERITIES.filter((name) => row.counts[name] > 0).map((name) => (
             <span key={name} className={styles.count}>
@@ -487,7 +493,7 @@ function WallCell({
 }) {
   const t = useT();
   const { language, screen, findings, severity } = cell;
-  const names = { screen: row.route.name, language: languageName(language) };
+  const names = { screen: row.route.name, language: languageName(t, language) };
   const missing = screen?.status !== 'ok';
   const isSource = language === report.run.sourceLanguage;
   const label = missing
@@ -531,7 +537,11 @@ function WallCell({
   if (findings.length === 0) return link;
   return (
     <Preview trigger={link}>
-      <CellPreview cell={cell} title={`${names.screen}, ${names.language}`} report={report} />
+      <CellPreview
+        cell={cell}
+        title={t.rich('inspect.title', { ...names, screen: <Quote>{names.screen}</Quote> })}
+        report={report}
+      />
     </Preview>
   );
 }
@@ -587,7 +597,7 @@ export function CellPreview({
   report,
 }: {
   cell: Cell;
-  title: string;
+  title: ReactNode;
   report: Report;
 }) {
   const t = useT();
@@ -609,7 +619,7 @@ export function CellPreview({
         {cell.findings.slice(0, SHOWN).map((finding) => (
           <li key={finding.id}>
             <SeverityMark tone={finding.severity} />
-            <span>{findingText(finding.message).title}</span>
+            <span>{sayFinding(t, finding.message).title}</span>
           </li>
         ))}
       </ul>

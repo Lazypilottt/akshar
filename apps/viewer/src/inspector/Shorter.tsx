@@ -2,7 +2,8 @@ import { Download } from 'lucide-react';
 import { useId, type CSSProperties } from 'react';
 import { useT } from '../i18n';
 import type { Report, Size, TranslationFix } from '../report/model';
-import { languageName } from '../report/names';
+import { languageName, listOf } from '../report/names';
+import { Quote } from '../report/say';
 import { Badge, Button, useToast } from '../ui';
 import { download, PATCH_FILE, useChoices } from './choices';
 import styles from './Shorter.module.css';
@@ -14,13 +15,13 @@ export function Shorter({ fix, report }: { fix: TranslationFix; report: Report }
   const name = useId();
   const { count, chosen, choose, patch } = useChoices(report);
   const { language, candidates, current, size, dropped } = fix;
-  const provider = report.provider ?? '';
+  const provider = <Quote>{report.provider}</Quote>;
   const left = [
     dropped.wide > 0 && t('fix.wide', { n: dropped.wide }),
     dropped.broken > 0 && t('fix.broken', { n: dropped.broken }),
     dropped.meaning > 0 && t('fix.different', { n: dropped.meaning }),
   ].filter((part) => part !== false);
-  const list = new Intl.ListFormat('en').format(left);
+  const list = listOf(t, left);
   // The widest text fills the whole bar, so the bars can be compared.
   const widest = Math.max(size.need, size.room);
   const option = (text: string, itsSize: Size, isCurrent: boolean) => ({
@@ -32,15 +33,21 @@ export function Shorter({ fix, report }: { fix: TranslationFix; report: Report }
     <div className={styles.section}>
       <h3>{t('fix.shorter')}</h3>
       {candidates.length === 0 ? (
-        <p>{t('fix.none', { name: provider })}</p>
+        <p>{t.rich('fix.none', { name: provider })}</p>
       ) : (
         <>
-          <p>{t('fix.shorterFrom', { name: provider, language: languageName(language) })}</p>
+          <p>
+            {t.rich('fix.shorterFrom', { name: provider, language: languageName(t, language) })}
+          </p>
           <div role="radiogroup" aria-label={t('fix.shorter')} className={styles.options}>
             <Option {...option(current, size, true)}>{t('fix.keep')}</Option>
             {candidates.map(({ text, size: itsSize, back, meaning }) => (
               <Option key={text} {...option(text, itsSize, false)}>
-                <span>{t('fix.back', { text: back })}</span>
+                <span>
+                  {t.rich('fix.back', {
+                    text: <Quote lang={report.run.sourceLanguage}>{back}</Quote>,
+                  })}
+                </span>
                 <Badge tone={meaning === 'same' ? 'good' : 'neutral'}>{t(`fix.${meaning}`)}</Badge>
               </Option>
             ))}
@@ -93,7 +100,7 @@ function Option({
   return (
     <label className={styles.option}>
       <input type="radio" name={name} checked={checked} onChange={onChoose} />
-      <span className={styles.words} lang={language} dir="auto">
+      <span className={styles.words} lang={language} dir="auto" translate="no">
         {text}
       </span>
       <span className={styles.size}>
