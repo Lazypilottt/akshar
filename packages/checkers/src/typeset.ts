@@ -30,6 +30,8 @@ export const familiesOf = (list: string): string[] =>
   ).filter(Boolean);
 
 const GENERIC = /^(serif|sans-serif|monospace|cursive|fantasy|math|system-ui|ui-.+|emoji)$/i;
+/** Whether a family name stands for a font that the system chooses. */
+export const isGeneric = (family: string) => GENERIC.test(family);
 
 const weightsOf = (descriptor: string): [number, number] => {
   const [from = 400, to = from] = descriptor
@@ -146,7 +148,7 @@ export class FontShelf {
             return [{ used, covers: rangeTest(face.unicodeRange) }];
           });
       }
-      if (GENERIC.test(name)) return system;
+      if (isGeneric(name)) return system;
       return system.filter(({ used }) => used.family.toLowerCase() === name.toLowerCase());
     });
     return [...listed, ...system];
@@ -160,7 +162,34 @@ export class FontShelf {
         codePoints.every((char) => used.font.has(char) && (covers(char) || isInvisible(char))),
       )?.used;
     });
-    return new Typeset(text, found);
+    // Only Chromium names the fonts of the system, and only on Linux can they be read. Without
+    // them nobody can say that a character is missing.
+    const known =
+      text.fonts.length > 0 &&
+      text.fonts.every(({ source, postScriptName }) => {
+        return source === 'web' || postScriptName in this.#systemFonts;
+      });
+    const has = (char: string) => {
+      const codePoint = char.codePointAt(0)!;
+      return stack.some(({ used, covers }) => used.font.has(codePoint) && covers(codePoint));
+    };
+    const missing = found
+      .filter((piece) => !piece.font && known)
+      .flatMap(({ start, end }) => [...text.text.slice(start, end)])
+      .filter((char) => !isInvisible(char.codePointAt(0)!) && !/\s/.test(char) && !has(char));
+
+    const webFamily = familiesOf(text.style.fontFamily).find((name) =>
+      capture.fontFaces.some((face) => face.family.toLowerCase() === name.toLowerCase()),
+    );
+    const faces = capture.fontFaces.filter(
+      (face) => face.family.toLowerCase() === webFamily?.toLowerCase(),
+    );
+    const weight = Number(text.style.fontWeight);
+    const absent = matchFaces(faces, weight, text.style.fontStyle)
+      .filter((face) => !face.file)
+      .map((face) => rangeTest(face.unicodeRange));
+    const isWaiting = (codePoint: number) => absent.some((covers) => covers(codePoint));
+    return new Typeset(text, found, { missing, webFamily, isWaiting });
   }
 }
 
@@ -171,15 +200,30 @@ export interface PlacedGlyph extends Glyph {
   area: { left: number; right: number; top: number; bottom: number } | undefined;
 }
 
+interface FontFacts {
+  /** The characters that no font has, so that the reader sees boxes. Empty when nobody knows. */
+  missing: string[];
+  /** The first family of the font list that comes from the page. */
+  webFamily: string | undefined;
+  /** Whether the page has a font file for a character that the browser did not get. */
+  isWaiting: (codePoint: number) => boolean;
+}
+
 /** A text as its fonts lay it out. */
-export class Typeset {
+export class Typeset implements FontFacts {
   readonly text: CapturedText;
   readonly pieces: TextPiece[];
+  readonly missing: string[];
+  readonly webFamily: string | undefined;
+  readonly isWaiting: (codePoint: number) => boolean;
   #lines: PlacedGlyph[][] | undefined;
 
-  constructor(text: CapturedText, found: TextPiece[]) {
+  constructor(text: CapturedText, found: TextPiece[], facts: FontFacts) {
     this.text = text;
     this.pieces = found;
+    this.missing = facts.missing;
+    this.webFamily = facts.webFamily;
+    this.isWaiting = facts.isWaiting;
   }
 
   /**
@@ -190,13 +234,28 @@ export class Typeset {
     return this.pieces.every((piece) => piece.font);
   }
 
+  /**
+   * How much of a shortened text the reader sees. The browser says how many characters have room,
+   * but it cuts between glyphs, and a glyph can stand for several characters.
+   */
+  get visibleEnd(): number | undefined {
+    const { text, lang, visibleEnd } = this.text;
+    const piece = this.pieces.find((item) => item.start < visibleEnd! && visibleEnd! < item.end);
+    if (visibleEnd === undefined || !piece?.font) return visibleEnd;
+    const options = { script: piece.script, language: lang, start: piece.start, end: piece.end };
+    const glyphs = piece.font.font.shape(text, options);
+    const starts = glyphs.map((glyph) => glyph.start).filter((start) => start <= visibleEnd);
+    return Math.max(piece.start, ...starts);
+  }
+
   /** The glyphs of every line, each line from left to right. */
   get lines(): PlacedGlyph[][] {
     return (this.#lines ??= this.text.lines.map((line) => this.#placeLine(line)));
   }
 
   #placeLine({ start, end, box }: CapturedText['lines'][number]): PlacedGlyph[] {
-    const { text, lang, dir, ascent, visibleEnd = Infinity } = this.text;
+    const { text, lang, dir, ascent } = this.text;
+    const visibleEnd = this.visibleEnd ?? Infinity;
     const { fontSize } = this.text.style;
     const runs = this.pieces.flatMap((piece) => {
       const from = Math.max(piece.start, start);

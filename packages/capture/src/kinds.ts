@@ -7,7 +7,7 @@
  * Raise the first number when older readers would misread a file, the second for additions.
  * Readers refuse a first number that they do not know.
  */
-export const SCHEMA_VERSION = '1.0';
+export const SCHEMA_VERSION = '1.1';
 
 /** The ten kinds of bugs, in the order of the numbers used in lists of planted bugs. */
 export const FAILURE_CLASSES = [

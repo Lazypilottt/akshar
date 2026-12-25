@@ -1,11 +1,11 @@
-import { mkdtemp, readdir } from 'node:fs/promises';
+import { mkdtemp, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll } from 'vitest';
 import { inPage, notoFonts, prepareFontProfile, probe, usedFonts } from '@akshar/capture';
 import { SCHEMA_VERSION, type Capture, type Screen } from '@akshar/capture/schema';
-import { checkScreen, FontShelf, type Problem } from '../src';
+import { checkScreen, FontShelf, type Problem, type Wording } from '../src';
 
 const VIEWPORT = { name: 'phone', width: 360, height: 640, scale: 1 };
 
@@ -13,11 +13,16 @@ const VIEWPORT = { name: 'phone', width: 360, height: 640, scale: 1 };
 export function fixtures() {
   let browser: Browser;
   let shelf: FontShelf;
+  let work: string;
   beforeAll(async () => {
-    const work = await mkdtemp(join(tmpdir(), 'akshar-fonts-'));
+    work = await mkdtemp(join(tmpdir(), 'akshar-fonts-'));
     const folder = await notoFonts(['noto']);
     const files = await readdir(folder);
-    shelf = new FontShelf(folder, Object.fromEntries(files.map((f) => [f.slice(0, -4), f])));
+    // Fonts of the system come from the cache, and those of a page from a new folder.
+    shelf = new FontShelf(
+      '/',
+      Object.fromEntries(files.map((file) => [file.slice(0, -4), join(folder, file)])),
+    );
     const env = await prepareFontProfile('noto', folder, work);
     browser = await chromium.launch({ env: { ...process.env, ...env } as Record<string, string> });
   });
@@ -36,9 +41,17 @@ export function fixtures() {
     const fonts = await usedFonts(session, found.texts.length);
     const picture = await page.screenshot({ fullPage: true });
     await page.close();
+    const fontFaces = await Promise.all(
+      found.fontFaces.map(async (face, index) => {
+        if (!face.url.startsWith('data:')) return face;
+        const file = join(work, `${lang}-${index}.font`);
+        await writeFile(file, Buffer.from(await (await fetch(face.url)).arrayBuffer()));
+        return { ...face, file };
+      }),
+    );
     const capture: Capture = {
       ...{ schemaVersion: SCHEMA_VERSION, screen: lang, title: found.title, lang: found.lang },
-      ...{ dir: found.dir, width: found.width, height: found.height, fontFaces: found.fontFaces },
+      ...{ dir: found.dir, width: found.width, height: found.height, fontFaces },
       texts: found.texts.map((text, index) => ({ ...text, fonts: fonts[index]! })),
     };
     await shelf.prepare(capture);
@@ -51,6 +64,7 @@ export function fixtures() {
     html: string,
     english?: string,
     allowWords: string[] = [],
+    wording?: Wording,
   ): Promise<Problem[]> {
     const screen: Screen = {
       ...{ id: language, route: 'home', language, viewport: 'phone', engine: 'chromium' },
@@ -59,7 +73,7 @@ export function fixtures() {
     const run = { viewports: [VIEWPORT], allowWords };
     const source = english === undefined ? undefined : (await open(english, 'en')).capture;
     const { capture } = await open(html, language);
-    return checkScreen(run, screen, capture, source, shelf);
+    return checkScreen(run, screen, capture, source, shelf, wording);
   }
 
   /** The first text of a page as Akshar lays it out, and a picture of the page. */

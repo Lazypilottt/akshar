@@ -74,6 +74,8 @@ export const run = z.object({
   fontProfiles: z.array(z.string()),
   /** System fonts that drew text, by PostScript name, with their copy in the run folder. */
   systemFonts: z.record(z.string(), z.string()),
+  /** Copies of the translation files, by language: one list of keys and texts each. */
+  messages: z.record(z.string(), z.string()).default({}),
   routes: z.array(route),
   screens: z.array(screen),
 });

@@ -362,7 +362,8 @@ export function probe(options: ProbeOptions): ProbeResult {
     const overflows = line.box.x < clipX.from - 0.5 || line.box.x + line.box.width > clipX.to + 0.5;
     if (lastLine && !overflows) return entry.text.length;
     if (run.length > 1 || run[0]!.data.length < text.length) return line.end;
-    const room = canvas.measureText('…').width;
+    // Browsers round widths up to a 64th of a pixel.
+    const room = Math.ceil(canvas.measureText('…').width * 64) / 64;
     const offset = run[0]!.data.indexOf(entry.text.slice(0, 1));
     let end = line.start;
     for (let i = line.start; i < line.end; i++) {
@@ -372,8 +373,8 @@ export function probe(options: ProbeOptions): ProbeResult {
       if (!box) continue;
       const fits =
         dir === 'rtl'
-          ? box.left + scrollX >= clipX.from + room - 0.5
-          : box.right + scrollX <= clipX.to - room + 0.5;
+          ? box.left + scrollX >= clipX.from + room - 0.01
+          : box.right + scrollX <= clipX.to - room + 0.01;
       if (!fits) break;
       end = i + 1;
     }

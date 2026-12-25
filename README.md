@@ -6,8 +6,8 @@ and shows the problems in a static web report.
 
 [![The wall: every screen of a demo shop in 13 languages, with coloured marks on the ones that have a problem](docs/screenshots/v0.1/wall-1440-light.webp)](docs/screenshots/v0.1)
 
-This is version 0.1. It works, but it knows only four of the ten kinds of bugs it is meant to
-find, and it is not on npm yet. [PROGRESS.md](PROGRESS.md) says what is done and what is not.
+Akshar works, but it knows only eight of the ten kinds of bugs it is meant to find, and it is
+not on npm yet. [PROGRESS.md](PROGRESS.md) says what is done and what is not.
 
 ## Quick start
 
@@ -53,6 +53,8 @@ export default {
   languages: ['hi', 'ta', 'bn'],
   // How the app is told which language to show: here /?lang=hi
   switchLanguage: { by: 'query', name: 'lang' },
+  // Optional. Shows Akshar what a shortened or wrapped text says in full.
+  messages: 'src/messages/{language}.json',
 };
 ```
 
@@ -76,10 +78,10 @@ Akshar follows `robots.txt`, opens one page at a time and waits between pages.
 | Letters, marks or lines that are cut off at the top or bottom            | yes   |
 | Text that is not translated, or that mixes scripts                       | yes   |
 | Numbers, dates and amounts that are written in the wrong way             | yes   |
-| Letters that do not join or that show a dotted circle                    | no    |
-| Characters that the app's font does not have                             | no    |
-| Text that is shortened in the middle of a syllable                       | no    |
-| Lines that break in the middle of a syllable                             | no    |
+| Letters that do not join or that show a dotted circle                    | yes   |
+| Characters that the app's font does not have                             | yes   |
+| Text that is shortened in the middle of a syllable                       | yes   |
+| Lines that break in the middle of a syllable                             | yes   |
 | Sentences that are glued together from parts                             | no    |
 | Places without room for longer translations, before there is translation | no    |
 
@@ -107,7 +109,7 @@ view. Everything works by keyboard; `?` lists the shortcuts.
 
 ## Accuracy
 
-On the 48 planted bugs of the four kinds above, Akshar finds all 48 with no false alarm. The
+On the 96 planted bugs of the eight kinds above, Akshar finds all 96 with no false alarm. The
 same project planted these bugs and wrote the checkers, so expect worse results in other apps.
 [docs/accuracy.md](docs/accuracy.md) has the numbers and explains them.
 
@@ -117,6 +119,10 @@ same project planted these bugs and wrote the checkers, so expect worse results 
 - The translations of the demo shop were written by a machine. No fluent reader has checked
   them yet.
 - Only Chromium is used so far.
+- Text that the app itself cuts or wraps in a syllable is recognised with the translation files,
+  or when the same text stands complete on another screen. Without either, only the clear cases
+  are found.
+- Fonts of the system can be examined only on Linux.
 
 ## Contributing
 
@@ -125,7 +131,8 @@ tests that [`.github/workflows/ci.yml`](.github/workflows/ci.yml) lists.
 
 ## Credits
 
-Fonts are from the [Noto project](https://github.com/notofonts). Character data is from
+Fonts are from the [Noto project](https://github.com/notofonts). Text is laid out
+with [HarfBuzz](https://github.com/harfbuzz/harfbuzz). Character data is from
 [Unicode](https://github.com/unicode-org/unicodetools) and
 [CLDR](https://github.com/unicode-org/cldr-json). Word statistics come from the translations of
 [MediaWiki](https://github.com/wikimedia/mediawiki).

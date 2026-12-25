@@ -71,6 +71,86 @@ export const en = {
         'The line height is {lineHeight} px. {language} needs about {need} px at this font size, so that marks do not run into the next line.',
       fix: 'Use a line height of at least {minimum} for {language}.',
     },
+    'shaping.loose-mark': {
+      title: '{role} “{text}” shows a dotted circle',
+      cause:
+        'The sign “{sign}” ({code}) stands where no letter can take it, so browsers draw a dotted circle under it.',
+      fix: 'Put “{sign}” right after its letter[ in {key}], without a space. Texts from old, non-Unicode fonts often have the sign before the letter.',
+    },
+    'shaping.vowel': {
+      title: '{role} “{text}” shows a dotted circle',
+      cause:
+        'The vowel “{right}” is typed as two characters, a letter and a sign. Chrome and Firefox draw a dotted circle between them.',
+      fix: 'Write “{right}” as one letter in place of “{typed}”[ in {key}].',
+    },
+    'shaping.font-rules': {
+      title: 'The letters of “{text}” do not join',
+      cause:
+        'The font {family} has {script} letters, but lost the rules that join them. Conjuncts fall apart.',
+      fix: 'Use the complete font file. If a tool makes the file smaller, let it keep the tables GSUB and GPOS.',
+    },
+    'shaping.letter-forms': {
+      title: '{role} “{text}” is stored as separate letter shapes',
+      cause:
+        'The text has characters for fixed shapes, such as “{found}”, as in text copied from a PDF. They do not join, and search and screen readers do not know them.',
+      fix: 'Write “{right}”[ in {key}]. Unicode normalization (NFKC) turns the shapes into letters.',
+    },
+    'missing-glyphs.boxes': {
+      title: '{role} “{text}” shows boxes in place of letters',
+      cause: 'No font on this device has the {script} letters[ {found}] of this text.',
+      fix: 'Load a web font for {script}[, for example {example}]. Do not rely on the fonts of the device.',
+    },
+    'missing-glyphs.symbol': {
+      title: '{role} “{text}” shows a box in place of a character',
+      cause: 'No font on this device has {found}.',
+      fix: 'Use a font that has the character, or an image.',
+    },
+    'missing-glyphs.not-loaded': {
+      title: 'A font for “{text}” did not load',
+      cause:
+        'The page has a font file of {family} for {script}, but the browser did not get it.[ The text is in {used} instead.]',
+      fix: 'Check the address of the font file in the @font-face rule.',
+    },
+    'missing-glyphs.fallback': {
+      title: '{role} “{text}” is not in the font of the design',
+      cause:
+        'The font {family} has no {script} letters, so the browser takes any other font[, here {used}]. A device without one shows boxes.',
+      fix: 'Name a web font for {script} after {family}[, for example {example}].',
+    },
+    'missing-glyphs.mixed': {
+      title: '{role} “{text}” is in two different fonts',
+      cause: 'The font {family} lacks {found}, so parts of the text are in another font[: {used}].',
+      fix: 'Use a font file with all {script} letters. If a tool makes the file smaller, let it keep the whole script.',
+    },
+    'cut-syllable.code': {
+      title: '{role} “{text}” is cut in the middle of a syllable',
+      cause:
+        'The app shortens the text after a number of characters. Only “{shown}” is left[ of “{syllable}”, which belongs together].',
+      fix: 'Shorten the text between two words, or let CSS do it with text-overflow: ellipsis.',
+    },
+    'cut-syllable.browser': {
+      title: '{role} “{text}” is cut in the middle of a syllable',
+      cause:
+        'There is room for {room} px. The browser stops inside “{syllable}”, which belongs together, and shows only “{shown}” of it.',
+      fix: 'Give {place} more room, let the text wrap, or use a shorter translation.',
+    },
+    'broken-syllable.code': {
+      title: '{role} “{text}” has a line break inside a syllable',
+      cause:
+        'A line break in the text parts “{syllable}” into “{shown}” and “{rest}”, which belong together.',
+      fix: 'Do not break the text after a number of characters. Let the browser wrap it between words.',
+    },
+    'broken-syllable.break-all': {
+      title: '{role} “{text}” has a line break inside a syllable',
+      cause: 'The browser may break lines everywhere, and does so inside “{syllable}”.',
+      fix: 'Remove word-break: break-all from {place}.',
+    },
+    'broken-syllable.narrow': {
+      title: '{role} “{text}” has a line break inside a syllable',
+      cause:
+        'A word is wider than its box, so the browser breaks it inside “{syllable}”, which belongs together.',
+      fix: 'Give {place} more room, or use a smaller font size.',
+    },
     'untranslated.source': {
       title: '{role} “{text}” is not translated',
       cause: 'The {language} screen shows the same text as the English one.',

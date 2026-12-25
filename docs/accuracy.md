@@ -22,15 +22,23 @@ CI runs the same commands and fails below 95 %.
 Chromium, 12 screens, 12 languages and English, 3 viewports and one more with the fonts of a
 low-end Android phone.
 
-| Kind of bug  | Planted | Found | False alarms |  Recall | Precision |
-| ------------ | ------: | ----: | -----------: | ------: | --------: |
-| overflow     |      12 |    12 |            0 | 100.0 % |   100.0 % |
-| clipping     |      12 |    12 |            0 | 100.0 % |   100.0 % |
-| untranslated |      12 |    12 |            0 | 100.0 % |   100.0 % |
-| format       |      12 |    12 |            0 | 100.0 % |   100.0 % |
-| all          |      48 |    48 |            0 | 100.0 % |   100.0 % |
+| Kind of bug     | Planted | Found | False alarms |  Recall | Precision |
+| --------------- | ------: | ----: | -----------: | ------: | --------: |
+| overflow        |      12 |    12 |            0 | 100.0 % |   100.0 % |
+| clipping        |      12 |    12 |            0 | 100.0 % |   100.0 % |
+| shaping         |      12 |    12 |            0 | 100.0 % |   100.0 % |
+| missing-glyphs  |      12 |    12 |            0 | 100.0 % |   100.0 % |
+| cut-syllable    |      12 |    12 |            0 | 100.0 % |   100.0 % |
+| broken-syllable |      12 |    12 |            0 | 100.0 % |   100.0 % |
+| untranslated    |      12 |    12 |            0 | 100.0 % |   100.0 % |
+| format          |      12 |    12 |            0 | 100.0 % |   100.0 % |
+| all             |      96 |    96 |            0 | 100.0 % |   100.0 % |
 
-The other 72 planted bugs belong to kinds that have no checker yet.
+The other 24 planted bugs belong to kinds that have no checker yet.
+
+The same shop without planted bugs (`pnpm --filter @akshar/bugbazaar build:fixed`) gives no
+finding on all 624 screens. The rules for marks without a letter and for wrongly typed vowels
+were also run on 255,144 words of real translations, and gave no false alarm there.
 
 ## Letters that are cut off
 
@@ -49,6 +57,13 @@ that are very close to 1 px. When the font is not known, the first way is still 
 
 `pnpm exec tsx scripts/measure-clipping.ts` measures it again in 20 seconds. The score on the
 planted bugs above did not change, because it was complete before.
+
+## Where a shortened text ends
+
+When the browser shortens a text with "…", Akshar has to know the last visible character. It was
+compared with what Chromium paints, on 1,291 shortened texts of the shop: 100 % are right. In 43
+of them the browser itself stopped inside a syllable, 33 times in Urdu.
+`pnpm exec tsx scripts/measure-ellipsis.ts` measures it again in 5 seconds.
 
 ## What these numbers do not say
 

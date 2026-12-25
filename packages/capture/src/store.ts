@@ -24,6 +24,17 @@ export async function readCapture(folder: string, screen: Screen): Promise<Captu
   return JSON.parse(await readFile(join(folder, screen.capture!), 'utf8')) as Capture;
 }
 
+/** The translations of a language by key. Empty when the run has no translation files. */
+export async function readRunMessages(
+  folder: string,
+  run: Pick<Run, 'messages'>,
+  language: string,
+): Promise<Record<string, string>> {
+  const file = run.messages[language];
+  if (!file) return {};
+  return JSON.parse(await readFile(join(folder, file), 'utf8')) as Record<string, string>;
+}
+
 /** The files of one run. The order of writing decides nothing, so results do not depend on it. */
 export class Store {
   private readonly fonts = new Set<string>();
@@ -45,7 +56,7 @@ export class Store {
     } else if ((await readdir(this.folder).catch(() => [])).length > 0) {
       throw new Error(`${this.folder} is not empty and holds no run. Choose another folder.`);
     }
-    for (const part of ['captures', 'screenshots', 'fonts', 'dom']) {
+    for (const part of ['captures', 'screenshots', 'fonts', 'dom', 'messages']) {
       await mkdir(join(this.folder, part), { recursive: true });
     }
     return undefined;
@@ -69,6 +80,13 @@ export class Store {
       writeFile(join(this.folder, `screenshots/${id}.webp`), image),
       writeFile(join(this.folder, `dom/${id}.html.gz`), gzipSync(html, { level: 6 })),
     ]);
+  }
+
+  /** Saves the translations of a language and returns the path in the run folder. */
+  async writeMessages(language: string, messages: Record<string, string>): Promise<string> {
+    const path = `messages/${language}.json`;
+    await writeFile(join(this.folder, path), json(messages));
+    return path;
   }
 
   /** Saves a font file once and returns its path in the run folder. */

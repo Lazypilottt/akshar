@@ -3,6 +3,7 @@
  * separate entry point because it loads WebAssembly. It works in Node and in browsers.
  */
 import * as hb from 'harfbuzzjs';
+import { BROKEN_VOWELS } from './generated/unicode';
 import { graphemes, syllables } from './segment';
 import { scriptOf, scriptsOf, syllabicCategoryOf } from './unicode';
 
@@ -188,6 +189,17 @@ export function pieces<F>(text: string, choose: (syllable: string) => F | undefi
 }
 
 const isShared = (script: string) => script === 'Zyyy' || script === 'Zinh' || script === 'Zzzz';
+
+const BROKEN_VOWEL = new RegExp(Object.keys(BROKEN_VOWELS).join('|'), 'gu');
+
+/**
+ * Vowels typed as a letter and a sign that look like another letter, such as अो for ओ. Browsers
+ * draw a dotted circle between the two. The small HarfBuzz that shapes text here does not.
+ */
+export const brokenVowels = (text: string) =>
+  Array.from(text.matchAll(BROKEN_VOWEL), ({ 0: typed, index }) => {
+    return { start: index, typed, right: BROKEN_VOWELS[typed]! };
+  });
 
 /** Marks and vowel signs that have no letter to sit on, whatever the font. */
 export function looseMarks(text: string): number[] {

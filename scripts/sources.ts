@@ -4,6 +4,7 @@
  * All sources are official repositories, addressed by release tag:
  * - Unicode Character Database: unicode-org/unicodetools, tag of the final 18.0 release.
  *   In that tag the 18.0 files sit in the `dev` folder.
+ * - Vowel spellings that browsers show with a dotted circle: harfbuzz/harfbuzz.
  * - CLDR: unicode-org/cldr-json.
  * - Noto fonts: notofonts/notofonts.github.io monthly release.
  * - Interface strings used for length calibration: the MediaWiki source tree.
@@ -12,6 +13,7 @@ const RAW = 'https://raw.githubusercontent.com';
 
 export const VERSIONS = {
   unicode: '18.0.0',
+  harfbuzz: '15.2.0',
   cldr: '49.1.0',
   noto: 'noto-monthly-release-2026.12.01',
   mediawiki: '1.46.0',
@@ -84,6 +86,12 @@ export const SOURCES: Source[] = [
   ucd('DerivedCoreProperties.txt'),
   ucd('emoji/emoji-data.txt'),
   ucd('extracted/DerivedJoiningType.txt'),
+  ucd('DoNotEmit.txt'),
+  {
+    path: 'harfbuzz/IndicShapingInvalidCluster.txt',
+    url: `${RAW}/harfbuzz/harfbuzz/${VERSIONS.harfbuzz}/src/ms-use/IndicShapingInvalidCluster.txt`,
+    licence: 'MIT',
+  },
   // The rules of UAX #29 in machine-readable form, and word lists segmented by the consortium.
   ucd(
     'Segmenter-18.0.0.txt',

@@ -11,6 +11,7 @@ import sharp from 'sharp';
 import { configHash, type ResolvedConfig, type Steps } from './config';
 import { prepareFontProfile, type FontProfile } from './font-profiles';
 import { parseFontFaces, usedFonts, watchFonts } from './fonts';
+import { readMessages } from './messages';
 import { notoFonts, systemFontFile } from './noto';
 import { isLocal, PAUSE_BETWEEN_PAGES, robotsFor } from './politeness';
 import { inPage, probe } from './probe';
@@ -181,6 +182,10 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
       }
     }
 
+    const messages: Run['messages'] = {};
+    for (const [language, texts] of Object.entries(await readMessages(config, note))) {
+      messages[language] = await store.writeMessages(language, texts);
+    }
     const run: Run = {
       schemaVersion: SCHEMA_VERSION,
       name: config.name ?? new URL(config.baseURL).host,
@@ -200,6 +205,7 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
       ),
       fontProfiles: linux ? profiles : ['system'],
       systemFonts: earlier?.systemFonts ?? {},
+      messages,
       routes: routes.map(({ steps: _, ...route }) => route),
       screens: jobs.map((job) => job.screen),
     };

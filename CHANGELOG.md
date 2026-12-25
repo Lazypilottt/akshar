@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Four new checkers: letters that do not join, characters without a font, text that is shortened
+  inside a syllable, and lines that break inside a syllable.
+- Cut-off letters are measured with the fonts that drew them, which removes most false alarms.
+- A run keeps a copy of the translation files.
+
 ## 0.1.0, 2026-12-25
 
 The first version that can be used, from a clone of the repository.

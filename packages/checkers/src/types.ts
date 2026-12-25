@@ -10,6 +10,7 @@ import type {
 import type { Language } from '@akshar/script';
 import type { MessageId } from './messages';
 import type { Typeset } from './typeset';
+import type { Wording } from './wording';
 
 /** One screen in one language, with everything a checker may look at. */
 export interface ScreenInput {
@@ -22,6 +23,8 @@ export interface ScreenInput {
   allowWords: readonly string[];
   /** Lays a text out with the fonts that drew it. */
   typeset: (text: CapturedText) => Typeset;
+  /** What the texts of this language say in full. */
+  wording: Wording;
 }
 
 /** One bug at one place on one screen. */
@@ -31,6 +34,8 @@ export interface Problem {
   text: CapturedText;
   area: Rect;
   message: { id: MessageId; params: Record<string, string | number> };
+  /** What is wrong, when that is not the text itself. All texts with the same cause are one finding. */
+  place?: string;
 }
 
 export type Checker = (input: ScreenInput) => Problem[];

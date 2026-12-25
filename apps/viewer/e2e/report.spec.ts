@@ -39,7 +39,8 @@ test('filters by severity, language and text, and keeps the filter in the addres
   await expect(page.getByRole('columnheader')).toHaveText([/English/, /Urdu/]);
 
   await page.reload();
-  await expect(summary(page)).toHaveText(`1 of ${findings.length} findings.`);
+  const inUrdu = critical.filter((finding) => finding.language === 'ur').length;
+  await expect(summary(page)).toHaveText(`${inUrdu} of ${findings.length} findings.`);
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(summary(page)).toHaveText(`${findings.length} findings.`);
 

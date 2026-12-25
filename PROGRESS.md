@@ -344,6 +344,48 @@ The last three get their checkers in the next part.
 **Limits.** Only Chromium says which system fonts it used. For the other browsers, text in a
 system font still uses the usual reach. `size-adjust` in a font rule is ignored.
 
+## 11. Four checkers for scripts
+
+**Built.**
+
+- **Letters that do not join**: a mark without a letter, which browsers show on a dotted circle;
+  vowels typed as two characters, such as अो for ओ; a web font that lost its joining rules; and
+  Urdu stored as separate letter shapes.
+- **Missing characters**: letters that no font has, so that the reader sees boxes; a web font
+  without the letters of the language; a font that has only some of them; and a font file that
+  did not load. One mistake in a list of fonts is one finding, with every text that it hits.
+- **Text cut inside a syllable**, by the app or by the browser's own "…".
+- **Lines broken inside a syllable**, by a line break in the text or by CSS.
+
+A run now keeps a copy of the translation files that the config names, so that the checkers can
+compare a shortened or wrapped text with the full one. Placeholders in messages are understood.
+
+**Try it.** `pnpm akshar run -c apps/bugbazaar/akshar.config.ts` and then
+`pnpm akshar eval --planted apps/bugbazaar/planted.yaml --run apps/bugbazaar/.akshar/run`.
+
+**Tested.**
+
+- All 96 planted bugs of the eight kinds are found, with no false alarm.
+- The shop without planted bugs gives no finding on 624 screens.
+- The rules for marks and vowels gave no false alarm in 255,144 words of real translations.
+- The last visible character before "…" was compared with what Chromium paints: 1,291 of 1,291
+  are right. [docs/accuracy.md](docs/accuracy.md) says how.
+- I opened one finding of each new kind in the report and looked at it.
+
+**What went wrong.**
+
+- The first score was 93 of 96, with 10 false alarms. The false alarms were punctuation in
+  another font. The misses were messages with a placeholder, like `{house} Station Road`.
+- The place of the "…" was wrong in 11 % of the texts: the probe allowed half a pixel too much
+  and split letters that belong together.
+- The small HarfBuzz library does not know that browsers draw a dotted circle in अो. The list
+  of such vowels now comes from HarfBuzz's own source, and the right spelling from Unicode.
+
+**Limits.** When the app cuts or wraps a text itself, and neither the translation files nor
+another screen show the full text, only clear cases are found. Fonts of the system can be
+examined only in Chromium on Linux. A syllable that the browser cuts is a minor finding, because
+the usual finding for "…" stands at the same place.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the

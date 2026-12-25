@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { resolveConfig, type AksharConfig } from '../src/config';
 import { captureRun } from '../src/run';
 import * as schema from '../src/schema';
-import { readRun } from '../src/store';
+import { readRun, readRunMessages } from '../src/store';
 
 const GREETING: Record<string, string> = { en: 'Hello', hi: 'नमस्ते', ur: 'سلام' };
 let server: Server;
@@ -94,6 +94,21 @@ describe('a run', () => {
       expect(capture.texts.some((text) => text.text === 'Menu')).toBe(screen.route === 'menu.open');
       expect(capture.texts.map((text) => text.text)).toContain('2026-12-24T04:30:00.000Z');
     }
+  });
+
+  test('keeps a copy of the translations, also of nested ones', async () => {
+    await writeFile(join(folder, 'hi.json'), '{"home":{"title":"नमस्ते","tags":["एक","दो"]}}');
+    const notes: string[] = [];
+    const settings = { messages: '{language}.json', routes: ['/'] };
+    const run = await captureRun(config('texts', settings), { onNote: (n) => notes.push(n) });
+    expect(run.messages).toEqual({ hi: 'messages/hi.json' });
+    expect(await readRunMessages(join(folder, 'texts/run'), run, 'hi')).toEqual({
+      'home.title': 'नमस्ते',
+      'home.tags.0': 'एक',
+      'home.tags.1': 'दो',
+    });
+    expect(await readRunMessages(join(folder, 'texts/run'), run, 'ur')).toEqual({});
+    expect(notes.filter((note) => note.includes('no translation file'))).toHaveLength(2);
   });
 
   test('gives the same files for the same input', async () => {

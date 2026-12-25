@@ -24,3 +24,7 @@ export function getLanguage(tag: string): Language | undefined {
   const primary = tag.toLowerCase().split(/[-_]/)[0];
   return LANGUAGES.find((language) => language.code === primary);
 }
+
+const SCRIPTS = new Set<string>(LANGUAGES.map(({ script }) => script));
+/** Whether a script is one of those that Akshar knows, and not one for signs that all share. */
+export const isLetterScript = (script: string) => SCRIPTS.has(script);

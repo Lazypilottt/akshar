@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { readCapture, readRun } from '@akshar/capture';
+import { readCapture, readRun, readRunMessages } from '@akshar/capture';
 import {
   FAILURE_CLASSES,
   SCHEMA_VERSION,
@@ -18,15 +18,26 @@ import { getLanguage } from '@akshar/script';
 import { clipping } from './clipping';
 import { format } from './format';
 import { renderMessage } from './messages';
+import { missingGlyphs } from './missing-glyphs';
 import { overflow } from './overflow';
 import { pairTexts } from './pair';
+import { shaping } from './shaping';
+import { brokenSyllable, cutSyllable } from './syllable';
 import { untranslated } from './untranslated';
 import { FontShelf, type Typeset } from './typeset';
 import type { Checker, Problem } from './types';
+import { Wording } from './wording';
 
-const CHECKERS = { overflow, clipping, untranslated, format } satisfies Partial<
-  Record<FailureClass, Checker>
->;
+const CHECKERS = {
+  overflow,
+  clipping,
+  shaping,
+  'missing-glyphs': missingGlyphs,
+  'cut-syllable': cutSyllable,
+  'broken-syllable': brokenSyllable,
+  untranslated,
+  format,
+} satisfies Partial<Record<FailureClass, Checker>>;
 /** The kinds of bugs that Akshar looks for so far. */
 export const CHECKED = Object.keys(CHECKERS) as (keyof typeof CHECKERS)[];
 
@@ -36,6 +47,7 @@ export function checkScreen(
   capture: Capture,
   source: Capture | undefined,
   fonts: FontShelf,
+  wording: Wording = new Wording(),
 ): Problem[] {
   const language = getLanguage(screen.language);
   if (!language) return [];
@@ -54,13 +66,15 @@ export function checkScreen(
     sourceOf: (text: CapturedText) => pair(text, capture),
     allowWords: run.allowWords,
     typeset,
+    wording,
   };
   return Object.values(CHECKERS).flatMap((check) => check(input));
 }
 
 /** Made from what survives cosmetic changes, never from positions on the screen. */
 export function fingerprint(problem: Problem, screen: Screen): string {
-  const place = problem.text.key ? `key ${problem.text.key}` : problem.text.selector;
+  const { key, selector } = problem.text;
+  const place = problem.place ?? (key ? `key ${key}` : selector);
   const parts = [screen.route, place, screen.language, problem.class];
   return createHash('sha256').update(parts.join('\n')).digest('hex').slice(0, 12);
 }
@@ -131,20 +145,33 @@ export async function checkRun(folder: string, onNote?: (note: string) => void):
   const run = await readRun(folder);
   const fonts = new FontShelf(folder, run.systemFonts, onNote);
   const captured = run.screens.filter((screen) => screen.status === 'ok');
-  // The same screen in all languages, so that the English capture is read only once.
   const groups = Map.groupBy(captured, ({ route, viewport, engine, fonts }) =>
     [route, viewport, engine, fonts].join('\n'),
   );
+  const captures = new Map<string, Capture>();
+  const shown = new Map<string, Set<string>>();
+  for (const screen of captured) {
+    const capture = await readCapture(folder, screen);
+    captures.set(screen.id, capture);
+    const texts = shown.get(screen.language) ?? new Set();
+    shown.set(screen.language, texts);
+    for (const { text } of capture.texts) texts.add(text);
+  }
+  const wording = new Map<string, Wording>();
+  for (const [language, texts] of shown) {
+    wording.set(language, new Wording(await readRunMessages(folder, run, language), texts));
+  }
   const found: Parameters<typeof group>[1] = [];
   for (const screens of groups.values()) {
     const sourceScreen = screens.find((screen) => screen.language === run.sourceLanguage);
-    const source = sourceScreen && (await readCapture(folder, sourceScreen));
+    const source = sourceScreen && captures.get(sourceScreen.id);
     const pair = pairTexts(source);
     for (const screen of screens) {
       if (screen === sourceScreen) continue;
-      const capture = await readCapture(folder, screen);
+      const capture = captures.get(screen.id)!;
       await fonts.prepare(capture);
-      for (const problem of checkScreen(run, screen, capture, source, fonts)) {
+      const known = wording.get(screen.language);
+      for (const problem of checkScreen(run, screen, capture, source, fonts, known)) {
         found.push({ screen, problem, source: pair(problem.text, capture) });
       }
     }

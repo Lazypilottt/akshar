@@ -119,6 +119,16 @@
         "type": "string"
       }
     },
+    "messages": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "routes": {
       "type": "array",
       "items": {
@@ -239,6 +249,7 @@
     "engines",
     "fontProfiles",
     "systemFonts",
+    "messages",
     "routes",
     "screens"
   ],

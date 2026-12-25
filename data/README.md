@@ -15,6 +15,7 @@ version, change `scripts/sources.ts`, run `pnpm fetch-data --update`, then
 | Data                        | Version    | Source                                                                                             | Licence            |
 | --------------------------- | ---------- | -------------------------------------------------------------------------------------------------- | ------------------ |
 | Unicode Character Database  | 18.0.0     | [unicode-org/unicodetools](https://github.com/unicode-org/unicodetools), tag `final-18.0-20260916` | Unicode License v3 |
+| HarfBuzz vowel sequences    | 15.2.0     | [harfbuzz/harfbuzz](https://github.com/harfbuzz/harfbuzz), from Microsoft                          | MIT                |
 | CLDR                        | 49.1.0     | [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json)                                  | Unicode License v3 |
 | Noto fonts                  | 2026.12.01 | [notofonts/notofonts.github.io](https://github.com/notofonts/notofonts.github.io)                  | SIL OFL 1.1        |
 | MediaWiki interface strings | 1.46.0     | [wikimedia/mediawiki](https://github.com/wikimedia/mediawiki)                                      | GPL-2.0-or-later   |

@@ -15,4 +15,4 @@ export { notoFonts } from './noto';
 export { inPage, probe } from './probe';
 export { captureRun, type RunOptions } from './run';
 export * from './schema';
-export { readCapture, readRun } from './store';
+export { readCapture, readRun, readRunMessages } from './store';
