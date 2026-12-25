@@ -64,8 +64,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
-  margin-inline-end: var(--space-2);
+  margin-inline-start: auto;
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
@@ -112,18 +113,39 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  margin-inline-start: auto;
 }
 
+/* Two rows: the logo with the buttons, then the views with the name of the app. */
 @media (width < 45rem) {
-  .nav {
+  .bar {
+    column-gap: 0;
+    padding: 0;
+  }
+
+  .brand {
+    padding-inline-start: var(--space-4);
+  }
+
+  .actions {
+    margin-inline-start: auto;
+    padding-inline-end: var(--space-4);
+  }
+
+  .nav,
+  .app {
     order: 1;
-    flex: 0 0 calc(100% + 2 * var(--space-4));
-    min-height: var(--control-sm);
-    margin: 0 calc(-1 * var(--space-4));
+    flex: 1 0 auto;
+    max-width: 100%;
+    border-top: var(--hairline) solid var(--line-strong);
+  }
+
+  .nav {
     padding: 0 var(--space-1);
     overflow-x: auto;
-    border-top: var(--hairline) solid var(--line-strong);
+  }
+
+  .app {
+    padding: var(--space-2) var(--space-4);
   }
 
   .link {

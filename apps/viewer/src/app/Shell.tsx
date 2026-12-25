@@ -124,13 +124,15 @@ export function Shell() {
             </Link>
           ))}
         </nav>
-        <div className={styles.actions}>
+        <div className={styles.app}>
           {state.status === 'ready' && (
-            <span className={styles.app}>
+            <>
               <Quote>{state.report.run.name}</Quote>
               {state.report.run.mode === 'pseudo' && <Badge tone="accent">{t('run.stress')}</Badge>}
-            </span>
+            </>
           )}
+        </div>
+        <div className={styles.actions}>
           <IconButton
             label={t('palette.open')}
             shortcut={keysFor('palette')}
@@ -169,7 +171,13 @@ export function Shell() {
         {palette !== undefined && (
           <CommandPalette open={palette} onOpenChange={setPalette} items={commands} />
         )}
-        {help !== undefined && <ShortcutsSheet open={help} onOpenChange={setHelp} />}
+        {help !== undefined && (
+          <ShortcutsSheet
+            open={help}
+            onOpenChange={setHelp}
+            without={isCompared ? [] : ['compare']}
+          />
+        )}
       </Suspense>
     </div>
   );

@@ -31,7 +31,7 @@ type Rule = {
 type Limit = NonNullable<CapturedText['clipY']> | NonNullable<CapturedText['panel']>;
 type TypesetOf = (text: CapturedText, capture: Capture, screen: DrawnBy) => Typeset;
 
-const px = (value: number) => `${Math.round(value * 100) / 100}px`;
+const px = (value: number) => `${value}px`;
 const defined = <T>(items: (T | undefined)[]) => items.filter((item) => item !== undefined);
 
 /**
@@ -53,7 +53,7 @@ function taller(limits: (Limit | undefined)[]): Rule[] {
   const highest = given(limits, 'maxHeight');
   const rules: Rule[] = [];
   if (heights.length > 0) {
-    const height = Math.min(...heights);
+    const height = Math.round(Math.min(...heights));
     rules.push({
       selector,
       css: { height: 'auto', 'min-height': px(height) },
@@ -61,7 +61,7 @@ function taller(limits: (Limit | undefined)[]): Rule[] {
     });
   }
   if (highest.length > 0) {
-    const height = Math.min(...highest);
+    const height = Math.round(Math.min(...highest));
     rules.push({
       selector,
       css: { 'max-height': 'none' },
@@ -79,14 +79,14 @@ function wider(places: Place[]): Rule[] {
   const widest = given(limits, 'maxWidth');
   const rules: Rule[] = [];
   if (limit && widths.length > 0) {
-    const width = Math.min(...widths);
+    const width = Math.round(Math.min(...widths));
     rules.push({
       selector: selectorFor(limit.selector),
       css: { width: 'fit-content', 'min-width': px(width), 'max-width': '100%' },
       reason: { id: 'css.width', params: { width } },
     });
   } else if (limit && widest.length > 0) {
-    const width = Math.min(...widest);
+    const width = Math.round(Math.min(...widest));
     rules.push({
       selector: selectorFor(limit.selector),
       css: { 'max-width': '100%' },

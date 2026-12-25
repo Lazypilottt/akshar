@@ -159,6 +159,13 @@ export function group(
         order.screen.get(a.screen)! - order.screen.get(b.screen)! ||
         a.text - b.text,
     );
+    // The advice has to help at every size of the window, so the place that needs most decides.
+    const least = finding.occurrences.map(({ message }) => Number(message.params['minimum'] ?? 0));
+    const minimum = Math.max(...least);
+    for (const place of finding.occurrences) {
+      if (!('minimum' in place.message.params)) continue;
+      place.message = { ...place.message, params: { ...place.message.params, minimum } };
+    }
     const worst = finding.occurrences[0]!;
     finding.severity = worst.severity;
     finding.message = worst.message;

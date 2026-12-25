@@ -1,9 +1,14 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { pixels } from '../design/tokens';
 import styles from './SplitPane.module.css';
 
 const MIN = 30;
 const MAX = 80;
 const clamp = (value: number) => Math.min(MAX, Math.max(MIN, value));
+
+/** On a very wide window the text in the second pane stays readable, and the first gets the rest. */
+const startingAt = (initial: number) =>
+  clamp(Math.max(initial, 100 - (100 * pixels('--panel-width')) / innerWidth));
 
 /** Two panes side by side with a handle that works by pointer and arrow keys. Stacks when narrow. */
 export function SplitPane({
@@ -18,7 +23,7 @@ export function SplitPane({
   end: ReactNode;
   initial?: number;
 }) {
-  const [size, setSize] = useState(initial);
+  const [size, setSize] = useState(() => startingAt(initial));
   const frame = useRef<HTMLDivElement>(null);
   return (
     <div ref={frame} className={styles.split} style={{ '--split': `${size}%` } as CSSProperties}>

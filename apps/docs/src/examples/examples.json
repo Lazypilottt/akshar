@@ -23,7 +23,7 @@
       }
     },
     "title": "Button “साइन आउट करें” is cut off",
-    "cause": "The Hindi text is 100 px wide, but only 76 px are visible. English is 66 px wide.",
+    "cause": "The Hindi text is 100 px wide, but only 76 px are visible. English is 66 px wide.",
     "fix": "Use min-width instead of a fixed width on [data-i18n=\"profile.signOut\"], or let the text wrap.",
     "screen": "profile--hi--phone-small--chromium--contrast",
     "width": 360,
@@ -70,7 +70,7 @@
       }
     },
     "title": "Button “இந்த ஆர்டருக்கு உதவி பெறு” ends in “…”",
-    "cause": "The Tamil text is 264 px wide, but there is room for 193 px. “தவி பெறு” is not shown. English is 189 px wide.",
+    "cause": "The Tamil text is 264 px wide, but there is room for 193 px. “தவி பெறு” is not shown. English is 189 px wide.",
     "fix": "Give [data-i18n=\"order.help\"] more room, let the text wrap, or use a shorter translation.",
     "screen": "order--ta--phone-small--chromium--contrast",
     "width": 360,
@@ -114,7 +114,7 @@
       }
     },
     "title": "Button “తొలగించండి” runs over its box",
-    "cause": "The Telugu text is 73 px wide, but the box has room for 58 px. English is 56 px wide.",
+    "cause": "The Telugu text is 73 px wide, but the box has room for 58 px. English is 56 px wide.",
     "fix": "Use min-width instead of a fixed width on [data-i18n=\"cart.remove\"], or let the text wrap.",
     "screen": "cart--te--phone-small--chromium--contrast",
     "width": 360,
@@ -168,7 +168,7 @@
       }
     },
     "title": "Heading “అన్ని ఉత్పత్తులు” is cut off at the bottom",
-    "cause": "Letters and marks in Telugu reach 6.8 px past the visible area. The line height is only 24 px at a font size of 26 px.",
+    "cause": "Letters and marks in Telugu reach 6.8 px past the visible area. The line height is only 24 px at a font size of 26 px.",
     "fix": "Use a line height of at least 1.6 on [data-i18n=\"search.title\"].",
     "screen": "search--te--phone-small--chromium--contrast",
     "width": 360,
@@ -217,7 +217,7 @@
       }
     },
     "title": "Heading “धन्यवाद, तुमची ऑर्डर नोंदवली आहे” is cut off at the top and bottom",
-    "cause": "Letters and marks in Marathi reach 2.7 px past the visible area. The line height is only 24 px at a font size of 26 px.",
+    "cause": "Letters and marks in Marathi reach 2.7 px past the visible area. The line height is only 24 px at a font size of 26 px.",
     "fix": "Use a line height of at least 1.4 on [data-i18n=\"done.title\"].",
     "screen": "done--mr--phone-small--chromium--contrast",
     "width": 360,
@@ -279,11 +279,11 @@
           "selector": "[data-i18n=\"home.title\"]",
           "declarations": [
             { "property": "height", "value": "auto" },
-            { "property": "min-height", "value": "40.92px" }
+            { "property": "min-height", "value": "41px" }
           ]
         }
       ],
-      "reasons": [{ "id": "css.height", "params": { "height": 40.92 } }]
+      "reasons": [{ "id": "css.height", "params": { "height": 41 } }]
     }
   },
   {
@@ -422,7 +422,7 @@
         "example": "Noto Sans Kannada"
       }
     },
-    "title": "Heading “ಉಳಿಸಿದ ವಿಳಾಸಗಳು” shows boxes in place of letters",
+    "title": "Heading “ಉಳಿಸಿದ ವಿಳಾಸಗಳು” shows boxes or gaps in place of letters",
     "cause": "No font on this device has the Kannada letters of this text.",
     "fix": "Load a web font for Kannada, for example Noto Sans Kannada. Do not rely on the fonts of the device.",
     "screen": "profile--kn--phone-small--chromium--low-end-android",
@@ -476,7 +476,7 @@
         "example": "Noto Sans Oriya"
       }
     },
-    "title": "Heading “ଆପଣଙ୍କ କାର୍ଟ” shows boxes in place of letters",
+    "title": "Heading “ଆପଣଙ୍କ କାର୍ଟ” shows boxes or gaps in place of letters",
     "cause": "No font on this device has the Odia letters of this text.",
     "fix": "Load a web font for Odia, for example Noto Sans Oriya. Do not rely on the fonts of the device.",
     "screen": "cart--or--phone-small--chromium--low-end-android",
@@ -533,7 +533,7 @@
       }
     },
     "title": "Heading “मानसून ऑफ़र” is not in the font of the design",
-    "cause": "The font Bazaar Display has no Devanagari letters, so the browser takes any other font, here Noto Serif Devanagari. A device without one shows boxes.",
+    "cause": "The font Bazaar Display has no Devanagari letters, so the browser takes any other font, here Noto Serif Devanagari. A device without one shows boxes or gaps.",
     "fix": "Name a web font for Devanagari after Bazaar Display, for example Noto Sans Devanagari.",
     "screen": "home--hi--phone-small--chromium--contrast",
     "width": 360,
@@ -1067,7 +1067,7 @@
       }
     },
     "title": "Button “Sort by price” has too little room for Tamil",
-    "cause": "There is room for 164 px. English needs 88 px. A usual Tamil translation of this text needs about 156 px, and one in ten needs more than 229 px.",
+    "cause": "There is room for 164 px. English needs 88 px. A usual Tamil translation of this text needs about 156 px, and one in ten needs more than 229 px.",
     "fix": "Use min-width instead of a fixed width on [data-i18n=\"search.sort\"], or let the text wrap.",
     "screen": "search--ta--phone-small--chromium--contrast",
     "width": 360,
@@ -1114,7 +1114,7 @@
       }
     },
     "title": "Link “View order” has too little room for Malayalam",
-    "cause": "There is room for 143 px. English needs 75 px. A usual Malayalam translation of this text needs about 124 px, and one in ten needs more than 208 px.",
+    "cause": "There is room for 143 px. English needs 75 px. A usual Malayalam translation of this text needs about 124 px, and one in ten needs more than 208 px.",
     "fix": "Use min-width instead of a fixed width on [data-i18n=\"orders.view\"], or let the text wrap.",
     "screen": "orders--ml--phone-small--chromium--contrast",
     "width": 360,
@@ -1161,7 +1161,7 @@
       }
     },
     "title": "Button “Edit profile” has too little room for Hindi",
-    "cause": "There is room for 96 px. English needs 87 px. A usual Hindi translation of this text needs about 70 px, and one in ten needs more than 101 px.",
+    "cause": "There is room for 96 px. English needs 87 px. A usual Hindi translation of this text needs about 70 px, and one in ten needs more than 101 px.",
     "fix": "Use min-width instead of a fixed width on [data-i18n=\"profile.edit\"], or let the text wrap.",
     "screen": "profile--hi--phone-small--chromium--contrast",
     "width": 360,

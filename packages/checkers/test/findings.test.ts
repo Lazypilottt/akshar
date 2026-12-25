@@ -43,6 +43,23 @@ test('one place on many screens is one finding, and the worst screen speaks for 
   );
 });
 
+test('the advised line height is enough at every size of the window', async () => {
+  const [problem] = await check(
+    'hi',
+    '<p style="overflow:hidden;line-height:24px;font-size:40px">कीटों</p>',
+  );
+  const needs = (minimum: number) => ({
+    ...problem!,
+    message: { ...problem!.message, params: { ...problem!.message.params, minimum } },
+  });
+  const [finding] = group(run, [
+    { screen: run.screens[0]!, problem: needs(1.6), source: undefined },
+    { screen: run.screens[1]!, problem: needs(1.7), source: undefined },
+  ]);
+  expect(finding!.fix).toContain('a line height of at least 1.7');
+  expect(finding!.occurrences.map(({ message }) => message.params['minimum'])).toEqual([1.7, 1.7]);
+});
+
 test('the fingerprint does not depend on positions', async () => {
   const box = (before: string) => `${before}<p id="name" style="${css}">बहुत लंबा नाम</p>`;
   const [first] = await check('hi', box(''));

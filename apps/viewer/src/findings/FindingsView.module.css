@@ -73,6 +73,13 @@
   padding: 0 var(--space-4);
 }
 
+/* The other columns share what a finding does not need. */
+@media (width >= 100rem) {
+  .table th:first-child {
+    width: calc(1.5 * var(--measure) + 2 * var(--space-4));
+  }
+}
+
 @media (width < 60rem) {
   .table thead {
     display: none;

@@ -154,8 +154,27 @@
   overflow-wrap: anywhere;
 }
 
+/* With more room than the pictures need, they stand in the middle, as in the comparison. */
+@media (width >= 100rem) {
+  .pair {
+    justify-content: safe center;
+  }
+}
+
 @media (width < 60rem) {
   .pictures {
     height: 60dvh;
+  }
+}
+
+/* The way back and the steps share the first row, and the title gets its own. */
+@media (width < 45rem) {
+  .bar {
+    column-gap: var(--space-3);
+  }
+
+  .where {
+    order: 1;
+    flex-basis: 100%;
   }
 }

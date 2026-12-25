@@ -24,8 +24,8 @@ test('opens the wall with every screen and language', async ({ page }) => {
   await expect(page.getByRole('columnheader')).toHaveCount(5);
   // A small picture comes first. The sharp one takes its place.
   const picture = cell(page, 'Home, Tamil: 1 finding, critical').locator('img');
+  await expect(picture.last()).toHaveAttribute('src', /thumbs\/192\//);
   await expect(picture).toHaveCount(1);
-  await expect(picture).toHaveAttribute('src', /thumbs\/192\//);
   await expect(picture).toHaveJSProperty('complete', true);
   expect(await picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });

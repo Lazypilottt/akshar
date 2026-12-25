@@ -105,7 +105,9 @@ test('stays in its language when the texts of another one do not load', async ({
   await page.route(/\/hi-[^/]*\.js$/, (route) => route.abort());
   await page.getByRole('button', { name: 'Language of this page' }).click();
   await page.getByRole('menuitemradio', { name: 'हिन्दी' }).click();
-  await expect(page.getByText('The language did not load. Try again.')).toBeVisible();
+  await expect(
+    page.getByText('The language did not load. Try again.', { exact: true }),
+  ).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
