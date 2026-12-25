@@ -32,6 +32,24 @@ low-end Android phone.
 
 The other 72 planted bugs belong to kinds that have no checker yet.
 
+## Letters that are cut off
+
+To know whether a box cuts letters off, Akshar lays the text out again with HarfBuzz and the font
+that the browser used. Before that, it used the usual reach of each script's letters. This table
+compares both with the truth, taken from the pixels of 720 boxes with texts of the shop in twelve
+languages. 174 of them cut more than 1 px off.
+
+| How                       | Precision |  Recall | Mean error | Largest error |
+| ------------------------- | --------: | ------: | ---------: | ------------: |
+| Usual reach of the script |    60.8 % | 100.0 % |    1.29 px |       19.8 px |
+| Reach of these letters    |    95.6 % |  98.9 % |    0.09 px |        0.8 px |
+
+The largest errors of the first way are in Urdu. The few wrong answers of the second way are cuts
+that are very close to 1 px. When the font is not known, the first way is still used.
+
+`pnpm exec tsx scripts/measure-clipping.ts` measures it again in 20 seconds. The score on the
+planted bugs above did not change, because it was complete before.
+
 ## What these numbers do not say
 
 The bugs were planted by the people who wrote the checkers, one per kind and language, in a

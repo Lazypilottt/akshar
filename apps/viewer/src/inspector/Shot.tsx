@@ -62,12 +62,13 @@ export function Shot({
         className={styles.frame}
         style={{ width: screen.width, aspectRatio: `${screen.width} / ${screen.height}` }}
       >
+        {/* Decoded in the background, a tall picture stays partly unpainted in Chromium. */}
         <img
           src={`${base}${screen.screenshot}`}
           width={screen.width}
           height={screen.height}
           alt={t('inspect.picture', { screen: routeName, language })}
-          decoding="async"
+          decoding="sync"
         />
         {marks.map(({ finding, number, place }, index) => (
           <button

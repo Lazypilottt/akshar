@@ -4,6 +4,8 @@ import { bottom, params, shortSelector, type Checker, type Problem } from './typ
 import { scriptOfText } from './script';
 
 const TOLERANCE = 1;
+/** From here on a mark loses so much, in font sizes, that it may be read as another one. */
+const MARK_LOST = 0.08;
 /** Reach of Latin letters, for texts without letters of an Indian script. */
 const LATIN = { above: 0.76, below: 0.22 };
 /** Numbers have no parts below the line except the comma. */
@@ -14,22 +16,27 @@ interface Reach {
   below: number;
 }
 
-/** How far the letters of a text reach from the baseline, in pixels. */
-function reachOf(text: CapturedText, language: Language): Reach {
-  const script = scriptOfText(text.text);
-  const { above, below } =
-    script === language.script ? INK[script] : script === undefined ? NUMBERS : LATIN;
-  return { above: above * text.style.fontSize, below: below * text.style.fontSize };
+const inPixels = ({ above, below }: Reach, fontSize: number): Reach => ({
+  above: above * fontSize,
+  below: below * fontSize,
+});
+
+/** How far letters usually reach from the baseline, for text whose font is not known. */
+function usualReach({ text, style }: CapturedText, language: Language): Reach {
+  const script = scriptOfText(text);
+  const usual = script === language.script ? INK[script] : script === undefined ? NUMBERS : LATIN;
+  return inPixels(usual, style.fontSize);
 }
 
 /** Lines that a reader can see, and how much is cut off above and below them. */
-function measure(text: CapturedText, reach: Reach) {
+function measure(text: CapturedText, reachOfLine: (line: number) => Reach) {
   const { clipY, ascent, visibleEnd = Infinity } = text;
   const lines = text.lines.filter((line) => line.start < visibleEnd);
   let above = 0;
   let below = 0;
   let visible = 0;
-  for (const { box } of lines) {
+  for (const [index, { box }] of lines.entries()) {
+    const reach = reachOfLine(index);
     const baseline = box.y + ascent;
     // A line counts as lost when not even the lower half of its letters is visible.
     if (clipY && (clipY.to < baseline - reach.above / 2 || clipY.from > baseline)) continue;
@@ -42,14 +49,21 @@ function measure(text: CapturedText, reach: Reach) {
 }
 
 /** Class 2: letters, marks or whole lines that are cut off at the top or bottom. */
-export const clipping: Checker = ({ capture, language, sourceOf }) => {
+export const clipping: Checker = ({ capture, language, sourceOf, typeset }) => {
   const problems: Problem[] = [];
   for (const text of capture.texts) {
     if (text.lines.length === 0) continue;
     const source = sourceOf(text);
-    const reach = reachOf(text, language);
     const { fontSize, lineHeight } = text.style;
-    const { above, below, lost, visible } = measure(text, reach);
+    const layout = typeset(text);
+    const usual = usualReach(text, language);
+    const lines = layout.complete ? layout.reach() : text.lines.map(() => usual);
+    const { above, below, lost, visible } = measure(text, (line) => lines[line]!);
+    // Room for these letters, and for the usual ones, because the text may change.
+    const reach = {
+      above: Math.max(usual.above, ...lines.map((line) => line.above)),
+      below: Math.max(usual.below, ...lines.map((line) => line.below)),
+    };
     const place = shortSelector(text.clipY?.selector ?? text.panel?.selector ?? text.selector);
     const minimum = Math.ceil(((reach.above + reach.below) / fontSize) * 10) / 10;
     const add = (
@@ -74,9 +88,10 @@ export const clipping: Checker = ({ capture, language, sourceOf }) => {
 
     if (lost > 0) {
       // Boxes that hide lines on purpose, such as "read more", hide them in English as well.
-      if (source && measure(source, LATIN).lost > 0) continue;
-      const lines = text.lines.length;
-      add('clipping.lines', 'critical', { lines, visible, englishLines: source?.lines.length });
+      const latin = source && inPixels(LATIN, source.style.fontSize);
+      if (source && measure(source, () => latin!).lost > 0) continue;
+      const englishLines = source?.lines.length;
+      add('clipping.lines', 'critical', { lines: text.lines.length, visible, englishLines });
       continue;
     }
     const top = above > TOLERANCE;
@@ -86,7 +101,7 @@ export const clipping: Checker = ({ capture, language, sourceOf }) => {
       // With enough space between the lines, the height of the box is what cuts the text.
       const id = lineHeight < reach.above + reach.below - TOLERANCE ? 'line-height' : 'height';
       const room = text.clipY!.to - text.clipY!.from;
-      add(`clipping.${id}`, cut > fontSize * 0.12 ? 'serious' : 'minor', { cut, edge, room });
+      add(`clipping.${id}`, cut > fontSize * MARK_LOST ? 'serious' : 'minor', { cut, edge, room });
       continue;
     }
     const spill = text.panel ? bottom(text.box) - bottom(text.panel.box) : 0;
@@ -99,7 +114,8 @@ export const clipping: Checker = ({ capture, language, sourceOf }) => {
       });
       continue;
     }
-    if (text.lines.length > 1 && lineHeight < reach.above + reach.below - TOLERANCE) {
+    const tight = lineHeight < reach.above + reach.below - TOLERANCE;
+    if (text.lines.length > 1 && (layout.complete ? layout.linesTouch() : tight)) {
       add('clipping.touching', 'minor', { need: reach.above + reach.below });
     }
   }

@@ -9,6 +9,7 @@ import type {
 } from '@akshar/capture/schema';
 import type { Language } from '@akshar/script';
 import type { MessageId } from './messages';
+import type { Typeset } from './typeset';
 
 /** One screen in one language, with everything a checker may look at. */
 export interface ScreenInput {
@@ -19,6 +20,8 @@ export interface ScreenInput {
   /** Finds the same place on the screen in the source language. */
   sourceOf: (text: CapturedText) => CapturedText | undefined;
   allowWords: readonly string[];
+  /** Lays a text out with the fonts that drew it. */
+  typeset: (text: CapturedText) => Typeset;
 }
 
 /** One bug at one place on one screen. */

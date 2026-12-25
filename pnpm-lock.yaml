@@ -200,6 +200,9 @@ importers:
       playwright:
         specifier: 1.63.0
         version: 1.63.0
+      sharp:
+        specifier: ^0.35.6
+        version: 0.35.6(@types/node@22.20.8)
 
   packages/cli:
     dependencies:
@@ -225,7 +228,14 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
-  packages/script: {}
+  packages/script:
+    dependencies:
+      fontverter:
+        specifier: 2.1.0
+        version: 2.1.0
+      harfbuzzjs:
+        specifier: 1.6.4
+        version: 1.6.4
 
 packages:
 

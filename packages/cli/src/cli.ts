@@ -110,7 +110,7 @@ export function createProgram(): Command {
       console.log(
         `${run.screens.length - failed.length} screens captured in ${((Date.now() - started) / 1000).toFixed(0)} s: ${config.out}/run`,
       );
-      const { findings } = await checkRun(join(config.out, 'run'));
+      const { findings } = await checkRun(join(config.out, 'run'), (note) => console.error(note));
       const counts = SEVERITIES.map(
         (severity) => `${findings.filter((item) => item.severity === severity).length} ${severity}`,
       );

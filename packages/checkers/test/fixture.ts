@@ -1,41 +1,52 @@
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll } from 'vitest';
-import { inPage, notoFonts, prepareFontProfile, probe } from '@akshar/capture';
+import { inPage, notoFonts, prepareFontProfile, probe, usedFonts } from '@akshar/capture';
 import { SCHEMA_VERSION, type Capture, type Screen } from '@akshar/capture/schema';
-import { checkScreen, type Problem } from '../src';
+import { checkScreen, FontShelf, type Problem } from '../src';
 
 const VIEWPORT = { name: 'phone', width: 360, height: 640, scale: 1 };
 
 /** Opens small pages in Chromium with the Noto fonts and runs the checkers on them. */
 export function fixtures() {
   let browser: Browser;
+  let shelf: FontShelf;
   beforeAll(async () => {
     const work = await mkdtemp(join(tmpdir(), 'akshar-fonts-'));
-    const env = await prepareFontProfile('noto', await notoFonts(['noto']), work);
+    const folder = await notoFonts(['noto']);
+    const files = await readdir(folder);
+    shelf = new FontShelf(folder, Object.fromEntries(files.map((f) => [f.slice(0, -4), f])));
+    const env = await prepareFontProfile('noto', folder, work);
     browser = await chromium.launch({ env: { ...process.env, ...env } as Record<string, string> });
   });
   afterAll(() => browser.close());
 
-  async function capture(html: string, lang: string): Promise<Capture> {
+  async function open(html: string, lang: string) {
     const page = await browser.newPage({ viewport: VIEWPORT });
     await page.setContent(`<!doctype html><html lang="${lang}" dir="${lang === 'ur' ? 'rtl' : 'ltr'}">
       <style>body { margin: 0; font: 20px/1.6 'Noto Sans', sans-serif } p, h1 { margin: 0 }</style>
       ${html}</html>`);
     const options = { keyAttribute: 'data-key', stableAttributes: ['data-key'] };
     const found = (await page.evaluate(inPage(probe, options))) as ReturnType<typeof probe>;
+    const session = await page.context().newCDPSession(page);
+    await session.send('DOM.enable');
+    await session.send('CSS.enable');
+    const fonts = await usedFonts(session, found.texts.length);
+    const picture = await page.screenshot({ fullPage: true });
     await page.close();
-    return {
+    const capture: Capture = {
       ...{ schemaVersion: SCHEMA_VERSION, screen: lang, title: found.title, lang: found.lang },
       ...{ dir: found.dir, width: found.width, height: found.height, fontFaces: found.fontFaces },
-      texts: found.texts.map((text) => ({ ...text, fonts: [] })),
+      texts: found.texts.map((text, index) => ({ ...text, fonts: fonts[index]! })),
     };
+    await shelf.prepare(capture);
+    return { capture, picture };
   }
 
   /** The problems on a page, given the same page in English. */
-  return async function check(
+  async function check(
     language: string,
     html: string,
     english?: string,
@@ -46,9 +57,17 @@ export function fixtures() {
       ...{ fonts: 'noto', url: '', status: 'ok', width: 360, height: 640, texts: 0 },
     };
     const run = { viewports: [VIEWPORT], allowWords };
-    const source = english === undefined ? undefined : await capture(english, 'en');
-    return checkScreen(run, screen, await capture(html, language), source);
-  };
+    const source = english === undefined ? undefined : (await open(english, 'en')).capture;
+    const { capture } = await open(html, language);
+    return checkScreen(run, screen, capture, source, shelf);
+  }
+
+  /** The first text of a page as Akshar lays it out, and a picture of the page. */
+  async function layout(language: string, html: string) {
+    const { capture, picture } = await open(html, language);
+    return { layout: shelf.typeset(capture.texts[0]!, capture), picture };
+  }
+  return Object.assign(check, { layout });
 }
 
 export const brief = (problems: Problem[]) =>

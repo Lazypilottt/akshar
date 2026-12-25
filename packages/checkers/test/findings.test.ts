@@ -25,9 +25,9 @@ test('numbers and dates become findings of class 8', async () => {
 
 test('one place on many screens is one finding, and the worst screen speaks for it', async () => {
   const html = (width: number) =>
-    `<p data-key="k" style="overflow:hidden;line-height:${width}px;font-size:20px">कीटों की</p>`;
-  const [mild] = await check('hi', html(22));
-  const [bad] = await check('hi', html(12));
+    `<p data-key="k" style="overflow:hidden;line-height:${width}px;font-size:40px">कीटों की</p>`;
+  const [mild] = await check('hi', html(38));
+  const [bad] = await check('hi', html(24));
   expect([mild!.severity, bad!.severity]).toEqual(['minor', 'serious']);
   const findings = group(run, [
     { screen: run.screens[0]!, problem: mild!, source: undefined },
@@ -38,7 +38,7 @@ test('one place on many screens is one finding, and the worst screen speaks for 
     ['home', 'serious', ['b', 'a']],
     ['cart', 'minor', ['c']],
   ]);
-  expect(findings[0]!.cause).toContain('The line height is only 12 px at a font size of 20 px');
+  expect(findings[0]!.cause).toContain('The line height is only 24 px at a font size of 40 px');
 });
 
 test('the fingerprint does not depend on positions', async () => {

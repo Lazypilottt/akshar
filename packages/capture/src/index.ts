@@ -10,6 +10,7 @@ export {
   type Steps,
 } from './config';
 export { FONT_PROFILES, prepareFontProfile, type FontProfile } from './font-profiles';
+export { usedFonts } from './fonts';
 export { notoFonts } from './noto';
 export { inPage, probe } from './probe';
 export { captureRun, type RunOptions } from './run';

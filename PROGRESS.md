@@ -306,6 +306,44 @@ aytham should stay with its neighbour is a question for them.
 | Malayalam  | Malayalam         | not yet               |
 | Arabic     | Urdu              | not yet               |
 
+## 10. The real letters
+
+**Built.** For every text on a screen, Akshar finds the font files that drew it, among the web
+fonts of the page and the fonts of the system, and lays the text out again with HarfBuzz. It
+now knows
+
+- how far the letters of each line really reach, which the check for cut-off letters uses,
+- which characters no font has,
+- where a mark has no letter to sit on,
+- whether a font has lost the rules that join letters.
+
+The last three get their checkers in the next part.
+
+**Try it.** `pnpm exec vitest run packages/script packages/checkers`, or
+`pnpm exec tsx scripts/measure-clipping.ts` for the comparison with pixels.
+
+**Tested.**
+
+- On 14,508 texts of a full run, the fonts that Akshar finds were compared with those that
+  Chromium names. They agree on 99.7 %. I looked at every kind of difference: line breaks,
+  direction marks and spaces, which draw nothing, and letters that no font has.
+- 720 boxes with known pixels. Cut-off letters are now reported with 95.6 % precision in place
+  of 60.8 %. [docs/accuracy.md](docs/accuracy.md) has the table.
+- All 48 planted bugs are still found, with no false alarm.
+- Fonts that lack a script or have lost their rules, and the Noto fonts, which are clean.
+
+**What went wrong.**
+
+- The library that unpacks web fonts mixes them up when it unpacks two at once, and I first hid
+  the error. They are now unpacked one by one, and an unreadable font is reported.
+- My first measurement said that Urdu was 28 px off. The letters of one box reached into the
+  gap where I measured the next one.
+- The inspector sometimes painted only the top of a tall picture. A picture test found it. The
+  two pictures are now decoded before they are painted.
+
+**Limits.** Only Chromium says which system fonts it used. For the other browsers, text in a
+system font still uses the usual reach. `size-adjust` in a font rule is ignored.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the

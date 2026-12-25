@@ -21,6 +21,7 @@ import { renderMessage } from './messages';
 import { overflow } from './overflow';
 import { pairTexts } from './pair';
 import { untranslated } from './untranslated';
+import { FontShelf, type Typeset } from './typeset';
 import type { Checker, Problem } from './types';
 
 const CHECKERS = { overflow, clipping, untranslated, format } satisfies Partial<
@@ -34,10 +35,17 @@ export function checkScreen(
   screen: Screen,
   capture: Capture,
   source: Capture | undefined,
+  fonts: FontShelf,
 ): Problem[] {
   const language = getLanguage(screen.language);
   if (!language) return [];
   const pair = pairTexts(source);
+  const laidOut = new Map<CapturedText, Typeset>();
+  const typeset = (text: CapturedText) => {
+    const known = laidOut.get(text) ?? fonts.typeset(text, capture);
+    laidOut.set(text, known);
+    return known;
+  };
   const input = {
     screen,
     viewport: run.viewports.find((viewport) => viewport.name === screen.viewport)!,
@@ -45,6 +53,7 @@ export function checkScreen(
     capture,
     sourceOf: (text: CapturedText) => pair(text, capture),
     allowWords: run.allowWords,
+    typeset,
   };
   return Object.values(CHECKERS).flatMap((check) => check(input));
 }
@@ -118,8 +127,9 @@ export function group(
 }
 
 /** Checks every screen of a run and writes findings.json next to run.json. */
-export async function checkRun(folder: string): Promise<Findings> {
+export async function checkRun(folder: string, onNote?: (note: string) => void): Promise<Findings> {
   const run = await readRun(folder);
+  const fonts = new FontShelf(folder, run.systemFonts, onNote);
   const captured = run.screens.filter((screen) => screen.status === 'ok');
   // The same screen in all languages, so that the English capture is read only once.
   const groups = Map.groupBy(captured, ({ route, viewport, engine, fonts }) =>
@@ -133,7 +143,8 @@ export async function checkRun(folder: string): Promise<Findings> {
     for (const screen of screens) {
       if (screen === sourceScreen) continue;
       const capture = await readCapture(folder, screen);
-      for (const problem of checkScreen(run, screen, capture, source)) {
+      await fonts.prepare(capture);
+      for (const problem of checkScreen(run, screen, capture, source, fonts)) {
         found.push({ screen, problem, source: pair(problem.text, capture) });
       }
     }

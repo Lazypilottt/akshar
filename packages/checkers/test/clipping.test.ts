@@ -5,13 +5,13 @@ const check = fixtures();
 const heading = (text: string, css: string) => `<h1 style="font-size:30px;${css}">${text}</h1>`;
 
 test('a line height that is too low for the marks of the script', async () => {
-  const css = 'line-height:0.9;overflow:hidden';
+  const css = 'line-height:0.8;overflow:hidden';
   const [problem, ...more] = await check('hi', heading('कीटों ने बनाया', css), heading('Bugs', css));
   expect(more).toEqual([]);
   expect(problem).toMatchObject({
     class: 'clipping',
     severity: 'serious',
-    message: { id: 'clipping.line-height', params: { lineHeight: 27, minimum: 1.2 } },
+    message: { id: 'clipping.line-height', params: { lineHeight: 24, minimum: 1.2 } },
   });
 });
 
@@ -49,6 +49,14 @@ test('lines so close that marks touch', async () => {
   ]);
 });
 
+test('letters over a gap in the line below do not touch it', async () => {
+  // The same tight lines twice. Only the second text has marks right above each other.
+  const css = 'line-height:1.05;width:110px';
+  const touching = async (text: string) => brief(await check('hi', heading(text, css)));
+  expect(await touching('कमल कमल')).toEqual([]);
+  expect(await touching('फूफूफू कीकीकी')).toEqual([['clipping.touching', 'minor', 'फूफूफू कीकीकी']]);
+});
+
 test('says nothing when there is room', async () => {
   for (const [language, text] of [
     ['hi', 'अपनी ज़रूरत की चीज़ें चुनें'],
@@ -56,7 +64,7 @@ test('says nothing when there is room', async () => {
     ['ml', 'നിങ്ങളുടെ ഉൽപ്പന്നങ്ങൾ'],
     ['ur', 'اپنی پسند کی چیزیں چنیں'],
   ] as const) {
-    // Until the letters themselves are measured, Urdu needs room for its tallest words.
+    // Some strokes of the Nastaliq style of Urdu reach far above the line.
     const lineHeight = language === 'ur' ? 2.8 : 1.6;
     const css = `line-height:${lineHeight};overflow:hidden;width:340px`;
     expect(brief(await check(language, heading(text, css))), language).toEqual([]);

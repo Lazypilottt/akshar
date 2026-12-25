@@ -114,8 +114,6 @@ same project planted these bugs and wrote the checkers, so expect worse results 
 ## Limits
 
 - It checks what the browser draws. It does not judge whether a translation is good.
-- How far letters reach above and below the line is still an estimate, so a tight box can cause
-  a false alarm.
 - The translations of the demo shop were written by a machine. No fluent reader has checked
   them yet.
 - Only Chromium is used so far.
