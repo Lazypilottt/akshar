@@ -1,6 +1,6 @@
 {
   "name": "@akshar/pseudo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Stress text in Indian scripts, as wide as real translations",
   "license": "Apache-2.0",
   "type": "module",

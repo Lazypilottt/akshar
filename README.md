@@ -4,7 +4,7 @@ Akshar finds layout and script bugs in web apps that speak Indian languages. It 
 screen of an app in up to 12 languages and 10 scripts, checks what the browser really drew,
 and shows the problems in a static web report.
 
-[![The wall: every screen of a demo shop in 13 languages, with coloured marks on the ones that have a problem](docs/screenshots/v0.1/wall-1440-light.webp)](docs/screenshots/v0.1)
+[![The wall: every screen of a demo shop in 13 languages, with coloured marks on the ones that have a problem](docs/screenshots/v0.2/wall-1440-light.webp)](docs/screenshots/v0.2)
 
 Akshar works, but it knows only nine of the ten kinds of bugs it is meant to find, and it is not
 on npm yet. [PROGRESS.md](PROGRESS.md) says what is done and what is not.

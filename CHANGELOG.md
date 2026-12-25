@@ -1,13 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.2.0, 2026-12-25
 
 - Four new checkers: letters that do not join, characters without a font, text that is shortened
   inside a syllable, and lines that break inside a syllable.
 - `akshar run --pseudo` puts stress text into an English app and shows where translations will
   not fit, before there are any.
+- `--engines chromium,firefox,webkit` checks an app in several browsers. The report shows them side
+  by side and names the findings that only some of them have.
+- A microscope in the report shows step by step how a font builds a syllable.
+- The wall can be dragged and zoomed like a map, also with thousands of screens.
 - Cut-off letters are measured with the fonts that drew them, which removes most false alarms.
 - A run keeps a copy of the translation files.
+
+Runs of version 0.1.0 can still be opened. The microscope needs a new run.
+
+Not built yet: the checker for sentences that are glued together, fix suggestions beyond one
+sentence, and comparing two runs.
 
 ## 0.1.0, 2026-12-25
 

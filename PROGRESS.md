@@ -220,7 +220,7 @@ cannot show.
 `pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build` first. Then
 `npx tsx scripts/serve.ts apps/viewer/.akshar/report 4804` and open `http://127.0.0.1:4804`.
 
-**Pictures.** [docs/screenshots/v0.1](docs/screenshots/v0.1), on a phone and a desktop, in both
+**Pictures.** [docs/screenshots/v0.2](docs/screenshots/v0.2), on a phone and a desktop, in both
 themes.
 
 **Tested.**
@@ -536,12 +536,38 @@ and open `/#/screen/checkout/te?finding=844c8f7d080d&syllable=main`.
 **Limits.** The microscope shapes one syllable alone, or in Urdu one group of joined letters. In the
 whole text a font may draw it a little differently. System fonts in Firefox and WebKit are unknown, and it says so.
 
+## 16. Review of version 0.2.0
+
+**Checked** in a new copy of the repository, installed as the README says.
+
+- Lint, types, 386 unit tests, 125 tests and stories of the viewer, 21 tests of the shop, and the
+  limits for size and speed pass.
+- Three full runs with all 12 languages, scored against the list of planted bugs:
+
+| Run                                 | Screens | Planted | Found | False alarms |
+| ----------------------------------- | ------: | ------: | ----: | -----------: |
+| Chromium, translations              |     624 |      96 |    96 |            0 |
+| Chromium, stress text               |     624 |      50 |    50 |            0 |
+| Firefox and WebKit each, on a phone |     312 |      92 |    92 |            0 |
+
+- The goal was to find 95 % and to be right in 90 %. Every kind reaches 100 %. The list and the
+  checkers have the same author, so this says little about other apps.
+- A tiny app that is not part of the repository, in three languages and three browsers. Akshar found
+  the three mistakes that I had put in.
+
+**Not checked.** CI has never run, because there is no repository on GitHub yet. No fluent reader has
+checked the syllables, the translations or the microscope. Nobody but me has looked at the design.
+
+**Pictures.** [docs/screenshots/v0.2](docs/screenshots/v0.2), on a phone and a desktop, in both
+themes.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
    images in `apps/viewer/e2e/__screenshots__`. Later parts build on it.
-2. Look at the report: the pictures in [docs/screenshots/v0.1](docs/screenshots/v0.1), or
-   the sample report as described in part 7. Say what you would change.
+2. Look at the report: the pictures in [docs/screenshots/v0.2](docs/screenshots/v0.2), or
+   the sample report as described in part 7. New since version 0.1 are the microscope, the view of
+   several browsers and the map-like wall. Say what you would change.
 3. Ask one fluent reader per language to check `apps/bugbazaar/src/messages/<language>.json`
    and the picture of that language's planted bugs. Then set the status in `reviews.json`.
    Name a reader only if they agree. Ask the same readers to read the file of their script in
