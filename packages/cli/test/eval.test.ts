@@ -52,6 +52,20 @@ test('a side effect that the list names is neither right nor wrong', () => {
   expect(total).toMatchObject({ found: 1, falseAlarms: 0, precision: 1 });
 });
 
+test('in a run with stress text, a box that is too narrow is a risk', () => {
+  const plants = [
+    plant('narrow', { mode: 'both' }),
+    plant('tight', { class: 10, mode: 'pseudo', selector: '[data-i18n="b"]' }),
+    plant('text', { class: 7 }),
+  ];
+  const stress = { ...run, mode: 'pseudo' as const };
+  const risk = finding({ class: 'length-risk' });
+  const result = evaluate(stress, [risk], plants, ['clipping', 'length-risk']);
+  expect(result.scores[1]).toMatchObject({ planted: 2, found: 1, falseAlarms: 0 });
+  expect(result.missed.map((item) => item.id)).toEqual(['tight']);
+  expect(result.skipped.map((item) => item.reason)).toEqual(['stress text does not show it']);
+});
+
 test('bugs that this run cannot show are listed with the reason, not counted', () => {
   const plants = [
     plant('language', { language: 'te' }),

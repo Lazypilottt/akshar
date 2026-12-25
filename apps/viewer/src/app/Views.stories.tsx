@@ -78,6 +78,7 @@ export const Broken = fixed({ status: 'broken', detail: 'findings.json is missin
 export const UnknownAddress = fixed({ status: 'none' }, '/nowhere');
 
 export const Wall = sample('/');
+export const StressText = sample('/', (run, findings) => [{ ...run, mode: 'pseudo' }, findings]);
 export const WallSmallest = sample('/?zoom=1');
 export const WallFiltered = sample('/?severity=critical&language=ta,ur');
 export const WallNothingMatches = sample('/?language=hi&kind=overflow&severity=critical');

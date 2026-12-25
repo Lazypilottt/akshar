@@ -72,6 +72,21 @@ for (const lang of ['en', 'ta', 'ur']) {
   }
 }
 
+test('the CSS mistakes sleep in the English shop until the page gets another language', async ({
+  page,
+}) => {
+  await open(page, '/profile', 'lang=en');
+  const button = page.locator('[data-i18n="profile.edit"]');
+  const width = () => button.evaluate((element) => getComputedStyle(element).width);
+  const before = await width();
+  await page.evaluate(() => (document.documentElement.lang = 'hi'));
+  expect(await width()).toBe('106px');
+  expect(before).not.toBe('106px');
+  await open(page, '/profile', 'lang=en&plants=off');
+  await page.evaluate(() => (document.documentElement.lang = 'hi'));
+  expect(await width()).toBe(before);
+});
+
 test('no screen scrolls sideways at any width', async ({ page }) => {
   for (const width of [360, 768, 1280, 1440, 2560]) {
     await page.setViewportSize({ width, height: 800 });

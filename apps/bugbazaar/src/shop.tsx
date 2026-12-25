@@ -11,8 +11,8 @@ import {
 import { createIntl, createIntlCache } from 'react-intl';
 import { getLanguage } from '@akshar/script';
 import { MESSAGES } from './messages';
-import { plantedStyle, plantedText, writeValue } from './plants/mechanisms';
-import { findPlant } from './plants/registry';
+import { plantedRule, plantedStyle, plantedText, writeValue } from './plants/mechanisms';
+import { findPlant, plantsFor } from './plants/registry';
 import type { Value } from './values';
 
 interface Shop {
@@ -136,6 +136,16 @@ export function T<Tag extends ElementType = 'span'>({
       {text}
     </Element>
   );
+}
+
+/** The CSS mistakes of the other languages, which sleep in the style sheet of the English shop. */
+export function SleepingPlants() {
+  const { lang, path } = useShop();
+  if (lang !== 'en') return null;
+  const rules = plantsFor(path)
+    .filter((plant) => plantedStyle(plant.how))
+    .map((plant) => plantedRule(`:root:lang(${plant.language}) ${plant.selector}`, plant.how));
+  return <style>{rules.join('\n')}</style>;
 }
 
 /** True when the sentence at this place is planted as glued-together pieces. */

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'zod';
 import { readRun } from '@akshar/capture';
+import { checkedIn } from '@akshar/checkers';
 import {
   FAILURE_CLASSES,
   findings as findingsSchema,
@@ -23,8 +24,8 @@ const plantSchema = z.object({
   also: z.array(z.int()).default([]),
   /** Only visible with this font profile. */
   profile: z.string().optional(),
-  /** Only visible in a run with stress text. */
-  mode: z.enum(['pseudo']).optional(),
+  /** Whether a run with stress text shows it: only such a run, or that one and translations. */
+  mode: z.enum(['pseudo', 'both']).optional(),
 });
 export type Plant = z.infer<typeof plantSchema>;
 
@@ -60,6 +61,11 @@ export function evaluate(
   plants: Plant[],
   checked: readonly FailureClass[],
 ): Evaluation {
+  // Stress text is made to be long, so a box that is too narrow is a risk there, not yet a bug.
+  const kindOf = (plant: Plant): FailureClass => {
+    const kind = classOf(plant.class);
+    return run.mode === 'pseudo' && kind === 'overflow' ? 'length-risk' : kind;
+  };
   const path = new Map(run.routes.map((route) => [route.id, route.path]));
   const skipped: Evaluation['skipped'] = [];
   const active = plants.filter((plant) => {
@@ -67,13 +73,15 @@ export function evaluate(
       ? 'its language is not in this run'
       : !run.routes.some((route) => route.path === plant.route)
         ? 'its screen is not in this run'
-        : plant.mode && plant.mode !== run.mode
-          ? 'it shows only in a run with stress text'
-          : plant.profile && !run.fontProfiles.includes(plant.profile)
-            ? `it needs the font profile ${plant.profile}`
-            : !checked.includes(classOf(plant.class))
-              ? 'its class has no checker yet'
-              : undefined;
+        : run.mode === 'pseudo' && !plant.mode
+          ? 'stress text does not show it'
+          : run.mode === 'translations' && plant.mode === 'pseudo'
+            ? 'it shows only in a run with stress text'
+            : plant.profile && !run.fontProfiles.includes(plant.profile)
+              ? `it needs the font profile ${plant.profile}`
+              : !checked.includes(kindOf(plant))
+                ? 'its class has no checker yet'
+                : undefined;
     if (reason) skipped.push({ plant, reason });
     return !reason;
   });
@@ -87,7 +95,7 @@ export function evaluate(
   const falseAlarms: Finding[] = [];
   for (const finding of findings) {
     const here = plants.filter((plant) => at(finding, plant));
-    const matches = here.filter((plant) => classOf(plant.class) === finding.class);
+    const matches = here.filter((plant) => kindOf(plant) === finding.class);
     if (matches.length > 0) {
       matches.forEach((plant) => found.add(plant));
       right.set(finding.class, (right.get(finding.class) ?? 0) + 1);
@@ -109,7 +117,7 @@ export function evaluate(
   const scores = checked.map((name) => ({
     class: name,
     ...score(
-      active.filter((plant) => classOf(plant.class) === name),
+      active.filter((plant) => kindOf(plant) === name),
       right.get(name) ?? 0,
       falseAlarms.filter((finding) => finding.class === name).length,
     ),
@@ -127,17 +135,13 @@ export function evaluate(
   };
 }
 
-export async function evaluateRun(
-  folder: string,
-  plantedFile: string,
-  checked: readonly FailureClass[],
-): Promise<Evaluation> {
+export async function evaluateRun(folder: string, plantedFile: string): Promise<Evaluation> {
   const run = await readRun(folder);
   const file = JSON.parse(await readFile(join(folder, 'findings.json'), 'utf8')) as unknown;
   const { plants } = z
     .object({ plants: z.array(plantSchema) })
     .parse(parse(await readFile(plantedFile, 'utf8')));
-  return evaluate(run, findingsSchema.parse(file).findings, plants, checked);
+  return evaluate(run, findingsSchema.parse(file).findings, plants, checkedIn(run.mode));
 }
 
 const percent = (share: number | undefined) =>

@@ -1,0 +1,410 @@
+{
+  "about": "Width of a translation divided by the width of the English text, by the length of the English text in characters. half: median. most: nine of ten translations are not wider. word: widths of single words in units of the font size.",
+  "corpus": "MediaWiki 1.46.0, interface texts",
+  "fonts": "Noto Sans, noto-monthly-release-2026.12.01",
+  "lengths": [
+    5,
+    10,
+    20,
+    40,
+    null
+  ],
+  "languages": {
+    "hi": {
+      "ratios": [
+        {
+          "texts": 198,
+          "half": 0.98,
+          "most": 1.71
+        },
+        {
+          "texts": 443,
+          "half": 0.76,
+          "most": 1.26
+        },
+        {
+          "texts": 776,
+          "half": 0.8,
+          "most": 1.15
+        },
+        {
+          "texts": 584,
+          "half": 0.82,
+          "most": 1.1
+        },
+        {
+          "texts": 482,
+          "half": 0.84,
+          "most": 1.03
+        }
+      ],
+      "word": {
+        "half": 1.64,
+        "most": 2.91
+      }
+    },
+    "mr": {
+      "ratios": [
+        {
+          "texts": 167,
+          "half": 0.97,
+          "most": 2.21
+        },
+        {
+          "texts": 338,
+          "half": 0.81,
+          "most": 1.48
+        },
+        {
+          "texts": 583,
+          "half": 0.89,
+          "most": 1.4
+        },
+        {
+          "texts": 396,
+          "half": 0.85,
+          "most": 1.17
+        },
+        {
+          "texts": 252,
+          "half": 0.85,
+          "most": 1.06
+        }
+      ],
+      "word": {
+        "half": 2.24,
+        "most": 3.78
+      }
+    },
+    "bn": {
+      "ratios": [
+        {
+          "texts": 207,
+          "half": 1.17,
+          "most": 2.37
+        },
+        {
+          "texts": 441,
+          "half": 0.97,
+          "most": 1.63
+        },
+        {
+          "texts": 768,
+          "half": 1.08,
+          "most": 1.52
+        },
+        {
+          "texts": 572,
+          "half": 1.02,
+          "most": 1.34
+        },
+        {
+          "texts": 455,
+          "half": 1.01,
+          "most": 1.22
+        }
+      ],
+      "word": {
+        "half": 2.57,
+        "most": 4.1
+      }
+    },
+    "as": {
+      "ratios": [
+        {
+          "texts": 158,
+          "half": 1.57,
+          "most": 2.4
+        },
+        {
+          "texts": 305,
+          "half": 0.95,
+          "most": 1.67
+        },
+        {
+          "texts": 515,
+          "half": 1.02,
+          "most": 1.54
+        },
+        {
+          "texts": 342,
+          "half": 0.96,
+          "most": 1.32
+        },
+        {
+          "texts": 207,
+          "half": 0.91,
+          "most": 1.14
+        }
+      ],
+      "word": {
+        "half": 2.45,
+        "most": 3.97
+      }
+    },
+    "pa": {
+      "ratios": [
+        {
+          "texts": 198,
+          "half": 0.91,
+          "most": 1.7
+        },
+        {
+          "texts": 418,
+          "half": 0.77,
+          "most": 1.27
+        },
+        {
+          "texts": 719,
+          "half": 0.81,
+          "most": 1.2
+        },
+        {
+          "texts": 498,
+          "half": 0.83,
+          "most": 1.11
+        },
+        {
+          "texts": 367,
+          "half": 0.85,
+          "most": 1.05
+        }
+      ],
+      "word": {
+        "half": 1.58,
+        "most": 2.98
+      }
+    },
+    "gu": {
+      "ratios": [
+        {
+          "texts": 152,
+          "half": 0.95,
+          "most": 1.69
+        },
+        {
+          "texts": 304,
+          "half": 0.77,
+          "most": 1.2
+        },
+        {
+          "texts": 472,
+          "half": 0.83,
+          "most": 1.29
+        },
+        {
+          "texts": 293,
+          "half": 0.79,
+          "most": 1.02
+        },
+        {
+          "texts": 178,
+          "half": 0.73,
+          "most": 0.92
+        }
+      ],
+      "word": {
+        "half": 1.99,
+        "most": 3.16
+      }
+    },
+    "or": {
+      "ratios": [
+        {
+          "texts": 138,
+          "half": 1.43,
+          "most": 2.27
+        },
+        {
+          "texts": 310,
+          "half": 0.94,
+          "most": 1.65
+        },
+        {
+          "texts": 500,
+          "half": 1,
+          "most": 1.61
+        },
+        {
+          "texts": 331,
+          "half": 0.98,
+          "most": 1.39
+        },
+        {
+          "texts": 211,
+          "half": 0.92,
+          "most": 1.18
+        }
+      ],
+      "word": {
+        "half": 2.5,
+        "most": 4.31
+      }
+    },
+    "ta": {
+      "ratios": [
+        {
+          "texts": 169,
+          "half": 1.65,
+          "most": 3.16
+        },
+        {
+          "texts": 351,
+          "half": 1.52,
+          "most": 2.59
+        },
+        {
+          "texts": 567,
+          "half": 1.68,
+          "most": 2.46
+        },
+        {
+          "texts": 381,
+          "half": 1.62,
+          "most": 2.15
+        },
+        {
+          "texts": 248,
+          "half": 1.47,
+          "most": 1.83
+        }
+      ],
+      "word": {
+        "half": 5.11,
+        "most": 8.41
+      }
+    },
+    "te": {
+      "ratios": [
+        {
+          "texts": 197,
+          "half": 1.41,
+          "most": 1.84
+        },
+        {
+          "texts": 416,
+          "half": 1,
+          "most": 1.57
+        },
+        {
+          "texts": 726,
+          "half": 1.04,
+          "most": 1.45
+        },
+        {
+          "texts": 522,
+          "half": 0.96,
+          "most": 1.27
+        },
+        {
+          "texts": 411,
+          "half": 0.89,
+          "most": 1.1
+        }
+      ],
+      "word": {
+        "half": 2.96,
+        "most": 4.86
+      }
+    },
+    "kn": {
+      "ratios": [
+        {
+          "texts": 153,
+          "half": 1.5,
+          "most": 2.23
+        },
+        {
+          "texts": 299,
+          "half": 1.05,
+          "most": 1.69
+        },
+        {
+          "texts": 398,
+          "half": 1.23,
+          "most": 1.72
+        },
+        {
+          "texts": 212,
+          "half": 1.1,
+          "most": 1.48
+        },
+        {
+          "texts": 122,
+          "half": 1.05,
+          "most": 1.31
+        }
+      ],
+      "word": {
+        "half": 3.29,
+        "most": 5.73
+      }
+    },
+    "ml": {
+      "ratios": [
+        {
+          "texts": 206,
+          "half": 2.44,
+          "most": 3.26
+        },
+        {
+          "texts": 440,
+          "half": 1.59,
+          "most": 2.66
+        },
+        {
+          "texts": 776,
+          "half": 1.7,
+          "most": 2.43
+        },
+        {
+          "texts": 583,
+          "half": 1.57,
+          "most": 2.1
+        },
+        {
+          "texts": 444,
+          "half": 1.43,
+          "most": 1.77
+        }
+      ],
+      "word": {
+        "half": 5.13,
+        "most": 8.77
+      }
+    },
+    "ur": {
+      "ratios": [
+        {
+          "texts": 185,
+          "half": 1.03,
+          "most": 2.06
+        },
+        {
+          "texts": 390,
+          "half": 0.73,
+          "most": 1.26
+        },
+        {
+          "texts": 689,
+          "half": 0.81,
+          "most": 1.26
+        },
+        {
+          "texts": 489,
+          "half": 0.82,
+          "most": 1.15
+        },
+        {
+          "texts": 340,
+          "half": 0.85,
+          "most": 1.1
+        }
+      ],
+      "word": {
+        "half": 1.61,
+        "most": 2.63
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { chromium, type Browser } from 'playwright';
 import { afterAll, beforeAll } from 'vitest';
 import { inPage, notoFonts, prepareFontProfile, probe, usedFonts } from '@akshar/capture';
-import { SCHEMA_VERSION, type Capture, type Screen } from '@akshar/capture/schema';
+import { SCHEMA_VERSION, type Capture, type Run, type Screen } from '@akshar/capture/schema';
 import { checkScreen, FontShelf, type Problem, type Wording } from '../src';
 
 const VIEWPORT = { name: 'phone', width: 360, height: 640, scale: 1 };
@@ -65,12 +65,13 @@ export function fixtures() {
     english?: string,
     allowWords: string[] = [],
     wording?: Wording,
+    mode: Run['mode'] = 'translations',
   ): Promise<Problem[]> {
     const screen: Screen = {
       ...{ id: language, route: 'home', language, viewport: 'phone', engine: 'chromium' },
       ...{ fonts: 'noto', url: '', status: 'ok', width: 360, height: 640, texts: 0 },
     };
-    const run = { viewports: [VIEWPORT], allowWords };
+    const run = { mode, viewports: [VIEWPORT], allowWords };
     const source = english === undefined ? undefined : (await open(english, 'en')).capture;
     const { capture } = await open(html, language);
     return checkScreen(run, screen, capture, source, shelf, wording);
@@ -81,7 +82,10 @@ export function fixtures() {
     const { capture, picture } = await open(html, language);
     return { layout: shelf.typeset(capture.texts[0]!, capture), picture };
   }
-  return Object.assign(check, { layout });
+  /** The problems on a page with stress text. */
+  const stress = (language: string, html: string, english: string) =>
+    check(language, html, english, [], undefined, 'pseudo');
+  return Object.assign(check, { layout, stress });
 }
 
 export const brief = (problems: Problem[]) =>

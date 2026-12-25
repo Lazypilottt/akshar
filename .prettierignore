@@ -2,6 +2,7 @@ pnpm-lock.yaml
 dist
 data/cache
 data/manifest.json
+data/expansion.json
 **/generated/**
 **/__screenshots__/**
 storybook-static

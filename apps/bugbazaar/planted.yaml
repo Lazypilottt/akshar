@@ -7,7 +7,7 @@
 #   how       the mistake that src/plants/mechanisms.ts makes at this place
 #   also      other classes that the same mistake causes at the same place
 #   profile   the bug shows only with this set of system fonts
-#   mode      the bug shows only in stress text
+#   mode      pseudo: the bug shows only in stress text; both: there and in the translations
 #
 # Every other screen is clean. In each language five of the twelve screens have no bug at all;
 # they are listed under `clean`.
@@ -20,6 +20,7 @@ plants:
     selector: '[data-i18n="profile.signOut"]'
     description: 'The button has a fixed width, so the end of the label is cut off.'
     how: { mechanism: fixed-width, px: 86 }
+    mode: both
   - id: hi-02
     class: 2
     language: hi
@@ -27,6 +28,7 @@ plants:
     selector: '[data-i18n="home.title"]'
     description: 'The headline has a line height of 0.9, so vowel signs above the line are cut off.'
     how: { mechanism: tight-line }
+    mode: both
   - id: hi-03
     class: 3
     language: hi
@@ -41,6 +43,7 @@ plants:
     selector: '[data-i18n="home.offerTitle"]'
     description: 'The display font has Latin letters only, so the heading falls back to a system font.'
     how: { mechanism: font, family: "'Bazaar Display', serif" }
+    mode: both
   - id: hi-05
     class: 5
     language: hi
@@ -82,7 +85,7 @@ plants:
     route: /profile
     selector: '[data-i18n="profile.edit"]'
     description: 'The button has a fixed width with almost no room to spare.'
-    how: { mechanism: tight-box, px: 110 }
+    how: { mechanism: tight-box, px: 106 }
     mode: pseudo
 
   # Marathi
@@ -93,6 +96,7 @@ plants:
     selector: '[data-i18n="product.buy"]'
     description: 'The button is too narrow for the label, so it ends in an ellipsis.'
     how: { mechanism: ellipsis, px: 122 }
+    mode: both
   - id: mr-02
     class: 2
     language: mr
@@ -100,6 +104,7 @@ plants:
     selector: '[data-i18n="done.title"]'
     description: 'The headline has a line height of 0.9, so vowel signs above and below are cut off.'
     how: { mechanism: tight-line }
+    mode: both
   - id: mr-03
     class: 3
     language: mr
@@ -107,6 +112,7 @@ plants:
     selector: '[data-i18n="p.magnifier.text"]'
     description: 'The web font lost its shaping rules, so conjuncts and vowel signs do not form.'
     how: { mechanism: font, family: "'Bazaar Plain'" }
+    mode: both
   - id: mr-04
     class: 4
     language: mr
@@ -114,6 +120,7 @@ plants:
     selector: '[data-i18n="product.about"]'
     description: 'The display font has Latin letters only, so the heading falls back to a system font.'
     how: { mechanism: font, family: "'Bazaar Display', serif" }
+    mode: both
   - id: mr-05
     class: 5
     language: mr
@@ -166,6 +173,7 @@ plants:
     selector: '[data-i18n="settings.save"]'
     description: 'The button has a fixed width, so the end of the label is cut off.'
     how: { mechanism: fixed-width, px: 128 }
+    mode: both
   - id: bn-02
     class: 2
     language: bn
@@ -173,6 +181,7 @@ plants:
     selector: '[data-i18n="cart.title"]'
     description: 'The headline has a fixed height, so the parts below the line are cut off.'
     how: { mechanism: fixed-height, em: 1.08 }
+    mode: both
   - id: bn-03
     class: 3
     language: bn
@@ -180,6 +189,7 @@ plants:
     selector: '[data-i18n="orders.title"]'
     description: 'The web font lost its shaping rules, so the reph in র্ডা does not form.'
     how: { mechanism: font, family: "'Bazaar Plain'" }
+    mode: both
   - id: bn-04
     class: 4
     language: bn
@@ -239,6 +249,7 @@ plants:
     selector: '[data-i18n="product.add"]'
     description: 'The button has a fixed width, so the label runs over its edge.'
     how: { mechanism: spill, px: 109 }
+    mode: both
   - id: as-02
     class: 2
     language: as
@@ -246,6 +257,7 @@ plants:
     selector: '[data-i18n="profile.title"]'
     description: 'The headline has a fixed height, so the bottoms of the letters are cut off.'
     how: { mechanism: fixed-height, em: 1.02 }
+    mode: both
   - id: as-03
     class: 3
     language: as
@@ -260,6 +272,7 @@ plants:
     selector: '[data-i18n="settings.textSize"]'
     description: 'The heading relies on system fonts, so a phone without a Bengali-script font shows boxes.'
     how: { mechanism: font, family: 'system-ui' }
+    mode: both
     profile: low-end-android
   - id: as-05
     class: 5
@@ -313,6 +326,7 @@ plants:
     selector: '[data-i18n="profile.signOut"]'
     description: 'The button has a fixed width, so the label runs over its edge.'
     how: { mechanism: spill, px: 86 }
+    mode: both
   - id: pa-02
     class: 2
     language: pa
@@ -320,6 +334,7 @@ plants:
     selector: '[data-i18n="home.offerTitle"]'
     description: 'The heading has a fixed height, so the vowel signs below the line are cut off.'
     how: { mechanism: fixed-height, em: 1.1 }
+    mode: both
   - id: pa-03
     class: 3
     language: pa
@@ -334,6 +349,7 @@ plants:
     selector: '[data-i18n="checkout.payment"]'
     description: 'The display font has Latin letters only, so the heading falls back to a system font.'
     how: { mechanism: font, family: "'Bazaar Display', serif" }
+    mode: both
   - id: pa-05
     class: 5
     language: pa
@@ -386,6 +402,7 @@ plants:
     selector: '[data-i18n="profile.signOut"]'
     description: 'The button is too narrow for the label, so it ends in an ellipsis.'
     how: { mechanism: ellipsis, px: 120 }
+    mode: both
   - id: gu-02
     class: 2
     language: gu
@@ -393,6 +410,7 @@ plants:
     selector: '[data-i18n="product.about"]'
     description: 'The heading has a line height of 0.9, so marks above the line are cut off.'
     how: { mechanism: tight-line }
+    mode: both
   - id: gu-03
     class: 3
     language: gu
@@ -400,6 +418,7 @@ plants:
     selector: '[data-i18n="profile.address"]'
     description: 'The web font lost its shaping rules, so the conjunct સ્ટે does not form.'
     how: { mechanism: font, family: "'Bazaar Plain'" }
+    mode: both
   - id: gu-04
     class: 4
     language: gu
@@ -459,6 +478,7 @@ plants:
     selector: '[data-i18n="search.sort"]'
     description: 'The button has a fixed width, so the end of the label is cut off.'
     how: { mechanism: fixed-width, px: 108 }
+    mode: both
   - id: or-02
     class: 2
     language: or
@@ -466,6 +486,7 @@ plants:
     selector: '[data-i18n="checkout.title"]'
     description: 'The headline has a fixed height, so the bottoms of the letters are cut off.'
     how: { mechanism: fixed-height, em: 1.02 }
+    mode: both
   - id: or-03
     class: 3
     language: or
@@ -480,6 +501,7 @@ plants:
     selector: '[data-i18n="cart.title"]'
     description: 'The display font has Latin letters only, so the headline falls back to a system font.'
     how: { mechanism: font, family: "'Bazaar Display', serif" }
+    mode: both
   - id: or-05
     class: 5
     language: or
@@ -532,6 +554,7 @@ plants:
     selector: '[data-i18n="order.help"]'
     description: 'The button is too narrow for the label, so it ends in an ellipsis.'
     how: { mechanism: ellipsis, px: 243 }
+    mode: both
   - id: ta-02
     class: 2
     language: ta
@@ -539,6 +562,7 @@ plants:
     selector: '[data-i18n="home.title"]'
     description: 'The headline has a fixed height, so everything below the first line is cut off.'
     how: { mechanism: fixed-height, em: 1.55 }
+    mode: both
   - id: ta-03
     class: 3
     language: ta
@@ -606,6 +630,7 @@ plants:
     selector: '[data-i18n="cart.remove"]'
     description: 'The remove buttons have a fixed width, so the label runs over the edge.'
     how: { mechanism: spill, px: 76 }
+    mode: both
   - id: te-02
     class: 2
     language: te
@@ -613,6 +638,7 @@ plants:
     selector: '[data-i18n="search.title"]'
     description: 'The headline has a line height of 0.9, so letters joined below the line are cut off.'
     how: { mechanism: tight-line }
+    mode: both
   - id: te-03
     class: 3
     language: te
@@ -620,6 +646,7 @@ plants:
     selector: '[data-i18n="p.cabinet.text"]'
     description: 'The web font lost its shaping rules, so letters do not join below each other.'
     how: { mechanism: font, family: "'Bazaar Plain'" }
+    mode: both
   - id: te-04
     class: 4
     language: te
@@ -627,6 +654,7 @@ plants:
     selector: '[data-i18n="home.offerTitle"]'
     description: 'The heading relies on system fonts, so a phone without a Telugu font shows boxes.'
     how: { mechanism: font, family: 'system-ui' }
+    mode: both
     profile: low-end-android
   - id: te-05
     class: 5
@@ -680,6 +708,7 @@ plants:
     selector: '[data-i18n="done.track"]'
     description: 'The button has a fixed width, so the end of the label is cut off.'
     how: { mechanism: fixed-width, px: 145 }
+    mode: both
   - id: kn-02
     class: 2
     language: kn
@@ -687,6 +716,7 @@ plants:
     selector: '[data-i18n="checkout.address"]'
     description: 'The heading has a fixed height, so the parts below the line are cut off.'
     how: { mechanism: fixed-height, em: 1.02 }
+    mode: both
   - id: kn-03
     class: 3
     language: kn
@@ -701,6 +731,7 @@ plants:
     selector: '[data-i18n="profile.addresses"]'
     description: 'The heading relies on system fonts, so a phone without a Kannada font shows boxes.'
     how: { mechanism: font, family: 'system-ui' }
+    mode: both
     profile: low-end-android
   - id: kn-05
     class: 5
@@ -754,6 +785,7 @@ plants:
     selector: '[data-i18n="home.shopAll"]'
     description: 'The button is too narrow for the label, so it ends in an ellipsis.'
     how: { mechanism: ellipsis, px: 130 }
+    mode: both
   - id: ml-02
     class: 2
     language: ml
@@ -761,6 +793,7 @@ plants:
     selector: '[data-i18n="product.add"]'
     description: 'The button has a fixed height, so the bottoms of the letters are cut off.'
     how: { mechanism: fixed-height, em: 1.25 }
+    mode: both
   - id: ml-03
     class: 3
     language: ml
@@ -768,6 +801,8 @@ plants:
     selector: '[data-i18n="done.title"]'
     description: 'The web font lost its shaping rules, so conjuncts do not form.'
     how: { mechanism: font, family: "'Bazaar Plain'" }
+    also: [10]
+    mode: both
   - id: ml-04
     class: 4
     language: ml
@@ -775,6 +810,7 @@ plants:
     selector: '[data-i18n="order.gift"]'
     description: 'The heading relies on system fonts, so a phone without a Malayalam font shows boxes.'
     how: { mechanism: font, family: 'system-ui' }
+    mode: both
     profile: low-end-android
   - id: ml-05
     class: 5
@@ -828,6 +864,8 @@ plants:
     selector: '[data-i18n="search.sort"]'
     description: 'The button has a fixed width, so the end of the label is cut off.'
     how: { mechanism: fixed-width, px: 108 }
+    also: [2]
+    mode: both
   - id: ur-02
     class: 2
     language: ur
@@ -835,6 +873,7 @@ plants:
     selector: '[data-i18n="home.title"]'
     description: 'The headline has a fixed height, so the letters are cut off.'
     how: { mechanism: fixed-height, em: 1.7 }
+    mode: both
   - id: ur-03
     class: 3
     language: ur
@@ -850,6 +889,7 @@ plants:
     selector: '[data-i18n="product.about"]'
     description: 'The display font has Latin letters only, so the heading falls back to a system font.'
     how: { mechanism: font, family: "'Bazaar Display', serif" }
+    mode: both
   - id: ur-05
     class: 5
     language: ur

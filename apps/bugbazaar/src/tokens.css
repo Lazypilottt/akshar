@@ -75,8 +75,8 @@
 }
 
 :root:lang(ur) {
-  --lead: 2.6;
-  --lead-tight: 2.4;
+  --lead: 2.7;
+  --lead-tight: 2.7;
 }
 
 @media (prefers-reduced-motion: reduce) {

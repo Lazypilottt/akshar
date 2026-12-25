@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useT } from '../i18n';
 import { useReportSource } from '../report/context';
 import type { Search as SearchState } from '../report/filters';
-import { IconButton } from '../ui';
+import { Badge, IconButton } from '../ui';
 import type { CommandItem } from '../ui/CommandPalette';
 import { CommandPalette, loadRest, ShortcutsSheet } from './lazy';
 import { Logo } from './Logo';
@@ -103,7 +103,12 @@ export function Shell() {
           ))}
         </nav>
         <div className={styles.actions}>
-          {state.status === 'ready' && <span className={styles.app}>{state.report.run.name}</span>}
+          {state.status === 'ready' && (
+            <span className={styles.app}>
+              {state.report.run.name}
+              {state.report.run.mode === 'pseudo' && <Badge tone="accent">{t('run.stress')}</Badge>}
+            </span>
+          )}
           <IconButton
             label={t('palette.open')}
             shortcut={keysFor('palette')}

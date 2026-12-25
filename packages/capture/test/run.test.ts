@@ -70,6 +70,27 @@ async function contents(run: string) {
 }
 
 describe('a run', () => {
+  test('with stress text shows every language with the page of the source language', async () => {
+    const seen: string[] = [];
+    const run = await captureRun(config('stress', { routes: ['/'] }), {
+      mode: 'pseudo',
+      beforeCapture: async (page, language) => {
+        seen.push(`${language}: ${await page.locator('h1').innerText()}`);
+        await page.evaluate(() => (document.querySelector('h1')!.textContent = '[ङ्री]'));
+      },
+    });
+    expect(run.mode).toBe('pseudo');
+    expect(run.screens.map((screen) => screen.language)).toEqual(['en', 'hi', 'ur']);
+    expect(seen.toSorted()).toEqual(['hi: Hello', 'ur: Hello']);
+    const texts = await Promise.all(
+      run.screens.map(async (screen) => {
+        const capture = await readFile(join(folder, 'stress/run', screen.capture!), 'utf8');
+        return (JSON.parse(capture) as schema.Capture).texts[0]!.text;
+      }),
+    );
+    expect(texts).toEqual(['Hello', '[ङ्री]', '[ङ्री]']);
+  });
+
   test('captures every route, state and language, and follows the schema', async () => {
     const run = await captureRun(config('first'));
     expect(run.screens.map((screen) => [screen.route, screen.language, screen.status])).toEqual(
@@ -140,7 +161,8 @@ describe('a run', () => {
     let pages = 0;
     const closing = captureRun(settings, {
       beforeCapture: async (page) => {
-        if (++pages === 3) await page.context().browser()?.close();
+        // The third screen: English is not changed, so it is not counted.
+        if (++pages === 2) await page.context().browser()?.close();
       },
     });
     await expect(closing).rejects.toThrow(/browser closed.* 2 of \d+ screens are saved/);

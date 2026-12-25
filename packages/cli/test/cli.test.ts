@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { resolveConfig } from '@akshar/capture';
-import { applyFlags, createProgram } from '../src/cli';
+import { applyFlags, checkStress, createProgram } from '../src/cli';
 import { buildReport } from '../src/report';
 
 test('lists its commands in the help text', () => {
@@ -42,6 +42,16 @@ test('flags narrow the config', () => {
 test('a flag with an unknown name says which names there are', () => {
   expect(() => applyFlags(config, { config: '', languages: ['te'] })).toThrow(
     'The config has no language "te". It has: hi, ta.',
+  );
+});
+
+test('stress text goes to its own folder, and says when it cannot be made', () => {
+  expect(applyFlags(config, { config: '', pseudo: true }).out).toBe('/app/.akshar/pseudo');
+  expect(applyFlags(config, { config: '', pseudo: true, out: 'x' }).out).toBe('x');
+  expect(() => checkStress(config)).not.toThrow();
+  expect(() => checkStress({ ...config, sourceLanguage: 'de' })).toThrow('made from English');
+  expect(() => checkStress({ ...config, languages: ['hi', 'fr'] })).toThrow(
+    'There is no stress text for fr. There is for: hi, mr,',
   );
 });
 

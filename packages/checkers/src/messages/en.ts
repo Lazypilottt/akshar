@@ -41,6 +41,24 @@ export const en = {
         'The {language} text ends {over} px past the edge of the {room} px wide screen, so the page scrolls sideways.',
       fix: 'Let the text wrap, and check that {place} can get narrower than its content.',
     },
+    'length-risk.width': {
+      title: '{role} “{text}” has too little room for {language}',
+      cause:
+        'There is room for {room} px.[ English needs {english} px.] A usual {language} translation of this text needs about {usual} px, and one in ten needs more than {need} px.',
+      fix: 'Use min-width instead of a fixed width on {place}, or let the text wrap.',
+    },
+    'length-risk.lines': {
+      title: '{role} “{text}” has too few lines for {language}',
+      cause:
+        'The box shows {visible} lines.[ English needs {englishLines}.] One in ten {language} translations of this text needs {lines} or more.',
+      fix: 'Allow more lines on {place}.',
+    },
+    'length-risk.page': {
+      title: '{role} “{text}” can get wider than the screen in {language}',
+      cause:
+        'A long {language} translation ends {over} px past the edge of the {room} px wide screen, so the page scrolls sideways.',
+      fix: 'Let the text wrap, and check that {place} can get narrower than its content.',
+    },
     'clipping.lines': {
       title: '{role} “{text}” loses part of its text',
       cause:

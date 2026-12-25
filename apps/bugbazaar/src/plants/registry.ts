@@ -13,5 +13,12 @@ if (plantsOn) {
   }
 }
 
+/**
+ * The CSS mistakes on one screen, for all languages. The English shop has them as well, but they
+ * show only when somebody gives the page another language, as a run with stress text does.
+ */
+export const plantsFor = (route: string) =>
+  [...byPlace.values()].filter((plant) => plant.route === route);
+
 export const findPlant = (lang: string, route: string, id: string) =>
   byPlace.get(`${lang} ${route} [data-i18n="${id}"]`);

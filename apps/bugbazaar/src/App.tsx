@@ -3,7 +3,7 @@ import { Beetle } from './Picture';
 import { Order, Orders, Profile, Settings } from './screens/Account';
 import { Home, Search, SearchNone } from './screens/Browse';
 import { Cart, CartEmpty, Checkout, Done, Product } from './screens/Buy';
-import { Link, T, useShop } from './shop';
+import { Link, SleepingPlants, T, useShop } from './shop';
 
 const SCREENS: Record<string, ComponentType> = {
   '/': Home,
@@ -44,6 +44,7 @@ export function App() {
   const Screen = SCREENS[path] ?? Home;
   return (
     <>
+      <SleepingPlants />
       <header className="top">
         <Link to="/" className="brand">
           <Beetle />

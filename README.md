@@ -6,8 +6,8 @@ and shows the problems in a static web report.
 
 [![The wall: every screen of a demo shop in 13 languages, with coloured marks on the ones that have a problem](docs/screenshots/v0.1/wall-1440-light.webp)](docs/screenshots/v0.1)
 
-Akshar works, but it knows only eight of the ten kinds of bugs it is meant to find, and it is
-not on npm yet. [PROGRESS.md](PROGRESS.md) says what is done and what is not.
+Akshar works, but it knows only nine of the ten kinds of bugs it is meant to find, and it is not
+on npm yet. [PROGRESS.md](PROGRESS.md) says what is done and what is not.
 
 ## Quick start
 
@@ -70,20 +70,31 @@ Storybook works in place of routes. The comments in
 Check only apps that are yours or that you may test. On sites that are not on your machine,
 Akshar follows `robots.txt`, opens one page at a time and waits between pages.
 
+## Before there are translations
+
+```bash
+pnpm akshar run --pseudo -c path/to/akshar.config.mjs
+```
+
+opens the English app and replaces its texts with stress text in every language of the config,
+for example `[ङ्रीर्छृ छ्कृर्खृ लिङ्टीँ ठ्ठीट्गीँ]` for “Your cart is empty”. Stress text means nothing. It is as wide as nine
+of ten real translations are, and full of tall letters. It shows which boxes are too narrow or
+too low, and which fonts do not have the letters. The report goes to `.akshar/pseudo/report`.
+
 ## What it finds
 
-| Kind of bug                                                              | Works |
-| ------------------------------------------------------------------------ | ----- |
-| Text that is too wide: cut off, shortened with "…", or outside its box   | yes   |
-| Letters, marks or lines that are cut off at the top or bottom            | yes   |
-| Text that is not translated, or that mixes scripts                       | yes   |
-| Numbers, dates and amounts that are written in the wrong way             | yes   |
-| Letters that do not join or that show a dotted circle                    | yes   |
-| Characters that the app's font does not have                             | yes   |
-| Text that is shortened in the middle of a syllable                       | yes   |
-| Lines that break in the middle of a syllable                             | yes   |
-| Sentences that are glued together from parts                             | no    |
-| Places without room for longer translations, before there is translation | no    |
+| Kind of bug                                                            | Works |
+| ---------------------------------------------------------------------- | ----- |
+| Text that is too wide: cut off, shortened with "…", or outside its box | yes   |
+| Letters, marks or lines that are cut off at the top or bottom          | yes   |
+| Text that is not translated, or that mixes scripts                     | yes   |
+| Numbers, dates and amounts that are written in the wrong way           | yes   |
+| Letters that do not join or that show a dotted circle                  | yes   |
+| Characters that the app's font does not have                           | yes   |
+| Text that is shortened in the middle of a syllable                     | yes   |
+| Lines that break in the middle of a syllable                           | yes   |
+| Sentences that are glued together from parts                           | no    |
+| Places without room for longer translations (in a run with `--pseudo`) | yes   |
 
 Languages: Hindi, Marathi, Bengali, Assamese, Punjabi, Gujarati, Odia, Tamil, Telugu, Kannada,
 Malayalam and Urdu.
@@ -109,7 +120,7 @@ view. Everything works by keyboard; `?` lists the shortcuts.
 
 ## Accuracy
 
-On the 96 planted bugs of the eight kinds above, Akshar finds all 96 with no false alarm. The
+On the 96 planted bugs of the first eight kinds, Akshar finds all 96 with no false alarm. The
 same project planted these bugs and wrote the checkers, so expect worse results in other apps.
 [docs/accuracy.md](docs/accuracy.md) has the numbers and explains them.
 
@@ -122,6 +133,7 @@ same project planted these bugs and wrote the checkers, so expect worse results 
 - Text that the app itself cuts or wraps in a syllable is recognised with the translation files,
   or when the same text stands complete on another screen. Without either, only the clear cases
   are found.
+- Stress text is only as wide as most translations. A translation can still be longer.
 - Fonts of the system can be examined only on Linux.
 
 ## Contributing

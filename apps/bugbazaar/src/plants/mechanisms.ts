@@ -59,6 +59,16 @@ export function plantedStyle(how: Mechanism): CSSProperties | undefined {
   }
 }
 
+/** The same CSS mistake as a rule of a style sheet. */
+export function plantedRule(selector: string, how: Mechanism): string {
+  const declarations = Object.entries(plantedStyle(how) ?? {}).map(([name, value]) => {
+    const property = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    const unit = typeof value === 'number' && value !== 0 && name !== 'lineHeight' ? 'px' : '';
+    return `${property}: ${value}${unit} !important`;
+  });
+  return `${selector} { ${declarations.join('; ')} }`;
+}
+
 /** The string-handling mistakes, applied to the finished text. */
 export function plantedText(how: Mechanism, text: string): string {
   switch (how.mechanism) {

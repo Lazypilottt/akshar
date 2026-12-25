@@ -38,12 +38,14 @@ export interface RunOptions {
   fresh?: boolean;
   onProgress?: (progress: { done: number; total: number; screen: Screen }) => void;
   onNote?: (note: string) => void;
-  /** Changes the page just before it is measured. Used for stress text. */
+  /** Changes the page just before it is measured, but not in the source language. */
   beforeCapture?: (page: Page, language: string) => Promise<void>;
 }
 
 interface Job {
   screen: Screen;
+  /** The language that the app is asked for. */
+  shown: string;
   route: Route;
   steps: Steps | undefined;
   viewport: Viewport;
@@ -151,6 +153,8 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
       return browser;
     };
 
+    // There may be no translations yet, so stress text replaces the source language.
+    const shown = (language: string) => (mode === 'pseudo' ? config.sourceLanguage : language);
     const jobs: Job[] = [];
     for (const route of routes) {
       for (const language of [config.sourceLanguage, ...config.languages]) {
@@ -160,7 +164,7 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
               if ('viewports' in profile && !profile.viewports.includes(viewport.name)) continue;
               const fonts = linux ? profile.name : 'system';
               const id = [route.id, language, viewport.name, engine, fonts].join('--');
-              const url = addressFor(config, route.path, language);
+              const url = addressFor(config, route.path, shown(language));
               const { steps, ...plain } = route;
               const screen: Screen = {
                 id,
@@ -175,7 +179,8 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
                 height: 0,
                 texts: 0,
               };
-              jobs.push({ screen, route: plain, steps, viewport, profile: profile.name });
+              const job = { screen, route: plain, steps, viewport, profile: profile.name };
+              jobs.push({ ...job, shown: shown(language) });
             }
           }
         }
@@ -183,7 +188,8 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
     }
 
     const messages: Run['messages'] = {};
-    for (const [language, texts] of Object.entries(await readMessages(config, note))) {
+    const files = mode === 'pseudo' ? {} : await readMessages(config, note);
+    for (const [language, texts] of Object.entries(files)) {
       messages[language] = await store.writeMessages(language, texts);
     }
     const run: Run = {
@@ -312,7 +318,7 @@ async function setLanguage(context: BrowserContext, config: ResolvedConfig, lang
 
 async function captureScreen(
   browser: Browser,
-  { screen, steps, viewport }: Job,
+  { screen, shown, steps, viewport }: Job,
   config: ResolvedConfig,
   store: Store,
   run: Run,
@@ -323,7 +329,7 @@ async function captureScreen(
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     deviceScaleFactor: viewport.scale,
-    locale: language.includes('-') ? language : `${language}-IN`,
+    locale: shown.includes('-') ? shown : `${shown}-IN`,
     timezoneId: 'Asia/Kolkata',
     colorScheme: config.colorScheme,
     reducedMotion: 'reduce',
@@ -331,21 +337,21 @@ async function captureScreen(
   try {
     context.setDefaultTimeout(PAGE_TIMEOUT);
     if (config.now) await context.clock.setFixedTime(config.now);
-    await setLanguage(context, config, language);
+    await setLanguage(context, config, shown);
     const page = await context.newPage();
     const loaded = watchFonts(page);
     const response = await page.goto(screen.url, { waitUntil: 'load' });
     if (response && response.status() >= 400) {
       throw new Error(`${screen.url} answered ${response.status()}`);
     }
-    if (config.switchLanguage.by === 'steps') await config.switchLanguage.steps(page, language);
+    if (config.switchLanguage.by === 'steps') await config.switchLanguage.steps(page, shown);
     if (config.ready) await page.locator(config.ready).first().waitFor();
     await settle(page);
     if (steps) {
       await steps(page);
       await settle(page);
     }
-    if (options.beforeCapture) {
+    if (options.beforeCapture && language !== config.sourceLanguage) {
       await options.beforeCapture(page, language);
       await settle(page);
     }

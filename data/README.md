@@ -20,6 +20,9 @@ version, change `scripts/sources.ts`, run `pnpm fetch-data --update`, then
 | Noto fonts                  | 2026.12.01 | [notofonts/notofonts.github.io](https://github.com/notofonts/notofonts.github.io)                  | SIL OFL 1.1        |
 | MediaWiki interface strings | 1.46.0     | [wikimedia/mediawiki](https://github.com/wikimedia/mediawiki)                                      | GPL-2.0-or-later   |
 
+`expansion.json` says how much wider translations are than English, for every language and by
+the length of the English text. `pnpm gen` measures it with the Noto fonts.
+
 The MediaWiki strings are only used to measure how much longer translations are than
 English. The strings are not copied into this repository or into any package; only the
 measured ratios are.

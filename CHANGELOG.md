@@ -4,6 +4,8 @@
 
 - Four new checkers: letters that do not join, characters without a font, text that is shortened
   inside a syllable, and lines that break inside a syllable.
+- `akshar run --pseudo` puts stress text into an English app and shows where translations will
+  not fit, before there are any.
 - Cut-off letters are measured with the fonts that drew them, which removes most false alarms.
 - A run keeps a copy of the translation files.
 

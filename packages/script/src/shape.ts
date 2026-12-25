@@ -190,6 +190,22 @@ export function pieces<F>(text: string, choose: (syllable: string) => F | undefi
 
 const isShared = (script: string) => script === 'Zyyy' || script === 'Zinh' || script === 'Zzzz';
 
+/**
+ * The width of a text on one line, in units of the font size. Each syllable takes the first font
+ * that has all its characters. Undefined when none has them.
+ */
+export function textWidth(text: string, fonts: Font[], language: string): number | undefined {
+  const found = pieces(text, (syllable) =>
+    fonts.find((font) => Array.from(syllable).every((char) => font.has(char.codePointAt(0)!))),
+  );
+  let width = 0;
+  for (const { font, script, start, end } of found) {
+    if (!font) return undefined;
+    for (const { advance } of font.shape(text, { script, language, start, end })) width += advance;
+  }
+  return width;
+}
+
 const BROKEN_VOWEL = new RegExp(Object.keys(BROKEN_VOWELS).join('|'), 'gu');
 
 /**

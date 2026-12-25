@@ -23,6 +23,6 @@ export interface Plant {
   also?: number[];
   /** Set when the bug shows only with a restricted set of system fonts. */
   profile?: 'low-end-android';
-  /** Set when the bug is a risk that shows only in stress text. */
-  mode?: 'pseudo';
+  /** Whether the bug shows in stress text: only there, or there and in the translations. */
+  mode?: 'pseudo' | 'both';
 }

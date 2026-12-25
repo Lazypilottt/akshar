@@ -1,0 +1,21 @@
+{
+  "name": "@akshar/pseudo",
+  "version": "0.1.0",
+  "description": "Stress text in Indian scripts, as wide as real translations",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./page": "./src/page.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@akshar/capture": "workspace:*",
+    "@akshar/script": "workspace:*"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

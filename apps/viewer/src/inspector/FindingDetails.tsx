@@ -80,7 +80,7 @@ export function FindingDetails({
         </div>
       )}
       <dl className={styles.facts}>
-        <dt>{t('inspect.text')}</dt>
+        <dt>{t(report.run.mode === 'pseudo' ? 'inspect.stressText' : 'inspect.text')}</dt>
         <dd lang={finding.language}>{finding.text}</dd>
         {finding.sourceText !== undefined && (
           <>

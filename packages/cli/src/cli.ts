@@ -1,7 +1,9 @@
 import { Command, Option } from 'commander';
 import { join, resolve } from 'node:path';
 import { captureRun, loadConfig, type ResolvedConfig } from '@akshar/capture';
-import { CHECKED, checkRun } from '@akshar/checkers';
+import { checkRun } from '@akshar/checkers';
+import { STRESS_LANGUAGES } from '@akshar/pseudo';
+import { stressText } from '@akshar/pseudo/page';
 import { SEVERITIES } from '@akshar/capture/schema';
 import { evaluateRun, formatEvaluation } from './eval';
 import { buildReport } from './report';
@@ -25,6 +27,7 @@ interface RunFlags {
   engines?: ResolvedConfig['engines'];
   concurrency?: number;
   fresh?: boolean;
+  pseudo?: boolean;
 }
 
 /** Narrows a config to what the flags ask for, and explains names that do not exist. */
@@ -59,8 +62,24 @@ export function applyFlags(config: ResolvedConfig, flags: RunFlags): ResolvedCon
     ),
     engines: flags.engines ?? config.engines,
     concurrency: flags.concurrency ?? config.concurrency,
-    out: flags.out ?? config.out,
+    // A run with stress text does not replace the one with translations.
+    out: flags.out ?? (flags.pseudo ? join(config.out, 'pseudo') : config.out),
   };
+}
+
+/** Stress text needs an English app and a language that it knows. */
+export function checkStress({ languages, sourceLanguage }: ResolvedConfig): void {
+  if (sourceLanguage.split('-')[0] !== 'en') {
+    throw new Error(
+      `Stress text is made from English, but the sourceLanguage is "${sourceLanguage}".`,
+    );
+  }
+  const unknown = languages.filter((language) => !STRESS_LANGUAGES.includes(language));
+  if (unknown.length > 0) {
+    throw new Error(
+      `There is no stress text for ${unknown.join(', ')}. There is for: ${STRESS_LANGUAGES.join(', ')}.`,
+    );
+  }
 }
 
 function progressPrinter() {
@@ -90,12 +109,18 @@ export function createProgram(): Command {
     .option('--viewports <names>', 'only these viewports', list)
     .addOption(new Option('--engines <names>', 'chromium, firefox, webkit').argParser(list))
     .option('--concurrency <n>', 'pages open at the same time', Number)
+    .option('--pseudo', 'put stress text into the English app, instead of using translations')
     .option('--fresh', 'start again instead of continuing an unfinished run')
     .action(async (flags: RunFlags) => {
       const config = applyFlags(await loadConfig(flags.config), flags);
+      if (flags.pseudo) checkStress(config);
       const started = Date.now();
       const run = await captureRun(config, {
         fresh: flags.fresh ?? false,
+        ...(flags.pseudo && {
+          mode: 'pseudo',
+          beforeCapture: stressText(config.allowWords),
+        }),
         onProgress: progressPrinter(),
         onNote: (note) => console.error(note),
       });
@@ -135,7 +160,7 @@ export function createProgram(): Command {
     .option('--run <folder>', 'folder of the run', '.akshar/run')
     .option('--require <percent>', 'fail when recall or precision is lower', Number)
     .action(async (flags: { planted: string; run: string; require?: number }) => {
-      const result = await evaluateRun(resolve(flags.run), resolve(flags.planted), CHECKED);
+      const result = await evaluateRun(resolve(flags.run), resolve(flags.planted));
       console.log(formatEvaluation(result));
       const { recall = 1, precision = 1 } = result.total;
       if (Math.min(recall, precision) * 100 < (flags.require ?? 0)) process.exitCode = 1;

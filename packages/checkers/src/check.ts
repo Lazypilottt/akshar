@@ -19,6 +19,7 @@ import { clipping } from './clipping';
 import { format } from './format';
 import { renderMessage } from './messages';
 import { missingGlyphs } from './missing-glyphs';
+import { lengthRisk } from './length-risk';
 import { overflow } from './overflow';
 import { pairTexts } from './pair';
 import { shaping } from './shaping';
@@ -38,11 +39,21 @@ const CHECKERS = {
   untranslated,
   format,
 } satisfies Partial<Record<FailureClass, Checker>>;
+/** Stress text shows mistakes in CSS and fonts. What it says means nothing. */
+const STRESS_CHECKERS = {
+  clipping,
+  shaping,
+  'missing-glyphs': missingGlyphs,
+  'broken-syllable': brokenSyllable,
+  'length-risk': lengthRisk,
+} satisfies Partial<Record<FailureClass, Checker>>;
+const checkersFor = (mode: Run['mode']): Partial<Record<FailureClass, Checker>> =>
+  mode === 'pseudo' ? STRESS_CHECKERS : CHECKERS;
 /** The kinds of bugs that Akshar looks for so far. */
-export const CHECKED = Object.keys(CHECKERS) as (keyof typeof CHECKERS)[];
+export const checkedIn = (mode: Run['mode']) => Object.keys(checkersFor(mode)) as FailureClass[];
 
 export function checkScreen(
-  run: Pick<Run, 'viewports' | 'allowWords'>,
+  run: Pick<Run, 'viewports' | 'allowWords' | 'mode'>,
   screen: Screen,
   capture: Capture,
   source: Capture | undefined,
@@ -68,7 +79,14 @@ export function checkScreen(
     typeset,
     wording,
   };
-  return Object.values(CHECKERS).flatMap((check) => check(input));
+  const problems = Object.values(checkersFor(run.mode)).flatMap((check) => check(input));
+  if (run.mode === 'translations') return problems;
+  // Nobody can read stress text, so the findings quote the text that it replaced.
+  for (const { text, message } of problems) {
+    const english = input.sourceOf(text)?.text;
+    if (english !== undefined && 'text' in message.params) message.params['text'] = english;
+  }
+  return problems;
 }
 
 /** Made from what survives cosmetic changes, never from positions on the screen. */

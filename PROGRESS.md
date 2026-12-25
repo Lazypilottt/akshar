@@ -386,6 +386,48 @@ another screen show the full text, only clear cases are found. Fonts of the syst
 examined only in Chromium on Linux. A syllable that the browser cuts is a minor finding, because
 the usual finding for "…" stands at the same place.
 
+## 12. Stress text
+
+**Built.**
+
+- `data/expansion.json`: how much wider translations are than English, per language and per length
+  of the English text. It is measured on the interface texts of MediaWiki 1.46.0 and their
+  translations, with the Noto fonts. FLORES-200, the corpus in the plan, has whole sentences from
+  news and Wikipedia. Buttons and labels are what breaks layouts, so I chose interface texts.
+- `@akshar/pseudo`, which turns an English text into fake text in one of the twelve languages. The
+  fake text is as wide as nine of ten translations. It uses the tallest syllables of the script
+  that are not taller than nineteen of twenty real words. The same text always gives the same
+  result.
+- `akshar run --pseudo`, which opens the English app and replaces its texts. Names, numbers and
+  parts with `translate="no"` stay. The report goes to its own folder and is marked “Stress text”.
+- A checker for places without room for longer translations. A finding is serious when not even a
+  translation of the usual width fits.
+- The English version of the demo shop now contains the CSS mistakes of all languages. They show
+  only when the page gets another language.
+
+**Try it.** `pnpm akshar run --pseudo -c apps/bugbazaar/akshar.config.ts`, then
+`pnpm serve apps/bugbazaar/.akshar/pseudo/report`.
+
+**Tested.**
+
+- All 50 planted bugs that stress text can show are found: 12 that cut letters off, 24 boxes that
+  are too narrow, and 14 mistakes in fonts. There is no false alarm.
+  [docs/accuracy.md](docs/accuracy.md) has the table.
+- Stress text for every text of the shop, in all languages: it has the wanted width, only complete
+  syllables, no dotted circle, and none of the words that MediaWiki's translations contain.
+- I looked at the pictures of stress text in six languages.
+
+**What went wrong.**
+
+- The first stress text for Urdu had words that are far taller than real ones, so even the shop
+  without bugs looked broken. The height is limited now.
+- Stress text found a real mistake in the demo shop. The lines of a long Urdu heading touched each
+  other. The shop has more space between the lines of Urdu now.
+
+**Limits.** Stress text needs an English app. It cannot show mistakes in translations, or in code
+that shortens text or writes numbers. Texts that the app writes again after the change stay
+English. One translation in ten is wider than stress text.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
