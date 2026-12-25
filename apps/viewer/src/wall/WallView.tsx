@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useRef, useSyncExternalStore } from 'react';
+import { pixels } from '../design/tokens';
 import { FilterBar } from '../app/FilterBar';
 import { Page } from '../app/Page';
 import { keysFor, useShortcuts } from '../app/shortcuts';
@@ -10,9 +11,23 @@ import { withoutFilters, withValue } from '../report/filters';
 import { buildWall, filterFindings } from '../report/model';
 import { Button, EmptyState, IconButton, Segmented } from '../ui';
 import { Notices } from '../report/Notices';
-import { useFittingZoom } from './useFittingZoom';
-import { Wall, ZOOM_LEVELS } from './Wall';
+import { fittingThumb } from './layout';
+import { Wall, type WallHandle } from './Wall';
 import styles from './WallView.module.css';
+
+function onResize(listener: () => void) {
+  addEventListener('resize', listener);
+  return () => removeEventListener('resize', listener);
+}
+
+/** The width of the pictures at which all languages stand next to each other in the window. */
+const useFittingThumb = (columns: number) =>
+  useSyncExternalStore(onResize, () => {
+    const metrics = { padding: pixels('--space-4'), gapX: pixels('--space-3') };
+    const width = fittingThumb(metrics, columns, document.documentElement.clientWidth);
+    // Smaller pictures say too little on their own, larger ones are for a closer look.
+    return Math.floor(Math.min(pixels('--thumb-4'), Math.max(pixels('--thumb-2'), width)));
+  });
 
 export function WallView() {
   const t = useT();
@@ -25,13 +40,15 @@ export function WallView() {
     () => buildWall(report, filters, findings, { worstFirst, withText }),
     [report, filters, findings, worstFirst, withText],
   );
-  const fitting = useFittingZoom(languages.length);
-  const zoom = Math.min(ZOOM_LEVELS, Math.max(1, Number(search.zoom) || fitting));
-  const setZoom = (level: number) => {
-    const next = Math.min(ZOOM_LEVELS, Math.max(1, level));
+  const wall = useRef<WallHandle>(null);
+  const fitting = useFittingThumb(languages.length);
+  const limits = { smallest: pixels('--thumb-1'), largest: pixels('--thumb-5') };
+  const thumb = Math.min(limits.largest, Math.max(limits.smallest, Number(search.zoom) || fitting));
+  const onZoom = (value: number) => {
+    const next = Math.round(value);
     setSearch((current) => withValue(current, 'zoom', next === fitting ? '' : String(next)));
   };
-  useShortcuts({ zoomIn: () => setZoom(zoom + 1), zoomOut: () => setZoom(zoom - 1) });
+  useShortcuts({ zoomIn: () => wall.current?.zoom(1), zoomOut: () => wall.current?.zoom(-1) });
 
   return (
     <Page title={t('nav.wall')} hideTitle fill>
@@ -58,8 +75,8 @@ export function WallView() {
             size="sm"
             label={t('wall.zoomOut')}
             shortcut={keysFor('zoomOut')}
-            disabled={zoom === 1}
-            onClick={() => setZoom(zoom - 1)}
+            disabled={thumb <= limits.smallest}
+            onClick={() => wall.current?.zoom(-1)}
           >
             <Minus />
           </IconButton>
@@ -67,8 +84,8 @@ export function WallView() {
             size="sm"
             label={t('wall.zoomIn')}
             shortcut={keysFor('zoomIn')}
-            disabled={zoom === ZOOM_LEVELS}
-            onClick={() => setZoom(zoom + 1)}
+            disabled={thumb >= limits.largest}
+            onClick={() => wall.current?.zoom(1)}
           >
             <Plus />
           </IconButton>
@@ -76,7 +93,15 @@ export function WallView() {
       </FilterBar>
       <Notices />
       {rows.length > 0 ? (
-        <Wall languages={languages} rows={rows} zoom={zoom} search={search} />
+        <Wall
+          ref={wall}
+          languages={languages}
+          rows={rows}
+          thumb={thumb}
+          limits={limits}
+          onZoom={onZoom}
+          search={search}
+        />
       ) : (
         <div className={styles.empty}>
           <EmptyState

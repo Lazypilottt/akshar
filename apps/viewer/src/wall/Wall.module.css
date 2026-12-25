@@ -1,45 +1,84 @@
 .scroller {
+  container-type: size;
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  user-select: none;
 }
 
-.grid {
-  width: max-content;
+.scroller[data-dragging],
+.scroller[data-dragging] a {
+  cursor: grabbing;
+}
+
+/* As large as the whole wall, for the scroll bars. */
+.content {
   min-width: 100%;
-  padding: 0 var(--space-4) var(--space-8);
+  min-height: 100%;
+}
+
+/* What can be seen. It stays in place, and its parts move together in every frame. */
+.window {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100cqw;
+  height: 100cqh;
+  overflow: clip;
+}
+
+.window canvas,
+.grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
 }
 
 .head,
 .row {
   display: grid;
-  grid-template-columns: repeat(var(--columns), var(--thumb));
   gap: 0 var(--space-3);
+  width: max-content;
+  padding: 0 var(--space-4);
+}
+
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: var(--wall-head);
+  overflow: clip;
+  background: var(--bg);
+  box-shadow: 0 var(--hairline) 0 var(--line);
 }
 
 .head {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  margin: 0 calc(-1 * var(--space-4));
-  padding: var(--space-2) var(--space-4);
-  background: var(--bg);
-  box-shadow: 0 var(--hairline) 0 var(--line);
+  align-items: end;
+  height: 100%;
+  padding-bottom: var(--space-2);
 }
 
 .language {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  white-space: nowrap;
 }
 
+/* Small pictures leave less room for the names above them. */
 .native {
   font-family: var(--font-names);
   font-weight: var(--weight-bold);
   line-height: var(--leading-indic);
-  overflow-wrap: anywhere;
 }
 
 .native:lang(ur) {
@@ -47,34 +86,25 @@
 }
 
 .english {
-  margin-top: auto;
   font-size: var(--text-xs);
   color: var(--text-muted);
-  overflow-wrap: anywhere;
-}
-
-.body {
-  position: relative;
 }
 
 .row {
   position: absolute;
-  inset-inline: 0;
   top: 0;
-  padding-bottom: var(--space-5);
+  left: 0;
 }
 
+/* Stays at the left edge when the wall moves sideways. */
 .caption {
-  position: sticky;
-  left: var(--space-4);
-  z-index: 1;
   grid-column: 1 / -1;
   display: flex;
-  align-items: center;
   gap: var(--space-3);
   width: fit-content;
-  max-width: calc(100vw - var(--space-8));
+  max-width: calc(100cqw - 2 * var(--space-4));
   padding: var(--space-2) 0;
+  line-height: var(--wall-line);
 }
 
 .name {
@@ -99,16 +129,16 @@
   min-width: 0;
 }
 
-/* Every picture hangs from a line, like letters in Devanagari. Its colour is the severity. */
+/*
+ * Every picture hangs from a line, like letters in Devanagari. Its colour is the severity. The
+ * corners are square: round ones on top of the canvas cost a fifth of the time per frame.
+ */
 .picture {
   --line-colour: var(--line-strong);
 
   position: relative;
   display: block;
-  width: var(--thumb);
-  aspect-ratio: var(--shape);
   border-top: var(--headline) solid var(--line-colour);
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   background: var(--bg-sunken);
   box-shadow: var(--shadow-1);
   transition: box-shadow var(--fast) var(--ease);
@@ -118,12 +148,25 @@
   box-shadow: var(--shadow-2);
 }
 
-.picture img {
-  width: 100%;
+/* The canvas behind the links has the pictures. */
+.drawn .picture:not(.missing) {
+  background: none;
+}
+
+/* The line on top covers the first pixels of the picture, as it does on the canvas. */
+.page {
+  position: absolute;
+  inset: calc(-1 * var(--headline)) 0 0;
+  overflow: hidden;
+  clip-path: inset(var(--headline) 0 0);
+}
+
+/* A file can hold a whole row. The part that belongs here is moved into sight. */
+.image {
+  position: absolute;
+  top: 0;
+  max-width: none;
   height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
-  object-position: top;
 }
 
 .critical {
@@ -138,7 +181,7 @@
   --line-colour: var(--minor);
 }
 
-.faded img {
+.faded {
   opacity: var(--faded);
 }
 
@@ -148,7 +191,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: inherit;
   overflow: hidden;
 }
 
@@ -158,7 +200,7 @@
   vector-effect: non-scaling-stroke;
 }
 
-.thin .places rect {
+[data-size='medium'] .places rect {
   stroke-width: var(--hairline);
 }
 
@@ -174,7 +216,7 @@ rect.minor {
   stroke: var(--mark-minor);
 }
 
-.small .places {
+[data-size='small'] .places {
   display: none;
 }
 
@@ -195,7 +237,7 @@ rect.minor {
   box-shadow: var(--shadow-1);
 }
 
-.small .number {
+[data-size='small'] .number {
   display: none;
 }
 
@@ -273,8 +315,10 @@ rect.minor {
 .skeletons {
   display: grid;
   grid-template-columns: repeat(auto-fill, var(--thumb));
-  gap: var(--space-12) var(--space-3);
-  padding: var(--space-16) var(--space-4);
+  gap: calc(var(--caption) + var(--space-5)) var(--space-3);
+  padding: calc(var(--wall-head) + var(--caption)) var(--space-4) var(--space-4);
+
+  --caption: calc(var(--wall-line) + 2 * var(--space-2));
 }
 
 .skeleton {

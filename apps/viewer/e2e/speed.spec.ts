@@ -1,12 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { allowCanvas } from './canvas';
 
 /**
- * Interaction to Next Paint, measured by the browser itself with the Event Timing API.
+ * Interaction to Next Paint, measured by the browser itself with the Event Timing API, and the
+ * frame rate of a large wall, from the browser's performance trace.
  * Runs on its own, because other tests at the same time would slow it down:
  *   pnpm test:speed
  * REPORT_URL measures another report, CPU_SLOWDOWN=4 plays a slower computer.
  */
 const BUDGET_MS = 100;
+/** At 60 frames a second a frame has 16.7 ms. The work of the page has to fit in. */
+const FRAME_WORK_MS = 16;
 test.use({ baseURL: process.env['REPORT_URL'] ?? 'http://127.0.0.1:4804' });
 
 test(`answers every action within ${BUDGET_MS} ms`, async ({ page }) => {
@@ -106,3 +110,118 @@ test('opens the next view at once, without a skeleton', async ({ page }) => {
   expect(seen.skeleton).toBe(false);
   expect(seen.ms).toBeLessThan(250);
 });
+
+interface TraceEvent {
+  name: string;
+  ph: string;
+  pid: number;
+  tid: number;
+  ts: number;
+  dur: number;
+  args: { name?: string };
+}
+
+/** What the page did for each frame, in milliseconds, without waiting for the graphics card. */
+function workPerFrame(trace: Buffer): number[] {
+  const { traceEvents } = JSON.parse(trace.toString()) as { traceEvents: TraceEvent[] };
+  const main = new Set(
+    traceEvents
+      .filter(({ name, args }) => name === 'thread_name' && args.name === 'CrRendererMain')
+      .map(({ pid, tid }) => `${pid}:${tid}`),
+  );
+  const events = traceEvents
+    .filter(({ ph, pid, tid }) => ph === 'X' && main.has(`${pid}:${tid}`))
+    .sort((a, b) => a.ts - b.ts);
+  const frames: number[] = [];
+  let work = 0;
+  let task = { end: 0 };
+  for (const { name, ts, dur } of events) {
+    if (name === 'RunTask' && ts >= task.end) {
+      work += dur;
+      task = { end: ts + dur };
+    }
+    // A frame ends when the page hands it over. That waits until the canvas is drawn.
+    if (name !== 'Commit') continue;
+    frames.push((work - dur) / 1000);
+    work = 0;
+  }
+  return frames;
+}
+
+const graphicsCard = (page: Page) =>
+  page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const names = gl?.getExtension('WEBGL_debug_renderer_info');
+    return String(names && gl?.getParameter(names.UNMASKED_RENDERER_WEBGL));
+  });
+
+for (const drawing of ['page', 'canvas'] as const) {
+  test(`moves 2,000 pictures at 60 frames a second, in the ${drawing}`, async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(60_000);
+    // The name of the graphics card has to be read before the test changes it.
+    const graphics = await graphicsCard(page);
+    if (drawing === 'canvas') await allowCanvas(page);
+    await page.goto('http://127.0.0.1:4806/');
+    await page.getByRole('grid').waitFor();
+    await expect(page.locator('[data-pending]')).toHaveCount(0);
+    await expect(page.locator('main canvas')).toHaveCount(drawing === 'canvas' ? 1 : 0);
+    await page.evaluate(() => {
+      const times: number[] = [];
+      Object.assign(window, { times });
+      const frame = (now: number) => {
+        times.push(now);
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    const results: { name: string; rate: number; work: number }[] = [];
+    const measure = async (name: string, act: () => Promise<unknown>) => {
+      await page.evaluate(() => (window as unknown as { times: number[] }).times.splice(0));
+      await browser.startTracing(page, {
+        categories: ['-*', 'devtools.timeline', 'disabled-by-default-devtools.timeline'],
+      });
+      await act();
+      const work = workPerFrame(await browser.stopTracing()).sort((a, b) => a - b);
+      const rate = await page.evaluate(() => {
+        const { times } = window as unknown as { times: number[] };
+        return ((times.length - 1) / (times.at(-1)! - times[0]!)) * 1000;
+      });
+      results.push({ name, rate, work: work[Math.floor(work.length * 0.95)]! });
+    };
+
+    await page.mouse.move(700, 500);
+    await measure('scrolling', async () => {
+      for (let i = 0; i < 100; i++) await page.mouse.wheel(0, 90);
+    });
+    await measure('zooming', async () => {
+      await page.keyboard.down('Control');
+      for (let i = 0; i < 100; i++) await page.mouse.wheel(0, i % 50 < 25 ? -8 : 8);
+      await page.keyboard.up('Control');
+    });
+    await measure('dragging', async () => {
+      for (let round = 0; round < 4; round++) {
+        await page.mouse.move(700, 800);
+        await page.mouse.down();
+        for (let i = 0; i < 25; i++) await page.mouse.move(700 - i * 3, 800 - i * 22);
+        await page.mouse.up();
+        await page.waitForTimeout(250);
+      }
+    });
+    console.log(
+      `Pictures in the ${drawing}. Graphics: ${graphics}\n` +
+        results
+          .map(
+            ({ name, rate, work }) =>
+              `${name}: ${rate.toFixed(1)} frames a second, 95% of frames take ${work.toFixed(1)} ms`,
+          )
+          .join('\n'),
+    );
+    expect(results.filter(({ work }) => work > FRAME_WORK_MS)).toEqual([]);
+    // Without a graphics card the processor draws the canvas, and readers get the page instead.
+    if (drawing === 'canvas' && /SwiftShader|llvmpipe/i.test(graphics)) return;
+    expect(results.filter(({ rate }) => rate < 57)).toEqual([]);
+  });
+}

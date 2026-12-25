@@ -128,7 +128,8 @@ export const createAppRouter = (history: RouterHistory = createHashHistory()) =>
   createRouter({
     routeTree: rootRoute.addChildren([wall, findings, inspector]),
     history,
-    defaultViewTransition: true,
+    // Pages fade into each other. The first one just appears: a page takes no clicks while it fades.
+    defaultViewTransition: { types: ({ fromLocation }) => (fromLocation ? [] : false) },
     parseSearch,
     stringifySearch,
   });

@@ -21,13 +21,14 @@
     "build:fonts": "tsx scripts/build-fonts.ts",
     "build": "pnpm build:fonts && pnpm -r build",
     "sample-report": "pnpm akshar run --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar --languages hi,ta,te,ur --routes /,/product,/cart,/checkout,/profile --viewports phone-small,desktop && pnpm akshar run --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar/browsers --languages hi,ta,ur --routes /,/search,/order --viewports phone --engines chromium,firefox,webkit",
+    "large-report": "tsx scripts/large-report.ts apps/viewer/.akshar/run apps/viewer/.akshar/large",
     "serve": "tsx scripts/serve.ts",
     "build:stories": "pnpm --filter @akshar/viewer build-storybook",
     "size": "size-limit",
     "lighthouse": "tsx scripts/lighthouse.ts apps/viewer/.akshar/report",
     "test:stories": "playwright test --project stories",
     "test:viewer": "playwright test --project viewer",
-    "test:speed": "playwright test --project speed --workers 1",
+    "test:speed": "pnpm large-report && playwright test --project speed --workers 1",
     "test:bugbazaar": "playwright test --project bugbazaar"
   },
   "devDependencies": {

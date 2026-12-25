@@ -19,9 +19,9 @@ test('opens the wall with every screen and language', async ({ page }) => {
   await expect(page.getByRole('columnheader')).toHaveCount(5);
   const first = cell(page, 'Home, Tamil: 1 finding, critical');
   await expect(first.locator('img')).toHaveJSProperty('complete', true);
-  expect(await first.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(
-    320,
-  );
+  expect(
+    await first.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth),
+  ).toBeGreaterThan(0);
 });
 
 test('filters by severity, language and text, and keeps the filter in the address', async ({
@@ -133,8 +133,11 @@ test('zooms with the keyboard', async ({ page }) => {
   const picture = cell(page, 'Home, Tamil');
   const before = (await picture.boundingBox())!.width;
   await page.keyboard.press('+');
-  await expect(page).toHaveURL(/zoom=5/);
-  expect((await picture.boundingBox())!.width).toBeGreaterThan(before);
+  await expect(page).toHaveURL(/zoom=\d+/);
+  expect((await picture.boundingBox())!.width).toBeCloseTo(before * 1.4, 0);
+  await page.keyboard.press('-');
+  await expect(page).not.toHaveURL(/zoom/);
+  expect((await picture.boundingBox())!.width).toBeCloseTo(before, 0);
 });
 
 test('previews the findings of a screen', async ({ page }) => {

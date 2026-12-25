@@ -461,6 +461,42 @@ choose “Compare all”.
 stories is made by taking one finding out. WebKit on Linux draws Urdu in Nastaliq with letters in the
 wrong places. Safari uses other code for that, and I cannot run Safari here.
 
+## 14. A wall for thousands of pictures
+
+**Built.**
+
+- The wall can be dragged and thrown like a map. Ctrl or ⌘ with the wheel, or two fingers, zoom
+  smoothly around the pointer. Scrolling and the keyboard work as before.
+- Pictures come in five sizes, and the wall loads the size that it shows. The three small sizes hold
+  a whole row in one file.
+- With a graphics card, PixiJS draws the pictures. Without one, the page shows them itself, with the
+  same look. The links on top are real links in both cases.
+- `pnpm large-report` repeats the sample report until the wall has 2,002 pictures.
+
+**Try it.** `pnpm sample-report && pnpm large-report`, then
+`pnpm serve apps/viewer/.akshar/large`.
+
+**Tested.** `pnpm test:speed` moves the 2,002 pictures and reads the browser's own trace. On a cloud
+computer with 4 cores (Intel Xeon, 2.1 GHz) and no graphics card, window 1440 × 900:
+
+| Pictures drawn by        | Scrolling | Zooming | Dragging |
+| ------------------------ | --------- | ------- | -------- |
+| the page                 | 60        | 60      | 60       |
+| PixiJS, on the processor | 48        | 52      | 60       |
+
+- Browser tests drag, throw, zoom and come back to the same place, in both ways of drawing, and
+  compare the two pictures.
+- The first load is 155 kB, 9 kB less than before. Lighthouse for a phone: 98, 100, 100.
+
+**What went wrong.**
+
+- I first drew everything with PixiJS, as planned. Without a graphics card that was slower than the
+  page, and the start blocked a slow phone for 0.6 seconds. So PixiJS is only used with a card.
+- Round corners on top of the canvas cost about a fifth of the time per frame. They are square now.
+- Fast arrow keys could leave the focus one row behind.
+
+**Limits.** The speed with a real graphics card is not measured, because I have none here.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
@@ -471,6 +507,8 @@ wrong places. Safari uses other code for that, and I cannot run Safari here.
    and the picture of that language's planted bugs. Then set the status in `reviews.json`.
    Name a reader only if they agree. Ask the same readers to read the file of their script in
    `packages/script/test/syllables`, and note it in the table in part 9.
+4. Run `pnpm test:speed` on a laptop with a graphics card. It prints the frame rate of the wall for
+   PixiJS and for the page. If both reach 60, PixiJS could go, which would make the code simpler.
 
 ## Blocked
 

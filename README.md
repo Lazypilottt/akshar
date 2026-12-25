@@ -120,7 +120,8 @@ Malayalam and Urdu.
 
 ## The report
 
-- The **wall** shows every screen in every language. The worst screens come first.
+- The **wall** shows every screen in every language. The worst screens come first. You can drag
+  it like a map, and zoom with Ctrl or ⌘ and the wheel, with two fingers, or with `+` and `-`.
 - The **inspector** shows one screen next to the English one, with the exact place, the cause
   and a fix for each finding. After a run in several browsers it can also show them side by
   side, and names the findings that only some of them have.

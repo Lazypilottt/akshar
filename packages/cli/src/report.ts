@@ -3,7 +3,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { readCapture, readRun } from '@akshar/capture';
-import { THUMBNAIL_WIDTH, thumbnailShape } from '@akshar/capture/kinds';
+import {
+  stripName,
+  THUMBNAIL_GUTTER,
+  THUMBNAIL_WIDTHS,
+  thumbnailShape,
+  WIDEST_IN_ROWS,
+} from '@akshar/capture/kinds';
 import type { Run } from '@akshar/capture/schema';
 
 const exists = (path: string) =>
@@ -27,7 +33,8 @@ async function viewerFolder(): Promise<string> {
  * publish their fonts.
  */
 export async function buildReport(run: string, out: string): Promise<void> {
-  const { screens, viewports } = await readRun(run);
+  const info = await readRun(run);
+  const { screens } = info;
   const viewer = await viewerFolder();
   const old = await readdir(out).catch((): string[] => []);
   if (old.length > 0 && !old.includes('akshar-report')) {
@@ -42,27 +49,74 @@ export async function buildReport(run: string, out: string): Promise<void> {
     await cp(join(run, part), join(out, 'data', part), { recursive: true });
   }
   const captured = screens.filter((screen) => screen.status === 'ok');
-  await writeThumbnails(captured, viewports, run, join(out, 'data/thumbs'));
+  await writeThumbnails({ ...info, screens: captured }, run, join(out, 'data/thumbs'));
   await writeFile(join(out, 'data/strings.json'), JSON.stringify(await strings(captured, run)));
 }
 
-/** The top of every screen in one shape per viewport, so that the wall stays a tidy grid. */
-async function writeThumbnails(
-  screens: Run['screens'],
-  viewports: Run['viewports'],
+/**
+ * The top of every screen in one shape per viewport, so that the wall stays a tidy grid. The small
+ * sizes are joined into one file per row, which keeps a wall of thousands of pictures quick.
+ */
+export async function writeThumbnails(
+  {
+    screens,
+    viewports,
+    sourceLanguage,
+    languages,
+  }: Pick<Run, 'screens' | 'viewports' | 'sourceLanguage' | 'languages'>,
   run: string,
   folder: string,
 ) {
-  await mkdir(folder);
-  const waiting = [...screens];
+  const largest = THUMBNAIL_WIDTHS.at(-1)!;
+  const columns = [sourceLanguage, ...languages];
+  await Promise.all(
+    THUMBNAIL_WIDTHS.map((width) => mkdir(join(folder, String(width)), { recursive: true })),
+  );
+  const waiting = [...Map.groupBy(screens, stripName)];
   const work = async () => {
-    for (let screen = waiting.shift(); screen; screen = waiting.shift()) {
-      const viewport = viewports.find((item) => item.name === screen.viewport)!;
-      const height = Math.round(THUMBNAIL_WIDTH * thumbnailShape(viewport));
-      await sharp(join(run, screen.screenshot!))
-        .resize(THUMBNAIL_WIDTH, height, { fit: 'cover', position: 'top' })
-        .webp({ quality: 70, effort: 2 })
-        .toFile(join(folder, `${screen.id}.webp`));
+    for (let row = waiting.shift(); row; row = waiting.shift()) {
+      const [name, items] = row;
+      const shape = thumbnailShape(viewports.find((item) => item.name === items[0]!.viewport)!);
+      const pictures = await Promise.all(
+        items.map(async (screen) => ({
+          screen,
+          picture: await sharp(join(run, screen.screenshot!))
+            .resize(largest, Math.round(largest * shape), { fit: 'cover', position: 'top' })
+            .removeAlpha()
+            .png({ compressionLevel: 0 })
+            .toBuffer(),
+        })),
+      );
+      const webp = { quality: 70, effort: 2 };
+      for (const width of THUMBNAIL_WIDTHS) {
+        const height = Math.round(width * shape);
+        if (width > WIDEST_IN_ROWS) {
+          for (const { screen, picture } of pictures) {
+            await sharp(picture)
+              .resize(width, height)
+              .webp(webp)
+              .toFile(join(folder, String(width), `${screen.id}.webp`));
+          }
+          continue;
+        }
+        const step = width + 2 * THUMBNAIL_GUTTER;
+        const gutter = { left: THUMBNAIL_GUTTER, right: THUMBNAIL_GUTTER };
+        const tiles = await Promise.all(
+          pictures.map(async ({ screen, picture }) => ({
+            input: await sharp(picture)
+              .resize(width, height)
+              .extend({ ...gutter, extendWith: 'copy' })
+              .toBuffer(),
+            left: columns.indexOf(screen.language) * step,
+            top: 0,
+          })),
+        );
+        const size = { width: columns.length * step, height };
+        await sharp({ create: { ...size, channels: 3, background: 'white' } })
+          .composite(tiles)
+          .webp(webp)
+          .toFile(join(folder, String(width), `${name}.webp`));
+      }
     }
   };
   await Promise.all(Array.from({ length: 4 }, work));
