@@ -22,11 +22,12 @@ test('opens the wall with every screen and language', async ({ page }) => {
   await page.goto('/');
   await expect(summary(page)).toHaveText(`${findings.length} findings.`);
   await expect(page.getByRole('columnheader')).toHaveCount(5);
-  const first = cell(page, 'Home, Tamil: 1 finding, critical');
-  await expect(first.locator('img')).toHaveJSProperty('complete', true);
-  expect(
-    await first.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth),
-  ).toBeGreaterThan(0);
+  // A small picture comes first. The sharp one takes its place.
+  const picture = cell(page, 'Home, Tamil: 1 finding, critical').locator('img');
+  await expect(picture).toHaveCount(1);
+  await expect(picture).toHaveAttribute('src', /thumbs\/192\//);
+  await expect(picture).toHaveJSProperty('complete', true);
+  expect(await picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
 test('filters by severity, language and text, and keeps the filter in the address', async ({

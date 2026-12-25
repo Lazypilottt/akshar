@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { SEVERITIES, stripName, thumbnailShape } from '@akshar/capture/kinds';
+import { SEVERITIES, stripName, thumbnailShape, type ThumbnailWidth } from '@akshar/capture/kinds';
 import type { ReactNode } from 'react';
 import {
   memo,
@@ -560,11 +560,13 @@ function PagePicture({
 }) {
   const { base } = useReportSource();
   const width = widthFor(thumb * devicePixelRatio);
-  const [shown, setShown] = useState(width);
+  const [shown, setShown] = useState<ThumbnailWidth>();
   const tile = tileOf(cell, report, shape);
   if (!tile) return null;
-  // The old size stays until the new one is there.
-  const sizes = shown === width ? [width] : [shown, width];
+  // A small picture comes first, because it is there in a third of the time. After that, the old
+  // size stays until the new one is there.
+  const sizes =
+    shown === undefined ? [widthFor((thumb * devicePixelRatio) / 2)] : [...new Set([shown, width])];
   return (
     <span aria-hidden="true" className={cx(styles.page, tile.faded && styles.faded)}>
       {sizes.map((size) => {
@@ -576,7 +578,8 @@ function PagePicture({
             alt=""
             className={styles.image}
             style={{ width: `${(total / size) * 100}%`, left: `${(-left / size) * 100}%` }}
-            onLoad={() => setShown(size)}
+            // The next size waits until this one has been painted, so that they do not compete.
+            onLoad={() => requestAnimationFrame(() => setTimeout(() => setShown(size)))}
           />
         );
       })}
