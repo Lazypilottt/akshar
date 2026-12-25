@@ -795,36 +795,126 @@ it on GitHub Pages together with the report of the demo shop. It runs only when 
 **Not tested.** The workflow that publishes the site has not run, because nothing has been pushed. The apps
 were checked in Chromium only.
 
+## 23. Two npm packages
+
+**What was built.** `akshar-cli` with the command and the report, and `akshar-script` with syllables, fonts,
+numbers and dates. Nothing is published.
+
+**How to try it.** `pnpm build && pnpm build:packages && pnpm test:packages`. The test packs both, installs them in an
+empty folder outside the repository, and finds two bugs in a small page there.
+
+**What I chose.**
+
+- On npm, the scope `@akshar` belongs to somebody else. So the two packages have the free names `akshar-cli` and
+  `akshar-script`. The other parts of the repository are private and become a part of `akshar-cli`.
+- The GitHub Action starts the Akshar that your project has installed, and never downloads one.
+
+**What went wrong.** After building the packages, the command in this repository took the copy of the report's viewer
+that was made for npm, also when a newer one was there. I noticed because new pictures showed the old
+design. The copy now stands where only the published command looks.
+
+## 24. Review of version 1.0.0
+
+**Changed after walking every screen** at 360, 768, 1280, 1440 and 2560 px in both themes. Each picture shows before and after:
+
+- On phones the top has two rows and not three, and the number of findings stands beside the filters:
+  [wall](docs/screenshots/v1.0/polish/wall-360-light.webp), [inspector](docs/screenshots/v1.0/polish/inspector-360-dark.webp),
+  [wall on a tablet](docs/screenshots/v1.0/polish/wall-768-light.webp).
+- At 2560 px the pictures of the inspector stand in the middle, its panel stays narrow, and the columns of the table
+  share the room: [inspector](docs/screenshots/v1.0/polish/inspector-2560-dark.webp),
+  [findings](docs/screenshots/v1.0/polish/findings-2560-light.webp).
+- One finding asked for a line height of 1.6 in its sentence and 1.7 in its CSS. Now both say 1.7, which is enough at
+  every size. Suggested sizes are whole pixels.
+- The list of shortcuts names the view "Compare" only when the report has one.
+
+The website and the demo shop needed no change.
+
+**Tested**, in a new clone of the repository, with the commands of the README and of CI:
+
+- Formatting, linter, types, 555 unit tests, 96 stories in both themes, 75 tests of the report, 21 of the shop, 57 of
+  the website. Every story, view and page has no finding in axe.
+- The demo shop on 624 screens: 108 of 108 planted bugs, no false alarm. Before that, with the same checkers:
+  Firefox and WebKit find 108 of 108 each on 1,248 screens, stress text finds 50 of 50, and the shop without bugs
+  has no finding, also with stress text.
+- Adding all suggested CSS at once removes all 41 findings that have some, and 51 of 51 with stress text. Nothing new
+  appears.
+- The report in Hindi and Tamil, checked by Akshar itself: 360 screens, no finding.
+- First load: 164 kB of compressed JavaScript, the limit is 200. Lighthouse on a desktop: 100, 100, 100. On a phone, the small report:
+  95 and 99 in two runs, 100, 100. The whole shop: 96, 100, 100. The website: 100, 100, 100.
+- The wall with 2,000 pictures: 60 frames a second in scrolling, zooming and dragging. The machine has no graphics
+  card, so this is without one.
+- Both npm packages in an empty folder outside the repository.
+- The steps of the GitHub Action, against a small stand-in for GitHub: a good build passes, a build with bugs fails, and
+  one comment is kept up to date.
+
+**What went wrong in the review.**
+
+- The first new clone failed because my own preview servers used the same ports. I repeated everything.
+- Pictures that three tests of the website and three stories compare with were older than the last changes. The tests of the stories
+  passed in my folder, where the sample report was old as well, and failed in the clone.
+
+**Not tested.**
+
+- CI and the GitHub Action have not run on GitHub yet.
+- `akshar fix` has not asked a real language model. Its tests use a small server on the same machine.
+- No real phone, no macOS, no Windows, no Safari.
+- No fluent reader has checked the translations, the syllables, or the Hindi and Tamil texts of the report.
+
+**Pictures.** [docs/screenshots/v1.0](docs/screenshots/v1.0), on a phone and a desktop, in both themes. The recording in
+the README is made by `scripts/record.ts`, in real time.
+
 ## Needs you
 
-1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
-   images in `apps/viewer/e2e/__screenshots__`. Later parts build on it.
-2. Look at the report: the pictures in [docs/screenshots/v0.2](docs/screenshots/v0.2), or
-   the sample report as described in part 7. New since version 0.1 are the microscope, the view of
-   several browsers and the map-like wall. Say what you would change.
-3. Ask one fluent reader per language to check `apps/bugbazaar/src/messages/<language>.json`
-   and the picture of that language's planted bugs. Then set the status in `reviews.json`.
-   Name a reader only if they agree. Ask the same readers to read the file of their script in
-   `packages/script/test/syllables`, and note it in the table in part 9.
-4. Ask one fluent reader each for Hindi and Tamil to read the report in their language, or the files
-   `apps/viewer/src/i18n/<hi or ta>.ts` and `packages/checkers/src/messages/<hi or ta>.ts`. The pictures
-   are in [docs/screenshots/languages](docs/screenshots/languages). After that, the note "A draft" at the
-   top of the files can go, and the report could follow the language of the browser.
-5. Try `akshar fix` with a real model. This needs an API key of the Claude API and costs a little
+In this order:
+
+1. **Look at the design.** The pictures are in [docs/screenshots/v1.0](docs/screenshots/v1.0) and
+   [docs/screenshots/languages](docs/screenshots/languages). The parts of the design system are in
+   `apps/viewer/e2e/__screenshots__`. Say what you would change.
+2. **Publish the npm packages**, if you want to. You need an account on npmjs.com:
+
+   ```bash
+   npm login
+   ```
+
+   ```bash
+   pnpm install && pnpm fetch-data && pnpm build && pnpm build:packages && pnpm test:packages
+   ```
+
+   ```bash
+   pnpm --filter akshar-script --filter akshar-cli publish
+   ```
+
+   Then the README, `action/README.md` and the website can drop the sentences that say
+   “not on npm yet”. The GitHub Action needs nothing more: other repositories can use it as
+   `Lazypilottt/akshar/action@v1.0.0` from then on.
+
+3. **Put the website online**, if you want to. On GitHub, set Settings → Pages → Source to "GitHub Actions".
+   Then start Actions → Website → Run workflow. The address will be
+   <https://lazypilottt.github.io/akshar/>, and the demo report is at `demo/` below it.
+4. **Ask fluent readers.** All of this is open, for every language:
+   - One reader per language for `apps/bugbazaar/src/messages/<language>.json` and the picture of that language's
+     planted bugs in `docs/screenshots/bugbazaar`. Then set the status in `apps/bugbazaar/src/messages/reviews.json`.
+   - The same readers for the file of their script in `packages/script/test/syllables`. Note it in the table in part 9.
+   - One reader each for Hindi and Tamil for the texts of the report: `apps/viewer/src/i18n/<hi or ta>.ts` and
+     `packages/checkers/src/messages/<hi or ta>.ts`. After that, the note "A draft" at the top of the files can go,
+     and the report could follow the language of the browser.
+
+   Name a reader only if they agree. The README has no names yet.
+
+5. **Try `akshar fix` with a real model.** This needs an API key of the Claude API and costs a little
    money: at most 60 short requests for the demo shop. In the folder of the repository, run
    `pnpm akshar run -c apps/bugbazaar/akshar.config.ts`, then set `ANTHROPIC_API_KEY` and
    `AKSHAR_MODEL` (the name of a model) in the environment and run
-   `pnpm akshar fix -c apps/bugbazaar/akshar.config.ts`. Ask the readers of point 3 to choose in the
+   `pnpm akshar fix -c apps/bugbazaar/akshar.config.ts`. Ask the readers of point 4 to choose in the
    report and to send you the file from "Download the patch". Then
    `pnpm exec tsx scripts/accepted-fixes.ts apps/bugbazaar/.akshar/run <files>` prints the table for
    [docs/accuracy.md](docs/accuracy.md).
-6. Run `pnpm test:speed` on a laptop with a graphics card. It prints the frame rate of the wall for
-   PixiJS and for the page. If both reach 60, PixiJS could go, which would make the code simpler.
-7. Put the website online, if you want to. On GitHub, set Settings → Pages → Source to "GitHub Actions".
-   Then start Actions → Website → Run workflow. The address will be
-   <https://lazypilottt.github.io/akshar/>, and the demo report is at `demo/` below it.
-8. Read the drafts of reports for other projects. They are in the folder `notes`, which is not in git. Nothing
-   has been posted. Each project has its own rules, which are noted beside its drafts.
+6. **Measure the speed on a laptop** with a graphics card: `pnpm exec playwright install firefox webkit`, `pnpm build`,
+   `pnpm sample-report`, then `pnpm test:speed`. It prints the frame rate of the wall for PixiJS and for the page. If both reach 60, PixiJS could go, which would make the code simpler.
+7. **Report the bugs in other projects.** The drafts are in private files that are not in git. Nothing has been posted.
+   Each project has its own rules, which are noted beside its drafts.
+8. **Record a video with your voice, publish the article and post about it.** The drafts are private files, too. Name the
+   apps of point 7 only after their projects had time to answer.
 
 ## Blocked
 
@@ -837,3 +927,8 @@ Nothing.
 - Report a page whose `lang` attribute does not match its text.
 - Check letters that the style sheet adds with `::before` and `::after`. Akshar does not see them now.
 - The other nine languages for the report.
+- Show in Compare where two pictures differ, pixel by pixel.
+- Clean up old report pages when a pull request is closed.
+- Join a finding that a phone and a desktop show in different parts of the page.
+- Group findings that come from the same style rule. One mistake in a design can give a hundred findings.
+- A picture that social networks show for a link to the website.

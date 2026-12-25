@@ -287,7 +287,8 @@ the report of the shop in it.
 ## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to set things up, where they are and which checks to run.
-What helps most is somebody who reads one of the languages.
+What helps most is somebody who reads one of the languages. [PROGRESS.md](PROGRESS.md) says how each part was
+built and tested, and what is still open.
 
 ## Credits
 
@@ -295,6 +296,7 @@ Fonts are from the [Noto project](https://github.com/notofonts). Text is laid ou
 with [HarfBuzz](https://github.com/harfbuzz/harfbuzz). Character data is from
 [Unicode](https://github.com/unicode-org/unicodetools) and
 [CLDR](https://github.com/unicode-org/cldr-json). Word statistics come from the translations of
-[MediaWiki](https://github.com/wikimedia/mediawiki).
+[MediaWiki](https://github.com/wikimedia/mediawiki). Readers who check the languages will be named here if they
+agree. So far nobody has.
 
 Licensed under [Apache-2.0](LICENSE).

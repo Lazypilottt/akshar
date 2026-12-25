@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0, 2026-12-25
+
+All ten kinds of bugs have a checker, runs can be compared, and pull requests can be checked.
 
 - A new checker finds sentences that the code glues together from pieces, counts without a plural
   rule, and missing plural forms. It reads the code of React and Vue apps and their translation
@@ -25,7 +27,13 @@
   on both sides of the line.
 - The report can be read in Hindi and Tamil. The translations are drafts that nobody has checked yet.
 - A website with a guide, examples of every kind of bug, and the settings. It is not online yet.
+- Two npm packages are ready: `akshar-cli` with the command, and `akshar-script` with syllables, fonts, numbers
+  and dates. They are not published yet.
 - The report of a large app opens faster on slow phones, because small pictures come first.
+- On phones the top of the report takes two rows and not three. On very wide screens the pictures stand
+  in the middle, and the panel beside them keeps a width that is easy to read.
+- The sentence and the CSS of a finding now ask for the same line height, one that is enough at every
+  size of the window.
 - What a page shows late, such as a dialog whose code is loaded first, could be in the picture and
   not in the measurements. Akshar now measures again when the page changed before the picture.
 - A phrase marked with `translate="no"`, code and names of keys are no longer checked for their
@@ -47,6 +55,9 @@
 - A run that cannot start, for example without a browser, leaves the folder of the last run alone.
 
 The format of captures is now 1.2. Runs of older versions can still be opened.
+
+Not tried yet: `akshar fix` with a real language model, a real phone, macOS and Windows. No fluent reader
+has checked the translations and the lists of syllables.
 
 ## 0.2.0, 2026-12-25
 
