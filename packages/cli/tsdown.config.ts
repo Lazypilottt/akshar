@@ -1,4 +1,4 @@
-import { cpSync, rmSync } from 'node:fs';
+import { cpSync } from 'node:fs';
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
@@ -10,8 +10,5 @@ export default defineConfig({
   // The private packages of this repository become a part of the command.
   deps: { alwaysBundle: [/^@akshar\//], onlyBundle: [] },
   failOnWarn: true,
-  onSuccess: () => {
-    rmSync('viewer', { recursive: true, force: true });
-    cpSync('../../apps/viewer/dist', 'viewer', { recursive: true });
-  },
+  onSuccess: () => cpSync('../../apps/viewer/dist', 'dist/viewer', { recursive: true }),
 });

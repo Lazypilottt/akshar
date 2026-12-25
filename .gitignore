@@ -16,6 +16,5 @@ coverage/
 *.log
 .DS_Store
 apps/viewer/src/design/fonts/
-packages/cli/viewer/
 apps/bugbazaar/src/fonts/*.woff2
 apps/bugbazaar/src/plants/fonts/

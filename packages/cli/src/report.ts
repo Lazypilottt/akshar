@@ -18,9 +18,9 @@ const exists = (path: string) =>
     () => false,
   );
 
-/** The built viewer: next to the published command, or in the repository. */
+/** The built viewer: beside the published command, or in the repository. */
 async function viewerFolder(): Promise<string> {
-  for (const place of ['../viewer', '../../../apps/viewer/dist']) {
+  for (const place of ['./viewer', '../../../apps/viewer/dist']) {
     const folder = fileURLToPath(new URL(place, import.meta.url));
     if (await exists(join(folder, 'index.html'))) return folder;
   }

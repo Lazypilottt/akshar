@@ -33,8 +33,7 @@
     "akshar": "./src/bin.ts"
   },
   "files": [
-    "dist",
-    "viewer"
+    "dist"
   ],
   "scripts": {
     "build": "tsdown",
