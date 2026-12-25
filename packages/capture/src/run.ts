@@ -231,6 +231,15 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
               job.screen.error = String(error).split('\n')[0]!;
             },
           );
+          if (job.screen.status === 'failed' && !browser.isConnected()) {
+            // Somebody stopped the run, or the browser crashed. The other screens are not to blame.
+            waiting.length = 0;
+            await store.writeRun(run);
+            throw new Error(
+              `The browser closed before the run was complete. ${done} of ${jobs.length} screens ` +
+                'are saved. Run the same command again to capture the rest.',
+            );
+          }
         }
         done++;
         options.onProgress?.({ done, total: jobs.length, screen: job.screen });

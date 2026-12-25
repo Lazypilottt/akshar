@@ -120,6 +120,21 @@ describe('a run', () => {
     );
   });
 
+  test('stops when the browser closes, and continues with the next run', async () => {
+    const settings = config('closed', { concurrency: 1 });
+    let pages = 0;
+    const closing = captureRun(settings, {
+      beforeCapture: async (page) => {
+        if (++pages === 3) await page.context().browser()?.close();
+      },
+    });
+    await expect(closing).rejects.toThrow(/browser closed.* 2 of \d+ screens are saved/);
+    const notes: string[] = [];
+    const run = await captureRun(settings, { onNote: (note) => notes.push(note) });
+    expect(notes.join()).toMatch(/Continuing an unfinished run: 2 of/);
+    expect(run.screens.every((screen) => screen.status === 'ok')).toBe(true);
+  });
+
   test('reports a page that fails and captures the others', async () => {
     const run = await captureRun(
       config('failing', { routes: ['/missing', '/'], languages: ['hi'] }),
