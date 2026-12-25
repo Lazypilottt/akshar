@@ -45,7 +45,7 @@
   "product.stock": "സ്റ്റോക്കുണ്ട്",
   "product.delivery": "{date} നകം ഡെലിവറി",
   "product.about": "ഈ ഉൽപ്പന്നത്തെക്കുറിച്ച്",
-  "product.returns": "{days} ദിവസത്തിനകം തിരികെ നൽകാം",
+  "product.returns": "{n, plural, one {{days} ദിവസത്തിനകം തിരികെ നൽകാം} other {{days} ദിവസത്തിനകം തിരികെ നൽകാം}}",
   "product.reviews": "{n, plural, one {{count} അവലോകനം} other {{count} അവലോകനങ്ങൾ}}",
   "product.seller": "വിൽപ്പനക്കാർ: {seller}",
   "product.sellerName": "ക്ഷേത്ര കരകൗശലം",

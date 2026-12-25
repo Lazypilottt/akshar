@@ -33,9 +33,10 @@ low-end Android phone.
 | broken-syllable |      12 |    12 |            0 | 100.0 % |   100.0 % |
 | untranslated    |      12 |    12 |            0 | 100.0 % |   100.0 % |
 | format          |      12 |    12 |            0 | 100.0 % |   100.0 % |
-| all             |      96 |    96 |            0 | 100.0 % |   100.0 % |
+| concatenated    |      12 |    12 |            0 | 100.0 % |   100.0 % |
+| all             |     108 |   108 |            0 | 100.0 % |   100.0 % |
 
-Of the other 24 planted bugs, 12 have no checker yet, and 12 show only in stress text.
+The other 12 planted bugs show only in stress text.
 
 The same shop without planted bugs (`pnpm --filter @akshar/bugbazaar build:fixed`) gives no
 finding on all 624 screens. The rules for marks without a letter and for wrongly typed vowels
@@ -43,13 +44,18 @@ were also run on 255,144 words of real translations, and gave no false alarm the
 
 ## Firefox and WebKit
 
-The same list, on the phone viewport only. The 4 bugs that need the fonts of a low-end phone are not
-part of this. `akshar eval` scores every browser on its own.
+The same list, on the smallest viewport only, also with the fonts of a low-end phone. `akshar eval`
+scores every browser on its own.
 
-| Browser     | Planted | Found | False alarms |  Recall | Precision |
-| ----------- | ------: | ----: | -----------: | ------: | --------: |
-| Firefox 155 |      92 |    92 |            0 | 100.0 % |   100.0 % |
-| WebKit 26.6 |      92 |    92 |            0 | 100.0 % |   100.0 % |
+| Browser     | Planted | Found | False alarms | Recall | Precision |
+| ----------- | ------: | ----: | -----------: | -----: | --------: |
+| Firefox 155 |     108 |   104 |            1 | 96.3 % |    99.0 % |
+| WebKit 26.6 |     108 |   104 |            0 | 96.3 % |   100.0 % |
+
+Both miss the same 4 bugs: headings that show boxes on a phone without a font for their script. Only
+Chromium says which font of the system it used. The false alarm in Firefox is one of these
+headings. Its boxes are wider than the letters, so the page scrolls sideways. That is true, but it
+is not the planted bug.
 
 The shop without planted bugs, with stress text in all languages, gives no finding in either.
 
@@ -91,6 +97,20 @@ language and per length of the English text. The ratios are in
 
 The tests measure stress text with HarfBuzz. It is within 5 % of the wanted width for all texts of
 the shop, except for very short ones, where one syllable is the smallest step.
+
+## Glued sentences
+
+The code of the shop glues twelve sentences together, one for each language. `akshar strings` finds
+them in the code, and a run finds each on its screen. Three small apps without a mistake, written
+with FormatJS, i18next and vue-i18n, give no finding. They are full of things that only look like
+glued sentences, such as “Email: {email}” or two sentences next to each other.
+
+I also ran `akshar strings` on the code of three large open-source apps. The first try gave 32
+findings, and more than half were wrong: names like `arrow_one` looked like plural forms, and
+keyboard shortcuts like “Alt+drag” looked like sentences. After correcting that, there were 12. I
+read them all. 11 are right: 8 counts without a plural rule and 3 glued texts. One is wrong: a
+message with a needless space at each end. The rules were changed after looking at these apps, so
+another app can give a worse result.
 
 ## Letters that are cut off
 

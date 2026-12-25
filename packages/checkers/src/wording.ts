@@ -19,7 +19,7 @@ const ENOUGH_LETTERS = 3;
  * Splits a message at its placeholders: {name}, {{name}}, {count, plural, …}, %s and %(name)s.
  * Tags end a text, because the browser shows what is in them as a text of its own.
  */
-function fixedParts(message: string): Fixed[] {
+export function fixedParts(message: string): Fixed[] {
   const plain = message.replace(/%(?:\d+\$|\(\w+\))?[sd@]/g, '{}').replaceAll('%{', '{');
   return plain.split(/<[^>]*>/).map((piece) => {
     const parts = [''];
@@ -35,13 +35,15 @@ function fixedParts(message: string): Fixed[] {
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
+/** A pattern for a text, with any white space, and with line breaks anywhere. */
+export const loosely = (text: string) =>
+  Array.from(text.replace(/\s+/g, ' '), (char) =>
+    char === ' ' ? '\\s+' : `\\n*${escape(char)}`,
+  ).join('');
+
 function phrase(parts: Fixed): Phrase {
   let pattern: RegExp | undefined;
-  const loose = (part: string) =>
-    Array.from(part.replace(/\s+/g, ' '), (char) =>
-      char === ' ' ? '\\s+' : `\\n*${escape(char)}`,
-    );
-  const build = () => new RegExp(`^${parts.map((p) => loose(p).join('')).join('[^]+?')}$`, 'u');
+  const build = () => new RegExp(`^${parts.map(loosely).join('[^]+?')}$`, 'u');
   return { parts, pattern: () => (pattern ??= build()) };
 }
 
@@ -90,6 +92,15 @@ export class Wording {
       return inWord === pattern().test(`${before} ${after}`) ? [] : [inWord];
     });
     return answers.length > 0 ? answers.every(Boolean) : undefined;
+  }
+
+  /** Whether one message says the whole text. The message of the element decides, if it has one. */
+  isWhole(text: string, key: string | undefined): boolean {
+    const own = this.#own(key);
+    const enough = ({ parts }: Phrase) => letters(parts.join('')) >= ENOUGH_LETTERS;
+    const phrases =
+      own.length > 0 ? own : Array.from(this.#messages.values()).flat().filter(enough);
+    return phrases.some(({ pattern }) => pattern().test(text));
   }
 
   #own = (key: string | undefined) => (key === undefined ? [] : (this.#messages.get(key) ?? []));

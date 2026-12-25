@@ -45,7 +45,7 @@
   "product.stock": "સ્ટોકમાં છે",
   "product.delivery": "{date} સુધીમાં ડિલિવરી",
   "product.about": "આ ઉત્પાદન વિશે",
-  "product.returns": "તમે તેને {days} દિવસમાં પરત કરી શકો છો",
+  "product.returns": "{n, plural, one {તમે તેને {days} દિવસમાં પરત કરી શકો છો} other {તમે તેને {days} દિવસમાં પરત કરી શકો છો}}",
   "product.reviews": "{n, plural, one {{count} સમીક્ષા} other {{count} સમીક્ષાઓ}}",
   "product.seller": "વિક્રેતા: {seller}",
   "product.sellerName": "ક્ષેત્ર હસ્તકલા",

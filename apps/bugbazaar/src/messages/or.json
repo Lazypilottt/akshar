@@ -45,7 +45,7 @@
   "product.stock": "ଷ୍ଟକରେ ଅଛି",
   "product.delivery": "{date} ସୁଦ୍ଧା ଡେଲିଭରି",
   "product.about": "ଏହି ଉତ୍ପାଦ ବିଷୟରେ",
-  "product.returns": "ଆପଣ ଏହାକୁ {days} ଦିନ ମଧ୍ୟରେ ଫେରାଇ ପାରିବେ",
+  "product.returns": "{n, plural, one {ଆପଣ ଏହାକୁ {days} ଦିନ ମଧ୍ୟରେ ଫେରାଇ ପାରିବେ} other {ଆପଣ ଏହାକୁ {days} ଦିନ ମଧ୍ୟରେ ଫେରାଇ ପାରିବେ}}",
   "product.reviews": "{n, plural, one {{count}ଟି ସମୀକ୍ଷା} other {{count}ଟି ସମୀକ୍ଷା}}",
   "product.seller": "ବିକ୍ରେତା: {seller}",
   "product.sellerName": "କ୍ଷେତ୍ର ହସ୍ତଶିଳ୍ପ",

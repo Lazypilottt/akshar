@@ -54,6 +54,13 @@ export interface AksharConfig {
   stableAttributes?: string[];
   /** Translation files, for example src/messages/{language}.json. */
   messages?: string;
+  /**
+   * Files and folders with the source code, for example ['src']. Akshar looks there for sentences
+   * that are put together from pieces. Nothing is run or changed.
+   */
+  code?: string[];
+  /** Address of a line of code, for links in the report. `{file}` and `{line}` are filled in. */
+  codeURL?: string;
   /** Words that may stay in Latin letters: brand names, units, codes. */
   allowWords?: string[];
   /** Freezes the page's clock, so that dates do not change from run to run. */
@@ -136,6 +143,8 @@ const schema = z.strictObject({
   keyAttribute: z.string().optional(),
   stableAttributes: z.array(z.string()).default(['data-testid', 'data-test', 'data-cy']),
   messages: z.string().includes('{language}').optional(),
+  code: z.array(z.string()).default([]),
+  codeURL: z.string().includes('{file}').optional(),
   allowWords: z.array(z.string()).default([]),
   now: z.iso.datetime({ offset: true }).optional(),
   colorScheme: z.enum(['light', 'dark']).default('light'),
@@ -182,7 +191,8 @@ export async function loadConfig(path: string): Promise<ResolvedConfig> {
 
 /** Changes when anything changes that decides what a run captures. */
 export function configHash(config: ResolvedConfig, mode: string): string {
-  const { concurrency: _, out: __, folder: ___, server: ____, ...rest } = config;
+  const { concurrency: _, out: __, folder: ___, server: ____, ...others } = config;
+  const { code: _____, codeURL: ______, ...rest } = others;
   const text = JSON.stringify([SCHEMA_VERSION, mode, rest], (_key, value: unknown) =>
     typeof value === 'function' ? String(value) : value,
   );

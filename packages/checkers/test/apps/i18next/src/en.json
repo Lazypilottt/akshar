@@ -1,0 +1,12 @@
+{
+  "files": {
+    "title": "Your files",
+    "count_one": "{{count}} file",
+    "count_other": "{{count}} files",
+    "shared": "Shared with {{name}} on {{date}}",
+    "empty": "There is nothing here yet.",
+    "hint": "Drop a file to start.",
+    "size": "Size",
+    "account": "Account {{account}} is full"
+  }
+}

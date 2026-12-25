@@ -1,0 +1,10 @@
+{
+  "tasks": {
+    "title": "Tasks",
+    "left": "{count} task left | {count} tasks left",
+    "done": "Done",
+    "owner": "Owner",
+    "terms": "Read our {link} first."
+  },
+  "link": "rules"
+}

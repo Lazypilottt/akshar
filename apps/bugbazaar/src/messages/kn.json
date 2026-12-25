@@ -45,7 +45,7 @@
   "product.stock": "ಸ್ಟಾಕ್‌ನಲ್ಲಿದೆ",
   "product.delivery": "{date} ಒಳಗೆ ವಿತರಣೆ",
   "product.about": "ಈ ಉತ್ಪನ್ನದ ಬಗ್ಗೆ",
-  "product.returns": "{days} ದಿನಗಳಲ್ಲಿ ಹಿಂತಿರುಗಿಸಬಹುದು",
+  "product.returns": "{n, plural, one {{days} ದಿನದಲ್ಲಿ ಹಿಂತಿರುಗಿಸಬಹುದು} other {{days} ದಿನಗಳಲ್ಲಿ ಹಿಂತಿರುಗಿಸಬಹುದು}}",
   "product.reviews": "{n, plural, one {{count} ವಿಮರ್ಶೆ} other {{count} ವಿಮರ್ಶೆಗಳು}}",
   "product.seller": "ಮಾರಾಟಗಾರರು: {seller}",
   "product.sellerName": "ಕ್ಷೇತ್ರ ಕರಕುಶಲ",

@@ -1,0 +1,26 @@
+{
+  "account": {
+    "title": "Your account",
+    "email": "Email",
+    "optional": "(optional)",
+    "greeting": "Good morning, {name}",
+    "saved": "Your changes are saved.",
+    "reload": "Reload the page to see them.",
+    "signIn": "Sign in",
+    "stay": "Keep me logged in",
+    "terms": "By signing in you accept our <link>terms</link>.",
+    "back": "back to the shop",
+    "searchFor": "Search for products"
+  },
+  "cart": {
+    "count": "{count, plural, one {# item} other {# items}}",
+    "badge": "Cart ({count})",
+    "step": "Step {n} of {total}",
+    "discount": "{discount} on all kites",
+    "total": "Total",
+    "remove": "Remove {product}",
+    "weight": "Weight",
+    "guests": "{gender, select, female {She is coming} male {He is coming} other {They are coming}}",
+    "until": "Offer ends {date}"
+  }
+}

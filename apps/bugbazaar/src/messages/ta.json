@@ -45,7 +45,7 @@
   "product.stock": "இருப்பில் உள்ளது",
   "product.delivery": "{date} க்குள் டெலிவரி",
   "product.about": "இந்தப் பொருள் பற்றி",
-  "product.returns": "{days} நாட்களுக்குள் திருப்பித் தரலாம்",
+  "product.returns": "{n, plural, one {{days} நாளுக்குள் திருப்பித் தரலாம்} other {{days} நாட்களுக்குள் திருப்பித் தரலாம்}}",
   "product.reviews": "{n, plural, one {{count} மதிப்புரை} other {{count} மதிப்புரைகள்}}",
   "product.seller": "விற்பவர்: {seller}",
   "product.sellerName": "க்ஷேத்ரா கைவினை",

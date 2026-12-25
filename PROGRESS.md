@@ -561,6 +561,42 @@ checked the syllables, the translations or the microscope. Nobody but me has loo
 **Pictures.** [docs/screenshots/v0.2](docs/screenshots/v0.2), on a phone and a desktop, in both
 themes.
 
+## 17. Sentences that are glued together
+
+**What was built.** Akshar reads the code and the translation files of an app and finds sentences
+that are put together from pieces, such as `t('You save') + amount + t('on this order')`. It also
+finds counts without a plural rule, plural forms that a language is missing, and genders that are put
+into a text as they are. It knows FormatJS, i18next and vue-i18n. A finding names the file and the
+line and suggests one message for the whole sentence.
+
+`akshar run` then looks for these sentences on the screens. Those that no screen shows stand in a
+list of their own on the page with the findings.
+
+**How to try it.** `pnpm akshar strings -c apps/bugbazaar/akshar.config.ts` prints the glued
+sentences of the demo shop in a second. In a report, open "Findings" and filter by "Glued sentence".
+
+**What was tested.**
+
+- All 12 planted sentences are found, each on its screen, in Chromium, Firefox and WebKit.
+- All kinds together: Chromium finds 108 of 108 planted bugs with no false alarm. Firefox and WebKit
+  find 104. They miss the 4 that need the fonts of a low-end phone, and Firefox has 1 false alarm.
+- Three small apps without a mistake, one for each library, give no finding.
+- 56 tests for the ways to write such code, and for finding it on a screen.
+- The code of three large open-source apps: 12 findings, of which 11 are right. Details in
+  [docs/accuracy.md](docs/accuracy.md).
+
+**What went wrong.**
+
+- The first rules were wrong more often than right on the open-source apps. Names like `arrow_one`
+  are no plural forms, and “Alt+drag” is no sentence.
+- The demo shop itself had a count without a plural rule: "within {days} days". It has one now in all
+  13 languages. My new Hindi, Marathi, Punjabi, Tamil, Telugu and Kannada forms for one day need a
+  fluent reader, like the other texts of the shop.
+- Reading order: the new list skipped a level of headings. The accessibility check found it.
+
+**Limits.** The source language has to be English. Translation files have to be JSON. Svelte and
+Angular templates are not read. Text that comes from a server is not in the code.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the

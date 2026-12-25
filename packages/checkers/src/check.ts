@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readCapture, readRun, readRunMessages } from '@akshar/capture';
 import {
@@ -8,6 +8,9 @@ import {
   SEVERITIES,
   type Capture,
   type CapturedText,
+  type Code,
+  type CodeFinding,
+  type CodeProblem,
   type FailureClass,
   type Finding,
   type Findings,
@@ -16,6 +19,8 @@ import {
 } from '@akshar/capture/schema';
 import { getLanguage } from '@akshar/script';
 import { clipping } from './clipping';
+import { codeFile } from './code';
+import { CodeOnScreen, concatenated } from './concatenated';
 import { format } from './format';
 import { renderMessage } from './messages';
 import { missingGlyphs } from './missing-glyphs';
@@ -39,6 +44,7 @@ const CHECKERS = {
   'broken-syllable': brokenSyllable,
   untranslated,
   format,
+  concatenated,
 } satisfies Partial<Record<FailureClass, Checker>>;
 /** Stress text shows mistakes in CSS and fonts. What it says means nothing. */
 const STRESS_CHECKERS = {
@@ -60,6 +66,7 @@ export function checkScreen(
   source: Capture | undefined,
   fonts: FontShelf,
   wording: Wording = new Wording(),
+  code?: CodeOnScreen,
 ): Problem[] {
   const language = getLanguage(screen.language);
   if (!language) return [];
@@ -79,6 +86,7 @@ export function checkScreen(
     allowWords: run.allowWords,
     typeset,
     wording,
+    code,
   };
   const problems = Object.values(checkersFor(run.mode)).flatMap((check) => check(input));
   if (run.mode === 'translations') return problems;
@@ -125,6 +133,7 @@ export function group(
       ...(text.key !== undefined && { key: text.key }),
       text: text.text,
       ...(source && { sourceText: source.text }),
+      ...(problem.code && { code: problem.code }),
       message,
       title: '',
       cause: '',
@@ -159,6 +168,28 @@ export function group(
   );
 }
 
+/** The mistakes that are certain, but that no screen of the run shows. */
+export function onlyInCode(problems: readonly CodeProblem[]): CodeFinding[] {
+  const findings = new Map<string, CodeFinding>();
+  for (const { certain, place, language, key, runs, text, severity, message } of problems) {
+    if (!certain) continue;
+    const keys = runs?.flat().flatMap((part) => part.keys ?? []) ?? [key];
+    const id = createHash('sha256')
+      .update(['code', place.file, message.id, ...keys, language ?? ''].join('\n'))
+      .digest('hex')
+      .slice(0, 12);
+    const params = { ...message.params, text };
+    findings.set(id, {
+      ...{ id, class: 'concatenated', severity, text, code: place },
+      ...(key !== undefined && { key }),
+      ...(language !== undefined && { language }),
+      message: { ...message, params },
+      ...renderMessage({ ...message, params }),
+    });
+  }
+  return [...findings.values()];
+}
+
 /** Checks every screen of a run. Writes findings.json and the shaping folder next to run.json. */
 export async function checkRun(folder: string, onNote?: (note: string) => void): Promise<Findings> {
   const run = await readRun(folder);
@@ -176,9 +207,18 @@ export async function checkRun(folder: string, onNote?: (note: string) => void):
     shown.set(screen.language, texts);
     for (const { text } of capture.texts) texts.add(text);
   }
+  // Runs without the source code have no such file.
+  const { problems = [] } = JSON.parse(
+    await readFile(codeFile(folder), 'utf8').catch(() => '{}'),
+  ) as Partial<Code>;
+  const seen = new Set<CodeProblem>();
+  const sourceMessages = await readRunMessages(folder, run, run.sourceLanguage);
   const wording = new Map<string, Wording>();
+  const code = new Map<string, CodeOnScreen>();
   for (const [language, texts] of shown) {
-    wording.set(language, new Wording(await readRunMessages(folder, run, language), texts));
+    const messages = await readRunMessages(folder, run, language);
+    wording.set(language, new Wording(messages, texts));
+    code.set(language, new CodeOnScreen(problems, messages, sourceMessages, seen));
   }
   const found: Parameters<typeof group>[1] = [];
   for (const screens of groups.values()) {
@@ -189,13 +229,17 @@ export async function checkRun(folder: string, onNote?: (note: string) => void):
       if (screen === sourceScreen) continue;
       const capture = captures.get(screen.id)!;
       await fonts.prepare(capture);
-      const known = wording.get(screen.language);
-      for (const problem of checkScreen(run, screen, capture, source, fonts, known)) {
+      const known = [wording.get(screen.language), code.get(screen.language)] as const;
+      for (const problem of checkScreen(run, screen, capture, source, fonts, ...known)) {
         found.push({ screen, problem, source: pair(problem.text, capture) });
       }
     }
   }
-  const findings = { schemaVersion: SCHEMA_VERSION, findings: group(run, found) };
+  const findings: Findings = {
+    schemaVersion: SCHEMA_VERSION,
+    findings: group(run, found),
+    inCode: onlyInCode(problems.filter((problem) => !seen.has(problem))),
+  };
   await writeFile(join(folder, 'findings.json'), `${JSON.stringify(findings, null, 1)}\n`);
 
   const microscopes = new Map<string, Microscope>();

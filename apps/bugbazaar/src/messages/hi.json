@@ -45,7 +45,7 @@
   "product.stock": "स्टॉक में है",
   "product.delivery": "{date} तक डिलीवरी",
   "product.about": "इस उत्पाद के बारे में",
-  "product.returns": "आप इसे {days} दिनों में वापस कर सकते हैं",
+  "product.returns": "{n, plural, one {आप इसे {days} दिन में वापस कर सकते हैं} other {आप इसे {days} दिनों में वापस कर सकते हैं}}",
   "product.reviews": "{n, plural, one {{count} समीक्षा} other {{count} समीक्षाएँ}}",
   "product.seller": "विक्रेता: {seller}",
   "product.sellerName": "क्षेत्र हस्तशिल्प",

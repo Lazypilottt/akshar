@@ -45,7 +45,7 @@
   "product.stock": "స్టాక్‌లో ఉంది",
   "product.delivery": "{date} లోపు డెలివరీ",
   "product.about": "ఈ ఉత్పత్తి గురించి",
-  "product.returns": "{days} రోజుల్లో తిరిగి ఇవ్వవచ్చు",
+  "product.returns": "{n, plural, one {{days} రోజులో తిరిగి ఇవ్వవచ్చు} other {{days} రోజుల్లో తిరిగి ఇవ్వవచ్చు}}",
   "product.reviews": "{n, plural, one {{count} సమీక్ష} other {{count} సమీక్షలు}}",
   "product.seller": "విక్రేత: {seller}",
   "product.sellerName": "క్షేత్ర హస్తకళలు",

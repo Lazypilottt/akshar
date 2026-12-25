@@ -94,9 +94,14 @@ export const WallNothingMatches = sample('/?language=hi&kind=overflow&severity=c
 export const WallWithFailedScreens = sample('/', failSome);
 export const WallWithoutFindings = sample('/', (run, findings) => [
   run,
-  { ...findings, findings: [] },
+  { ...findings, findings: [], inCode: [] },
 ]);
 export const FindingsTable = sample('/findings');
+export const FindingsInCode = sample('/findings?kind=concatenated');
+export const FindingsOnlyInCode = sample('/findings', (run, findings) => [
+  run,
+  { ...findings, findings: [] },
+]);
 export const Inspector = sample('/screen/home/ta');
 export const InspectorDesktop = sample(
   '/screen/home/ur?variant=desktop--chromium--contrast&show=target',

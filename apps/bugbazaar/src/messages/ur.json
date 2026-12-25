@@ -45,7 +45,7 @@
   "product.stock": "اسٹاک میں ہے",
   "product.delivery": "{date} تک ڈیلیوری",
   "product.about": "اس چیز کے بارے میں",
-  "product.returns": "آپ اسے {days} دن میں واپس کر سکتے ہیں",
+  "product.returns": "{n, plural, one {آپ اسے {days} دن میں واپس کر سکتے ہیں} other {آپ اسے {days} دن میں واپس کر سکتے ہیں}}",
   "product.reviews": "{n, plural, one {{count} جائزہ} other {{count} جائزے}}",
   "product.seller": "فروخت کنندہ: {seller}",
   "product.sellerName": "کشیتر دستکاری",

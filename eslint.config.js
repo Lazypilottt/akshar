@@ -16,6 +16,8 @@ export default tseslint.config(
       '**/test-results/**',
       '**/playwright-report/**',
       'data/cache/**',
+      // Small apps that the tests only read.
+      'packages/checkers/test/apps/**',
     ],
   },
   js.configs.recommended,

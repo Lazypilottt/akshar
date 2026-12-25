@@ -1,6 +1,7 @@
 export { Badge, SeverityMark, type Severity, type Tone } from './Badge';
 export { Button, IconButton } from './Button';
 export { Chip } from './Chip';
+export { CopyField } from './CopyField';
 export { Kbd } from './Kbd';
 export { Popover } from './Popover';
 export { Preview } from './Preview';

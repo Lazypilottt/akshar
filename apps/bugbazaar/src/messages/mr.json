@@ -45,7 +45,7 @@
   "product.stock": "उपलब्ध आहे",
   "product.delivery": "{date} पर्यंत डिलिव्हरी",
   "product.about": "या उत्पादनाबद्दल",
-  "product.returns": "तुम्ही हे {days} दिवसांत परत करू शकता",
+  "product.returns": "{n, plural, one {तुम्ही हे {days} दिवसात परत करू शकता} other {तुम्ही हे {days} दिवसांत परत करू शकता}}",
   "product.reviews": "{n, plural, one {{count} अभिप्राय} other {{count} अभिप्राय}}",
   "product.seller": "विक्रेता: {seller}",
   "product.sellerName": "क्षेत्र हस्तकला",

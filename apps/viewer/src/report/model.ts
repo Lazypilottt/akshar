@@ -1,7 +1,7 @@
 import { SEVERITIES, type FailureClass, type Severity } from '@akshar/capture/kinds';
-import type { Finding, Findings, Rect, Run, Screen } from '@akshar/capture/schema';
+import type { CodeFinding, Finding, Findings, Rect, Run, Screen } from '@akshar/capture/schema';
 
-export type { Finding, Rect, Run, Screen };
+export type { CodeFinding, Finding, Rect, Run, Screen };
 export type Occurrence = Finding['occurrences'][number];
 
 /** Everything the viewer knows after loading, before it opens a single screen. */
@@ -10,10 +10,19 @@ export interface Report {
   screens: Screen[];
   screen: Map<string, Screen>;
   findings: Finding[];
+  /** Findings of the source code that no screen shows. */
+  inCode: CodeFinding[];
 }
 
-export function createReport({ screens, ...run }: Run, { findings }: Findings): Report {
-  return { run, screens, screen: new Map(screens.map((item) => [item.id, item])), findings };
+/** Reports of older versions have no findings from the source code. */
+type SomeFindings = Omit<Findings, 'inCode'> & Partial<Pick<Findings, 'inCode'>>;
+
+export function createReport(
+  { screens, ...run }: Run,
+  { findings, inCode = [] }: SomeFindings,
+): Report {
+  const screen = new Map(screens.map((item) => [item.id, item]));
+  return { run, screens, screen, findings, inCode };
 }
 
 /** What the reader wants to see. An empty list means "all". */
@@ -63,6 +72,20 @@ export function filterFindings(report: Report, filters: Filters): Finding[] {
     );
   }
   return found.sort((a, b) => rank(a.severity) - rank(b.severity));
+}
+
+/** The findings of the source code that match. A screen or a browser has none of them. */
+export function filterInCode(report: Report, filters: Filters): CodeFinding[] {
+  const { route, viewport, engine, fonts } = filters;
+  if ([route, viewport, engine, fonts].some((wanted) => wanted.length > 0)) return [];
+  const part = filters.text.trim().toLocaleLowerCase();
+  return report.inCode.filter(
+    ({ class: kind, severity, language, text, key, title, code }) =>
+      has(filters.kind, kind) &&
+      has(filters.severity, severity) &&
+      (language === undefined || has(filters.language, language)) &&
+      (!part || [text, key, title, code.file].some((item) => includes(item, part))),
+  );
 }
 
 export type Counts = Record<Severity, number>;

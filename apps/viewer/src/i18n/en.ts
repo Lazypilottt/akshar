@@ -1,6 +1,7 @@
 /** English messages. Every other language file must have the same keys. */
 export const en = {
   close: 'Close',
+  'copy.failed': 'The browser did not allow copying. Select the text instead.',
   'skip.main': 'Skip to the main content',
   'nav.label': 'Views',
   'nav.wall': 'Wall',
@@ -62,8 +63,8 @@ export const en = {
     other: '{n} screens could not be captured. They are marked on the wall.',
   },
   'summary.cleanText': {
-    one: 'Akshar checked {n} screen and found nothing to report.',
-    other: 'Akshar checked {n} screens and found nothing to report.',
+    one: 'Akshar checked {n} screen and found nothing to report on it.',
+    other: 'Akshar checked {n} screens and found nothing to report on them.',
   },
   'wall.grid': 'Screens and languages',
   'wall.hint': 'Use the arrow keys to move between screens. Press Enter to open one.',
@@ -87,6 +88,17 @@ export const en = {
   'findings.finding': 'Finding',
   'findings.where': 'Viewports',
   'findings.showMore': 'Show {n} more',
+  'code.place': 'In the code',
+  'code.copy': 'Copy the place in the code',
+  'code.copied': 'Place copied',
+  'code.more': {
+    one: '{n} finding is only in the code.',
+    other: '{n} findings are only in the code.',
+  },
+  'code.hint': {
+    one: 'No screen of this run shows it.',
+    other: 'No screen of this run shows them.',
+  },
   'run.stress': 'Stress text',
   'inspect.title': '{screen} in {language}',
   'inspect.toWall': 'Back to the wall',
@@ -124,7 +136,6 @@ export const en = {
   'inspect.selector': 'Selector',
   'inspect.copy': 'Copy the selector',
   'inspect.copied': 'Selector copied',
-  'inspect.notCopied': 'The browser did not allow copying. Select the text instead.',
   'inspect.also': 'Also on',
   'inspect.here': 'This finding is not on this variant of the screen.',
   'inspect.clean': 'Nothing to report here',

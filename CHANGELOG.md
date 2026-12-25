@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- A new checker finds sentences that the code glues together from pieces, counts without a plural
+  rule, and missing plural forms. It reads the code of React and Vue apps and their translation
+  files. The report names the line in the code, and suggests one message for the whole sentence.
+- `akshar strings` does the same without a browser.
+
 ## 0.2.0, 2026-12-25
 
 - Four new checkers: letters that do not join, characters without a font, text that is shortened

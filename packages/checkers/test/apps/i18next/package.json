@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "dependencies": {
+    "i18next": "*",
+    "react-i18next": "*"
+  }
+}

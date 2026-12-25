@@ -146,6 +146,26 @@ test('previews the findings of a screen', async ({ page }) => {
   await expect(page.getByRole('img', { name: /^Close-up/ })).toBeVisible();
 });
 
+test('shows findings of the code that no screen shows, with their place', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/#/findings');
+  const summary = page.locator('summary', { hasText: 'findings are only in the code' });
+  const first = page.getByRole('listitem').filter({ hasText: 'Order number {number}' });
+  await expect(first).toBeHidden();
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(first).toContainText('src/screens/Account.tsx:');
+  await first.getByRole('button', { name: 'Copy the place in the code' }).click();
+  await expect(page.getByText('Place copied')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/Account\.tsx:\d+$/);
+  // They belong to no screen.
+  await page.goto('/#/findings?route=cart');
+  await expect(summary).toHaveCount(0);
+});
+
 test('lists the same findings as a table and links to them', async ({ page }) => {
   await page.goto('/#/findings');
   const rows = page.getByRole('table').getByRole('row');

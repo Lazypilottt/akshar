@@ -56,6 +56,29 @@
           "sourceText": {
             "type": "string"
           },
+          "code": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string",
+                "description": "Path from the folder of the config file"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "url": {
+                "description": "Address of the line, for example on GitHub",
+                "type": "string"
+              }
+            },
+            "required": [
+              "file",
+              "line"
+            ],
+            "additionalProperties": false
+          },
           "message": {
             "type": "object",
             "properties": {
@@ -189,11 +212,125 @@
         ],
         "additionalProperties": false
       }
+    },
+    "inCode": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string",
+            "enum": [
+              "overflow",
+              "clipping",
+              "shaping",
+              "missing-glyphs",
+              "cut-syllable",
+              "broken-syllable",
+              "untranslated",
+              "format",
+              "concatenated",
+              "length-risk"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "serious",
+              "minor"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "message": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "params"
+            ],
+            "additionalProperties": false
+          },
+          "code": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string",
+                "description": "Path from the folder of the config file"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "url": {
+                "description": "Address of the line, for example on GitHub",
+                "type": "string"
+              }
+            },
+            "required": [
+              "file",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "language": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "cause": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "class",
+          "severity",
+          "text",
+          "message",
+          "code",
+          "title",
+          "cause",
+          "fix"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
     "schemaVersion",
-    "findings"
+    "findings",
+    "inCode"
   ],
   "additionalProperties": false
 }

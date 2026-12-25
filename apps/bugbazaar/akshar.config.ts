@@ -23,6 +23,7 @@ export default defineConfig({
   ready: 'main h1',
   keyAttribute: 'data-i18n',
   messages: 'src/messages/{language}.json',
+  code: ['src'],
   allowWords: ['BugBazaar', 'UPI'],
   // Serif system fonts, so that text that fell out of the web fonts is easy to see.
   fontProfiles: ['contrast', { name: 'low-end-android', viewports: ['phone-small'] }],

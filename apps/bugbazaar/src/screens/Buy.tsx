@@ -45,7 +45,7 @@ export function Product() {
         </div>
         <T as="h2" id="product.about" />
         <ul className="facts">
-          <T as="li" id="product.returns" values={{ days: number(7) }} />
+          <T as="li" id="product.returns" values={{ n: number(7), days: number(7) }} />
           <T as="li" id="product.reviews" values={reviews}>
             {glued.reviews
               ? write(reviews.count) + ' ' + message('frag.review') + message('frag.reviewPlural')

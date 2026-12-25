@@ -1,7 +1,8 @@
 /**
  * The artifact format. A run is a folder with `run.json`, one capture file per screen, the
- * screenshots, `findings.json`, and one file per language in `shaping`. These definitions are the single source: the JSON Schema files
- * in ../schema are generated from them (pnpm gen), and the TypeScript types below as well.
+ * screenshots, `findings.json`, one file per language in `shaping`, and `code.json` when the config
+ * names the source code. These definitions are the single source: the JSON Schema files in
+ * ../schema are generated from them (pnpm gen), and the TypeScript types below as well.
  */
 import { z } from 'zod';
 import { FAILURE_CLASSES, SCHEMA_VERSION, SEVERITIES } from './kinds';
@@ -176,6 +177,47 @@ export const message = z.object({
   params: z.record(z.string(), z.union([z.string(), z.number()])),
 });
 
+/** A line in the source code or in a translation file. */
+export const codePlace = z.object({
+  file: z.string().describe('Path from the folder of the config file'),
+  line: z.int(),
+  url: z.string().optional().describe('Address of the line, for example on GitHub'),
+});
+
+/** One part of a text that code puts together. */
+export const codePart = z.object({
+  /** The message, or several of which one is shown. */
+  keys: z.array(z.string()).optional(),
+  text: z.string().optional(),
+  /** Name of a value that is only known when the app runs. */
+  value: z.string().optional(),
+  optional: z.literal(true).optional(),
+});
+
+/** What the source code and the translation files alone tell about a text. */
+export const codeProblem = z.object({
+  place: codePlace,
+  severity,
+  /** Whether it is a mistake on any screen. If not, it counts only where a screen shows it. */
+  certain: z.boolean(),
+  /**
+   * The parts that readers see one after the other. Each list is one text on the screen. Missing
+   * for mistakes in a translation file.
+   */
+  runs: z.array(z.array(codePart)).optional(),
+  /** The message in a translation file, and the language of that file. */
+  key: z.string().optional(),
+  language: z.string().optional(),
+  /** The whole text in the source language. */
+  text: z.string(),
+  message,
+});
+
+export const code = z.object({
+  schemaVersion: version,
+  problems: z.array(codeProblem),
+});
+
 export const finding = z.object({
   /** Fingerprint: stays the same when only pixel positions change. */
   id: z.string(),
@@ -188,6 +230,8 @@ export const finding = z.object({
   text: z.string(),
   /** The same place in the source language. */
   sourceText: z.string().optional(),
+  /** Where the code or the translation file causes it. */
+  code: codePlace.optional(),
   message,
   /** The message in English. */
   title: z.string(),
@@ -206,9 +250,22 @@ export const finding = z.object({
   ),
 });
 
+/** A mistake in the code that no screen of the run shows. */
+export const codeFinding = finding
+  .pick({ id: true, class: true, severity: true, key: true, text: true, message: true })
+  .extend({
+    code: codePlace,
+    /** The language of the translation file. Missing for source code. */
+    language: z.string().optional(),
+    title: z.string(),
+    cause: z.string(),
+    fix: z.string(),
+  });
+
 export const findings = z.object({
   schemaVersion: version,
   findings: z.array(finding),
+  inCode: z.array(codeFinding).default([]),
 });
 
 export const characterRole = z.enum([
@@ -297,6 +354,11 @@ export type Shaping = z.infer<typeof shaping>;
 export type CharacterRole = z.infer<typeof characterRole>;
 export type StepKind = z.infer<typeof stepKind>;
 export type Finding = z.infer<typeof finding>;
+export type CodePlace = z.infer<typeof codePlace>;
+export type CodePart = z.infer<typeof codePart>;
+export type CodeProblem = z.infer<typeof codeProblem>;
+export type Code = z.infer<typeof code>;
+export type CodeFinding = z.infer<typeof codeFinding>;
 export type Findings = z.infer<typeof findings>;
 export type Rect = z.infer<typeof rect>;
 export type Engine = z.infer<typeof engine>;

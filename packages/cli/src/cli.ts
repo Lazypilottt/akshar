@@ -1,7 +1,8 @@
 import { Command, Option } from 'commander';
+import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { captureRun, loadConfig, type ResolvedConfig } from '@akshar/capture';
-import { checkRun } from '@akshar/checkers';
+import { analyseCode, checkRun, codeFile, onlyInCode } from '@akshar/checkers';
 import { STRESS_LANGUAGES } from '@akshar/pseudo';
 import { stressText } from '@akshar/pseudo/page';
 import { SEVERITIES } from '@akshar/capture/schema';
@@ -10,7 +11,6 @@ import { buildReport } from './report';
 import { version } from '../package.json' with { type: 'json' };
 
 const PLANNED: [name: string, description: string][] = [
-  ['strings', 'check translation files and source code for concatenated sentences'],
   ['fix', 'suggest CSS fixes and shorter translations'],
   ['baseline', 'accept known findings, with a reason and an expiry date'],
   ['compare', 'compare two runs: new, fixed and unchanged findings'],
@@ -135,14 +135,39 @@ export function createProgram(): Command {
       console.log(
         `${run.screens.length - failed.length} screens captured in ${((Date.now() - started) / 1000).toFixed(0)} s: ${config.out}/run`,
       );
-      const { findings } = await checkRun(join(config.out, 'run'), (note) => console.error(note));
+      const note = (text: string) => console.error(text);
+      const folder = join(config.out, 'run');
+      if (!flags.pseudo) {
+        await writeFile(codeFile(folder), JSON.stringify(await analyseCode(config, note), null, 1));
+      }
+      const { findings, inCode } = await checkRun(folder, note);
       const counts = SEVERITIES.map(
         (severity) => `${findings.filter((item) => item.severity === severity).length} ${severity}`,
       );
       console.log(`${findings.length} findings: ${counts.join(', ')}`);
-      await buildReport(join(config.out, 'run'), join(config.out, 'report'));
+      if (inCode.length > 0) {
+        console.log(`${inCode.length} more in the code, which no screen of this run shows`);
+      }
+      await buildReport(folder, join(config.out, 'report'));
       console.log(`Report: ${config.out}/report`);
       if (failed.length > 0) process.exitCode = 1;
+    });
+  program
+    .command('strings')
+    .description('find sentences glued together in the code, and counts without a plural')
+    .option('-c, --config <file>', 'config file', 'akshar.config.ts')
+    .action(async (flags: { config: string }) => {
+      const config = await loadConfig(flags.config);
+      if (config.code.length === 0 && !config.messages) {
+        throw new Error('The config names neither the source code ("code") nor "messages".');
+      }
+      const { problems } = await analyseCode(config, (note) => console.error(note));
+      const findings = onlyInCode(problems);
+      for (const { code, severity, title, cause, fix } of findings) {
+        console.log(`${code.file}:${code.line}  ${severity}\n  ${title}\n  ${cause}\n  ${fix}\n`);
+      }
+      console.log(findings.length === 1 ? '1 finding' : `${findings.length} findings`);
+      if (findings.length > 0) process.exitCode = 1;
     });
   program
     .command('report')

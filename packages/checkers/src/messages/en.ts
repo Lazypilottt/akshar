@@ -224,6 +224,76 @@ export const en = {
       cause: 'The date has {found} in it, in a {language} text.',
       fix: 'Write {expected}. Format the date for the locale {locale}.',
     },
+    'concatenated.open': {
+      title: '[{role} ]“{text}” is glued together from pieces',
+      cause:
+        'The code joins {pieces}. “{piece}” needs the words after it, but other languages put them somewhere else.',
+      fix: 'Write one message, so that translators can move its parts: {whole}',
+    },
+    'concatenated.continues': {
+      title: '[{role} ]“{text}” is glued together from pieces',
+      cause:
+        'The code joins {pieces}. “{piece}” goes on with a sentence that another message or value starts, so translators cannot change the order.',
+      fix: 'Write one message, so that translators can move its parts: {whole}',
+    },
+    'concatenated.ending': {
+      title: '[{role} ]“{text}” is glued together from pieces',
+      cause:
+        'The code joins {pieces}. “{piece}” is only the end of a word or a sentence. Other languages change the whole word, or need nothing there.',
+      fix: 'Write one message with the whole words: {whole}',
+    },
+    'concatenated.space': {
+      title: '[{role} ]“{text}” is glued together from pieces',
+      cause:
+        'The code joins {pieces}. “{piece}” begins or ends with a space, because it is only a piece of a text.',
+      fix: 'Write one message, so that translators can move its parts: {whole}',
+    },
+    'concatenated.words': {
+      title: '[{role} ]“{text}” is glued together from pieces',
+      cause:
+        'The code joins {pieces}. “{piece}” stands in the code, so translators cannot reach it, and cannot change the order.',
+      fix: 'Write one message for the whole text: {whole}',
+    },
+    'concatenated.order': {
+      title: '[{role} ]“{text}” is put together in the code',
+      cause:
+        'The code joins {pieces}. The order is fixed there, but other languages may need another.',
+      fix: 'Write one message, so that translators can move its parts: {whole}',
+    },
+    'concatenated.label': {
+      title: '[{role} ]“{text}” is put together in the code',
+      cause:
+        'The code joins {pieces}. Translators cannot change the order, or the signs between the parts.',
+      fix: 'Write one message, so that translators can move its parts: {whole}',
+    },
+    'concatenated.plural': {
+      title: '[{role} ]“{text}” has the same words for one and for many',
+      cause:
+        'The message {key} says “{noun}” also when {count} is 1, so translators do not see that the words can change with the number.',
+      fix: 'Use a plural rule: {whole}',
+    },
+    'concatenated.gender': {
+      title: '[{role} ]“{text}” puts a gender into the text as it is',
+      cause:
+        'The message {key} contains {value}. In most Indian languages the gender changes other words, too.',
+      fix: 'Use a select rule with a whole sentence for each: {whole}',
+    },
+    'concatenated.fragment': {
+      title: '“{text}” is only a piece of a text',
+      cause:
+        'The message {key} begins or ends with a space, so the code puts something next to it.',
+      fix: 'Write the whole text as one message, with placeholders for what changes.',
+    },
+    'concatenated.pieces': {
+      title: 'The sentence “{text}” is split over several messages',
+      cause: 'These messages, from {key} on, continue each other: {pieces}.',
+      fix: 'Write the whole sentence as one message, with placeholders for what changes.',
+    },
+    'concatenated.form': {
+      title: 'A plural form of {key} is missing in {language}',
+      cause: 'Where {names} is missing, i18next shows the text of another language, or the key.',
+      fix: 'Add {names} to the {language} translation.',
+    },
   },
   edges: {
     top: 'at the top',

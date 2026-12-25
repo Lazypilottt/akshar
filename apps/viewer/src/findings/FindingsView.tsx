@@ -6,11 +6,12 @@ import { useSearchState } from '../app/useSearchState';
 import { useT } from '../i18n';
 import { useReport } from '../report/context';
 import { withoutFilters, type Search } from '../report/filters';
-import { filterFindings, variantName, type Finding } from '../report/model';
+import { filterFindings, filterInCode, variantName, type Finding } from '../report/model';
 import { findingText, languageName, routeName, variantLabel } from '../report/names';
 import { Notices } from '../report/Notices';
 import { Badge, Button, EmptyState } from '../ui';
 import styles from './FindingsView.module.css';
+import { InCode } from './InCode';
 
 /** Enough for most runs; longer lists grow on request, so that the page opens fast. */
 const STEP = 100;
@@ -21,6 +22,7 @@ export function FindingsView() {
   const report = useReport();
   const { search, filters, setSearch } = useSearchState();
   const findings = useMemo(() => filterFindings(report, filters), [report, filters]);
+  const inCode = useMemo(() => filterInCode(report, filters), [report, filters]);
   const [limit, setLimit] = useState(STEP);
   const rest = findings.length - limit;
   return (
@@ -29,6 +31,7 @@ export function FindingsView() {
       <Notices />
       {findings.length > 0 ? (
         <div className={styles.scroller}>
+          {inCode.length > 0 && <InCode findings={inCode} isOpen={false} />}
           <table className={styles.table}>
             <caption className="visually-hidden">{t('findings.table')}</caption>
             <thead>
@@ -53,6 +56,10 @@ export function FindingsView() {
               </Button>
             </p>
           )}
+        </div>
+      ) : inCode.length > 0 ? (
+        <div className={styles.scroller}>
+          <InCode findings={inCode} isOpen />
         </div>
       ) : (
         report.findings.length > 0 && (

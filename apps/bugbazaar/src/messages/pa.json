@@ -45,7 +45,7 @@
   "product.stock": "ਸਟਾਕ ਵਿੱਚ ਹੈ",
   "product.delivery": "{date} ਤੱਕ ਡਿਲਿਵਰੀ",
   "product.about": "ਇਸ ਉਤਪਾਦ ਬਾਰੇ",
-  "product.returns": "ਤੁਸੀਂ ਇਸਨੂੰ {days} ਦਿਨਾਂ ਵਿੱਚ ਵਾਪਸ ਕਰ ਸਕਦੇ ਹੋ",
+  "product.returns": "{n, plural, one {ਤੁਸੀਂ ਇਸਨੂੰ {days} ਦਿਨ ਵਿੱਚ ਵਾਪਸ ਕਰ ਸਕਦੇ ਹੋ} other {ਤੁਸੀਂ ਇਸਨੂੰ {days} ਦਿਨਾਂ ਵਿੱਚ ਵਾਪਸ ਕਰ ਸਕਦੇ ਹੋ}}",
   "product.reviews": "{n, plural, one {{count} ਸਮੀਖਿਆ} other {{count} ਸਮੀਖਿਆਵਾਂ}}",
   "product.seller": "ਵਿਕਰੇਤਾ: {seller}",
   "product.sellerName": "ਕਸ਼ੇਤਰ ਦਸਤਕਾਰੀ",

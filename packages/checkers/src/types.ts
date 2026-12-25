@@ -1,5 +1,6 @@
 import type {
   Capture,
+  CodePlace,
   CapturedText,
   FailureClass,
   Rect,
@@ -8,6 +9,7 @@ import type {
   Viewport,
 } from '@akshar/capture/schema';
 import type { Language } from '@akshar/script';
+import type { CodeOnScreen } from './concatenated';
 import type { MessageId } from './messages';
 import type { Typeset } from './typeset';
 import type { Wording } from './wording';
@@ -25,6 +27,8 @@ export interface ScreenInput {
   typeset: (text: CapturedText) => Typeset;
   /** What the texts of this language say in full. */
   wording: Wording;
+  /** What the source code tells about the texts of this language. */
+  code?: CodeOnScreen | undefined;
 }
 
 /** One bug at one place on one screen. */
@@ -36,6 +40,8 @@ export interface Problem {
   message: { id: MessageId; params: Record<string, string | number> };
   /** What is wrong, when that is not the text itself. All texts with the same cause are one finding. */
   place?: string;
+  /** Where the source code or a translation file causes it. */
+  code?: CodePlace;
 }
 
 export type Checker = (input: ScreenInput) => Problem[];

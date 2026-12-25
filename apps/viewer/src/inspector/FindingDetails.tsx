@@ -1,10 +1,10 @@
 import { LANGUAGES } from '@akshar/script/languages';
-import { Copy, Microscope } from 'lucide-react';
+import { Microscope } from 'lucide-react';
 import { useT } from '../i18n';
 import { CloseUp, CloseUpSkeleton } from '../report/CloseUp';
 import type { Finding, Occurrence, Rect, Report, Screen } from '../report/model';
 import { findingText, languageName, variantLabel } from '../report/names';
-import { Badge, Button, IconButton, useToast } from '../ui';
+import { Badge, Button, CopyField } from '../ui';
 import styles from './FindingDetails.module.css';
 
 /** Texts without a letter of an Indian script have nothing for the Microscope. */
@@ -34,19 +34,10 @@ export function FindingDetails({
   onMicroscope: () => void;
 }) {
   const t = useT();
-  const toast = useToast();
   const { cause, fix } = findingText(place?.message ?? finding.message);
   const others = [...new Set(finding.occurrences.map((item) => item.screen))]
     .filter((id) => id !== screen.id)
     .map((id) => report.screen.get(id)!);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(finding.selector);
-      toast(t('inspect.copied'));
-    } catch {
-      toast(t('inspect.notCopied'));
-    }
-  };
   return (
     <div className={styles.details}>
       <div className={styles.labels}>
@@ -113,12 +104,26 @@ export function FindingDetails({
             </dd>
           </>
         )}
+        {finding.code && (
+          <>
+            <dt>{t('code.place')}</dt>
+            <dd>
+              <CopyField
+                text={`${finding.code.file}:${finding.code.line}`}
+                href={finding.code.url}
+                label={t('code.copy')}
+                copied={t('code.copied')}
+              />
+            </dd>
+          </>
+        )}
         <dt>{t('inspect.selector')}</dt>
-        <dd className={styles.selector}>
-          <code>{finding.selector}</code>
-          <IconButton size="sm" label={t('inspect.copy')} onClick={() => void copy()}>
-            <Copy />
-          </IconButton>
+        <dd>
+          <CopyField
+            text={finding.selector}
+            label={t('inspect.copy')}
+            copied={t('inspect.copied')}
+          />
         </dd>
         {others.length > 0 && (
           <>

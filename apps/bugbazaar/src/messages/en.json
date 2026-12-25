@@ -45,7 +45,7 @@
   "product.stock": "In stock",
   "product.delivery": "Delivery by {date}",
   "product.about": "About this product",
-  "product.returns": "You can return it within {days} days",
+  "product.returns": "{n, plural, one {You can return it within {days} day} other {You can return it within {days} days}}",
   "product.reviews": "{n, plural, one {{count} review} other {{count} reviews}}",
   "product.seller": "Sold by {seller}",
   "product.sellerName": "Kshetra Crafts",

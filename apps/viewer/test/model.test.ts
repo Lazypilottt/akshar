@@ -1,6 +1,12 @@
 import { describe, expect, it, test } from 'vitest';
 import { filtersFrom } from '../src/report/filters';
-import { buildWall, filterFindings, inEveryBrowser, onlyIn } from '../src/report/model';
+import {
+  buildWall,
+  filterFindings,
+  filterInCode,
+  inEveryBrowser,
+  onlyIn,
+} from '../src/report/model';
 import { engineNames } from '../src/report/names';
 import { finding, report, screen } from './report';
 
@@ -13,6 +19,24 @@ const english = finding('english', [{ screen: screen('home', 'hi') }], { key: 'h
 const all = report([wide, english]);
 const ids = (search: Parameters<typeof filtersFrom>[0]) =>
   filterFindings(all, filtersFrom(search)).map((item) => item.id);
+
+test('findings of the source code follow the filters that make sense for them', () => {
+  const code = { file: 'src/Cart.tsx', line: 4 };
+  const all = report([], {}, [
+    { id: 'a', class: 'concatenated', severity: 'serious', text: 'Sold by {name}', code },
+    { id: 'b', class: 'concatenated', severity: 'minor', language: 'hi', text: '{n} files', code },
+  ]);
+  const ids = (search: Parameters<typeof filtersFrom>[0]) =>
+    filterInCode(all, filtersFrom(search)).map((item) => item.id);
+  expect(ids({})).toEqual(['a', 'b']);
+  expect(ids({ severity: 'minor' })).toEqual(['b']);
+  expect(ids({ language: 'ta' })).toEqual(['a']);
+  expect(ids({ text: 'cart.tsx' })).toEqual(['a', 'b']);
+  expect(ids({ text: 'sold' })).toEqual(['a']);
+  expect(ids({ kind: 'overflow' })).toEqual([]);
+  // They belong to no screen, so a filter for a screen leaves none.
+  expect(ids({ route: 'home' })).toEqual([]);
+});
 
 describe('filterFindings', () => {
   it('combines filters, and takes several values of one filter as "or"', () => {

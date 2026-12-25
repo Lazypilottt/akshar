@@ -6,8 +6,7 @@ and shows the problems in a static web report.
 
 [![The wall: every screen of a demo shop in 13 languages, with coloured marks on the ones that have a problem](docs/screenshots/v0.2/wall-1440-light.webp)](docs/screenshots/v0.2)
 
-Akshar works, but it knows only nine of the ten kinds of bugs it is meant to find, and it is not
-on npm yet. [PROGRESS.md](PROGRESS.md) says what is done and what is not.
+Akshar works, but it is not on npm yet. [PROGRESS.md](PROGRESS.md) says what is done and what is not.
 
 ## Quick start
 
@@ -55,6 +54,8 @@ export default {
   switchLanguage: { by: 'query', name: 'lang' },
   // Optional. Shows Akshar what a shortened or wrapped text says in full.
   messages: 'src/messages/{language}.json',
+  // Optional. Where Akshar looks for sentences that the code glues together.
+  code: ['src'],
 };
 ```
 
@@ -76,6 +77,16 @@ pnpm exec playwright install firefox webkit
 ```bash
 pnpm akshar run -c path/to/akshar.config.mjs --engines chromium,firefox,webkit
 ```
+
+```bash
+pnpm akshar strings -c path/to/akshar.config.mjs
+```
+
+reads only the code and the translation files. It lists sentences that are glued together from
+pieces, counts without a plural rule and missing plural forms, each with the line in the code and
+one message that would be better. It needs no browser and no running app. It knows React, Vue and
+plain JavaScript or TypeScript with FormatJS, i18next or vue-i18n. `akshar run` does the same, and
+shows on which screens the sentences stand.
 
 Check only apps that are yours or that you may test. On sites that are not on your machine,
 Akshar follows `robots.txt`, opens one page at a time and waits between pages.
@@ -103,7 +114,7 @@ too low, and which fonts do not have the letters. The report goes to `.akshar/ps
 | Characters that the app's font does not have                           | yes   |
 | Text that is shortened in the middle of a syllable                     | yes   |
 | Lines that break in the middle of a syllable                           | yes   |
-| Sentences that are glued together from parts                           | no    |
+| Sentences that are glued together from parts                           | yes   |
 | Places without room for longer translations (in a run with `--pseudo`) | yes   |
 
 Languages: Hindi, Marathi, Bengali, Assamese, Punjabi, Gujarati, Odia, Tamil, Telugu, Kannada,
@@ -135,7 +146,8 @@ view. Everything works by keyboard; `?` lists the shortcuts.
 
 ## Accuracy
 
-On the 96 planted bugs of the first eight kinds, Akshar finds all 96 with no false alarm. The
+The demo shop has 108 planted bugs of nine kinds that show in translations. Akshar finds all 108
+with no false alarm. The tenth kind shows only with stress text. The
 same project planted these bugs and wrote the checkers, so expect worse results in other apps.
 [docs/accuracy.md](docs/accuracy.md) has the numbers and explains them.
 
@@ -151,6 +163,8 @@ same project planted these bugs and wrote the checkers, so expect worse results 
 - Text that the app itself cuts or wraps in a syllable is recognised with the translation files,
   or when the same text stands complete on another screen. Without either, only the clear cases
   are found.
+- Glued sentences are found in the code only when the source language is English, because Akshar
+  has to know which words leave a sentence open. Svelte and Angular templates are not read.
 - The microscope shapes each syllable on its own. A font may draw it a little differently next to
   other letters. It needs to know the font, so it does not work for fonts of the system in Firefox
   and WebKit.

@@ -1,4 +1,4 @@
-import type { Finding, Findings, Run, Screen } from '@akshar/capture/schema';
+import type { CodeFinding, Finding, Findings, Run, Screen } from '@akshar/capture/schema';
 import { createReport } from '../src/report/model';
 
 const SIZE = { small: { width: 360, height: 800 }, large: { width: 1280, height: 800 } };
@@ -42,7 +42,11 @@ export function finding(
   };
 }
 
-export function report(findings: Finding[], change: Partial<Run> = {}) {
+export function report(
+  findings: Finding[],
+  change: Partial<Run> = {},
+  inCode: Partial<CodeFinding>[] = [],
+) {
   const routes = ['home', 'cart'].map((id) => ({ id, path: `/${id}`, name: id }));
   const languages = ['hi', 'ta'];
   const run = {
@@ -62,5 +66,5 @@ export function report(findings: Finding[], change: Partial<Run> = {}) {
     ),
     ...change,
   } as unknown as Run;
-  return createReport(run, { schemaVersion: '1.0', findings } as unknown as Findings);
+  return createReport(run, { schemaVersion: '1.0', findings, inCode } as unknown as Findings);
 }

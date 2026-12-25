@@ -8,7 +8,7 @@ import { z } from 'zod';
 import * as schema from '@akshar/capture';
 import { emit, root } from './lib';
 
-for (const name of ['run', 'capture', 'findings', 'shaping'] as const) {
+for (const name of ['run', 'capture', 'findings', 'shaping', 'code'] as const) {
   emit(
     `packages/capture/schema/${name}.schema.json`,
     `${JSON.stringify({ title: `Akshar ${name}`, ...z.toJSONSchema(schema[name]) }, null, 2)}\n`,

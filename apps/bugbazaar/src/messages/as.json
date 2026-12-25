@@ -45,7 +45,7 @@
   "product.stock": "মজুত আছে",
   "product.delivery": "{date} ৰ ভিতৰত ডেলিভাৰী",
   "product.about": "এই সামগ্ৰীৰ বিষয়ে",
-  "product.returns": "{days} দিনৰ ভিতৰত ঘূৰাই দিব পাৰে",
+  "product.returns": "{n, plural, one {{days} দিনৰ ভিতৰত ঘূৰাই দিব পাৰে} other {{days} দিনৰ ভিতৰত ঘূৰাই দিব পাৰে}}",
   "product.reviews": "{n, plural, one {{count}টা পৰ্যালোচনা} other {{count}টা পৰ্যালোচনা}}",
   "product.seller": "বিক্ৰেতা: {seller}",
   "product.sellerName": "ক্ষেত্ৰ হস্তশিল্প",
