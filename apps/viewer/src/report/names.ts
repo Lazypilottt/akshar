@@ -17,6 +17,15 @@ export const findingText = (message: Parameters<typeof renderMessage>[0]) => ren
 
 export const reasonText = (reason: Parameters<typeof renderReason>[0]) => renderReason(reason);
 
+/** 24 December 2026 at 14:30, in the time zone of the reader. */
+export const dateOf = (time: string) =>
+  new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' }).format(
+    new Date(time),
+  );
+/** A day without a time, which is the same in every time zone. */
+export const dayOf = (day: string) =>
+  new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(day));
+
 const ENGINES: Record<string, string> = {
   chromium: 'Chromium',
   firefox: 'Firefox',

@@ -24,4 +24,4 @@ export {
 } from './provider';
 export { captureRun, type RunOptions } from './run';
 export * from './schema';
-export { readCapture, readRun, readRunMessages } from './store';
+export { readCapture, readFindings, readRun, readRunMessages } from './store';

@@ -1,12 +1,10 @@
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'zod';
-import { readRun } from '@akshar/capture';
+import { readFindings, readRun } from '@akshar/capture';
 import { checkedIn } from '@akshar/checkers';
 import {
   FAILURE_CLASSES,
-  findings as findingsSchema,
   type Engine,
   type FailureClass,
   type Finding,
@@ -151,11 +149,10 @@ export async function evaluateRun(
   plantedFile: string,
 ): Promise<{ engine: Engine; evaluation: Evaluation }[]> {
   const run = await readRun(folder);
-  const file = JSON.parse(await readFile(join(folder, 'findings.json'), 'utf8')) as unknown;
   const { plants } = z
     .object({ plants: z.array(plantSchema) })
     .parse(parse(await readFile(plantedFile, 'utf8')));
-  const { findings } = findingsSchema.parse(file);
+  const { findings } = await readFindings(folder);
   return run.engines.map(({ name: engine }) => ({
     engine,
     evaluation: evaluate(run, findingsIn(engine, run, findings), plants, checkedIn(run.mode)),

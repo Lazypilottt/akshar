@@ -15,6 +15,19 @@ export interface Mark {
   everywhere?: boolean;
 }
 
+/** Scrolls the pictures until a mark is visible. A picture that just came starts there. */
+export function showInPane(mark: Element, isNew = false) {
+  const pane = mark.closest('[data-pictures]');
+  if (!pane) return;
+  const area = mark.getBoundingClientRect();
+  const view = pane.getBoundingClientRect();
+  if (area.top >= view.top && area.bottom <= view.bottom) return;
+  // Only the pictures scroll. scrollIntoView would also move the page on small screens.
+  const top = pane.scrollTop + area.top - view.top - view.height / 2 + area.height / 2;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  pane.scrollTo({ top, behavior: calm || isNew ? 'instant' : 'smooth' });
+}
+
 /** A screenshot with one outline per finding, at its exact place. */
 export function Shot({
   screen,
@@ -39,15 +52,7 @@ export function Shot({
   const figure = useRef<HTMLElement>(null);
   useEffect(() => {
     const mark = figure.current?.querySelector('[aria-pressed="true"]');
-    const pane = mark?.closest('[data-pictures]');
-    if (!mark || !pane) return;
-    const area = mark.getBoundingClientRect();
-    const view = pane.getBoundingClientRect();
-    if (area.top >= view.top && area.bottom <= view.bottom) return;
-    // Only the pictures scroll. scrollIntoView would also move the page on small screens.
-    const top = pane.scrollTop + area.top - view.top - view.height / 2 + area.height / 2;
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    pane.scrollTo({ top, behavior: calm ? 'instant' : 'smooth' });
+    if (mark) showInPane(mark);
   }, [selected, screen.id]);
   const language = languageName(screen.language);
   const percent = (value: number, whole: number) => `${(value / whole) * 100}%`;

@@ -209,7 +209,7 @@ test('shows findings of the code that no screen shows, with their place', async 
   await page.keyboard.press('Enter');
   await expect(first).toContainText('src/screens/Account.tsx:');
   await first.getByRole('button', { name: 'Copy the place in the code' }).click();
-  await expect(page.getByText('Place copied')).toBeVisible();
+  await expect(page.getByText('Place copied').first()).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/Account\.tsx:\d+$/);
   // They belong to no screen.
   await page.goto('/#/findings?route=cart');

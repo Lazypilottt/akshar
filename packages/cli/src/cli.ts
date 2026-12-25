@@ -2,19 +2,16 @@ import { Command, Option } from 'commander';
 import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { captureRun, loadConfig, type ResolvedConfig } from '@akshar/capture';
-import { analyseCode, checkRun, codeFile, onlyInCode } from '@akshar/checkers';
+import { analyseCode, checkRun, codeFile, goneFrom, onlyInCode } from '@akshar/checkers';
 import { questionsFor, suggestCss, suggestTranslations } from '@akshar/fixer';
 import { STRESS_LANGUAGES } from '@akshar/pseudo';
 import { stressText } from '@akshar/pseudo/page';
 import { SEVERITIES } from '@akshar/capture/schema';
+import { accept, daysFromNow, prune, readBaseline, readChecked, today } from './baseline';
+import { compareCommand, type CompareFlags } from './compare';
 import { evaluateRun, formatEvaluation } from './eval';
 import { buildReport, updateFixes } from './report';
 import { version } from '../package.json' with { type: 'json' };
-
-const PLANNED: [name: string, description: string][] = [
-  ['baseline', 'accept known findings, with a reason and an expiry date'],
-  ['compare', 'compare two runs: new, fixed and unchanged findings'],
-];
 
 const list = (value: string) => value.split(',').map((item) => item.trim());
 
@@ -238,15 +235,90 @@ export function createProgram(): Command {
         if (Math.min(recall, precision) * 100 < (flags.require ?? 0)) process.exitCode = 1;
       }
     });
-  for (const [name, description] of PLANNED) {
-    program
-      .command(name)
-      .description(`${description} (not built yet)`)
-      .allowUnknownOption()
-      .action(() => {
-        console.error(`"akshar ${name}" is planned but not built yet.`);
-        process.exitCode = 2;
-      });
+  program
+    .command('compare')
+    .description('compare the last run with an earlier one: new, fixed and unchanged findings')
+    .argument('[earlier]', 'folder of the earlier run; the one before the last run if left out')
+    .option('-c, --config <file>', 'config file', 'akshar.config.ts')
+    .option('-o, --out <folder>', 'folder with the results of "akshar run"')
+    .option('--baseline <file>', 'file with accepted findings, in place of the one in the config')
+    .addOption(
+      new Option(
+        '--fail-on <severity>',
+        'end with an error when a finding that is new and not accepted is this bad or worse',
+      ).choices(SEVERITIES),
+    )
+    .option('--summary <file>', 'write a summary in Markdown, for a comment on a pull request')
+    .option('--report-url <url>', 'address where the report will be, for links in the summary')
+    .option('--pictures-url <url>', 'address of the "data" folder of the report, for its pictures')
+    .action(async (earlier: string | undefined, flags: CompareFlags) => {
+      const config = await loadConfig(flags.config);
+      const out = flags.out ? resolve(flags.out) : config.out;
+      const accepted = flags.baseline ? resolve(flags.baseline) : config.baseline;
+      if (await compareCommand(earlier && resolve(earlier), out, accepted, flags)) {
+        process.exitCode = 1;
+      }
+    });
+  const baseline = program
+    .command('baseline')
+    .description('accept known findings for a while, with a reason');
+  interface Folders {
+    config: string;
+    out?: string;
+    baseline?: string;
   }
+  const withFolders = (command: Command) =>
+    command
+      .option('-c, --config <file>', 'config file', 'akshar.config.ts')
+      .option('-o, --out <folder>', 'folder with the results of "akshar run"')
+      .option(
+        '--baseline <file>',
+        'file with accepted findings, in place of the one in the config',
+      );
+  const foldersOf = async (flags: Folders) => {
+    const config = await loadConfig(flags.config);
+    const run = join(flags.out ? resolve(flags.out) : config.out, 'run');
+    return { file: flags.baseline ? resolve(flags.baseline) : config.baseline, run };
+  };
+  withFolders(baseline.command('accept'))
+    .description('accept findings of the last run')
+    .argument('[ids...]', 'ids of the findings, as "akshar compare" and the report show them')
+    .option('--all', 'every finding of the last run')
+    .requiredOption('-r, --reason <text>', 'why this is fine for now')
+    .option('--until <day>', 'the last day, for example 2027-01-31; 90 days from now if left out')
+    .action(
+      async (ids: string[], flags: Folders & { all?: boolean; reason: string; until?: string }) => {
+        if (ids.length === 0 && !flags.all) throw new Error('Name findings by their id, or --all.');
+        const { file, run } = await foldersOf(flags);
+        const until = flags.until ?? daysFromNow(90);
+        const wanted = { ids: flags.all ? ('all' as const) : ids, reason: flags.reason, until };
+        const added = await accept(file, run, wanted);
+        for (const { id, title } of added) console.log(`${id}  ${title}`);
+        console.log(`${added.length} accepted until ${until}: ${file}`);
+      },
+    );
+  withFolders(baseline.command('list'))
+    .description('print the accepted findings')
+    .action(async (flags: Folders) => {
+      const { file, run } = await foldersOf(flags);
+      const accepted = await readBaseline(file);
+      const checked = await readChecked(run).catch(() => undefined);
+      const gone = new Set(checked && goneFrom(checked, accepted).map(({ id }) => id));
+      for (const { id, title, reason, until } of accepted) {
+        const state = gone.has(id)
+          ? 'not in the last run any more'
+          : `${until < today() ? 'was accepted' : 'accepted'} until ${until}`;
+        console.log(`${id}  ${title}\n  ${state}: ${reason}`);
+      }
+      console.log(`${accepted.length} accepted in ${file}`);
+    });
+  withFolders(baseline.command('prune'))
+    .description('take out accepted findings that the last run does not have any more')
+    .action(async (flags: Folders) => {
+      const { file, run } = await foldersOf(flags);
+      const gone = await prune(file, run);
+      for (const { id, title } of gone) console.log(`${id}  ${title}`);
+      console.log(`${gone.length} taken out of ${file}`);
+    });
   return program;
 }

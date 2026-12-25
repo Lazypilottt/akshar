@@ -54,6 +54,8 @@ export async function buildReport(run: string, out: string): Promise<void> {
       await cp(join(run, part), join(out, 'data', part), { recursive: true });
     }
   }
+  // Filled by "akshar compare". Asking for a file that is not there would be an error in the page.
+  await writeFile(join(out, 'data/compare.json'), 'null');
   const captured = screens.filter((screen) => screen.status === 'ok');
   await writeThumbnails({ ...info, screens: captured }, run, join(out, 'data/thumbs'));
   await writeFile(join(out, 'data/strings.json'), JSON.stringify(await strings(captured, run)));

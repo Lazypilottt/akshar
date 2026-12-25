@@ -3,7 +3,14 @@ import { FAILURE_CLASSES, SEVERITIES } from '@akshar/capture/kinds';
 import { useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { useT } from '../i18n';
 import { activeFilters, toggle, withoutFilters, withValue, type Search } from '../report/filters';
-import { countSeverities, filterFindings, type Filters, type ListFilter } from '../report/model';
+import {
+  countSeverities,
+  filterFindings,
+  filterInCode,
+  type Filters,
+  type ListFilter,
+  type Report,
+} from '../report/model';
 import { useReport } from '../report/context';
 import { filterValueName } from '../report/names';
 import { Button, Chip, Popover, SearchField, SeverityMark } from '../ui';
@@ -18,6 +25,7 @@ export function FilterBar({
   screens,
   onChange,
   children,
+  both,
 }: {
   search: Search;
   filters: Filters;
@@ -28,17 +36,25 @@ export function FilterBar({
   onChange: (change: (search: Search) => Search) => void;
   /** Controls of the view, at the end of the bar. */
   children?: ReactNode;
+  /** The findings of two runs, also those in the code. They are counted in place of the last run. */
+  both?: Report;
 }) {
   const t = useT();
-  const report = useReport();
-  const { run, findings } = report;
+  const loaded = useReport();
+  const report = both ?? loaded;
+  const { run } = report;
+  const findings = useMemo(
+    () => (both ? [...both.findings, ...both.inCode] : loaded.findings),
+    [both, loaded],
+  );
   const field = useRef<HTMLInputElement>(null);
   useShortcuts({ search: () => field.current?.focus() });
   // What each severity would show with all other filters as they are.
-  const counts = useMemo(
-    () => countSeverities(filterFindings(report, { ...filters, severity: [] })),
-    [report, filters],
-  );
+  const counts = useMemo(() => {
+    const others = { ...filters, severity: [] };
+    const inCode = both ? filterInCode(both, others) : [];
+    return countSeverities([...filterFindings(report, others), ...inCode]);
+  }, [report, both, filters]);
   const kinds = useMemo(() => new Set(findings.map((finding) => finding.class)), [findings]);
   const setText = useCallback(
     (text: string) => onChange((current) => withValue(current, 'text', text)),

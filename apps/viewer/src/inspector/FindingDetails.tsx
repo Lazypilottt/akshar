@@ -143,6 +143,10 @@ export function FindingDetails({
             copied={t('inspect.copied')}
           />
         </dd>
+        <dt>{t('finding.id')}</dt>
+        <dd>
+          <CopyField text={finding.id} label={t('finding.copy')} copied={t('finding.copied')} />
+        </dd>
         {others.length > 0 && (
           <>
             <dt>{t('inspect.also')}</dt>

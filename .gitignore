@@ -1,6 +1,6 @@
 node_modules/
 dist/
-dist-fixed/
+dist-*/
 .astro/
 *.tsbuildinfo
 .env

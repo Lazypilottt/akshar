@@ -7,6 +7,7 @@ const config: StorybookConfig = {
   staticDirs: [
     { from: '../.akshar/report/data', to: '/sample' },
     { from: '../.akshar/browsers/report/data', to: '/browsers' },
+    { from: '../.akshar/compare/report/data', to: '/compared' },
   ],
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
 };

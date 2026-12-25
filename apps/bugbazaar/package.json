@@ -8,6 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "build:fixed": "VITE_PLANTS=off vite build --outDir dist-fixed",
+    "build:before": "VITE_PLANTS=2,4,7,8 vite build --outDir dist-before",
+    "build:after": "VITE_PLANTS=1,2,4,8 vite build --outDir dist-after",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc -p ."
   },

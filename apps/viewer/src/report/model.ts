@@ -1,6 +1,8 @@
 import { SEVERITIES, type FailureClass, type Severity } from '@akshar/capture/kinds';
 import type {
+  Change,
   CodeFinding,
+  Comparison,
   CssFix,
   Finding,
   Findings,
@@ -12,7 +14,18 @@ import type {
   TranslationFix,
 } from '@akshar/capture/schema';
 
-export type { CodeFinding, CssFix, Finding, Fixes, Rect, Run, Screen, Size, TranslationFix };
+export type {
+  Change,
+  CodeFinding,
+  CssFix,
+  Finding,
+  Fixes,
+  Rect,
+  Run,
+  Screen,
+  Size,
+  TranslationFix,
+};
 export type Occurrence = Finding['occurrences'][number];
 
 /** Everything the viewer knows after loading, before it opens a single screen. */
@@ -28,6 +41,15 @@ export interface Report {
   shorter: Map<string, TranslationFix>;
   /** Who suggested the shorter translations. */
   provider: string | undefined;
+  /** What changed since an earlier run, when "akshar compare" was used. */
+  comparison:
+    { changes: Change[]; since: string | undefined; before: Report | undefined } | undefined;
+}
+
+/** A comparison as it is stored, and the earlier run. */
+export interface Compared {
+  comparison: Comparison;
+  before?: { run: Run; findings: SomeFindings };
 }
 
 /** Reports of older versions have no findings from the source code. */
@@ -37,6 +59,7 @@ export function createReport(
   { screens, ...run }: Run,
   { findings, inCode = [] }: SomeFindings,
   fixes?: Fixes,
+  compared?: Compared,
 ): Report {
   const screen = new Map(screens.map((item) => [item.id, item]));
   const { css = [], translations = [], provider } = fixes ?? {};
@@ -45,6 +68,26 @@ export function createReport(
     css: new Map(css.map((fix) => [fix.finding, fix])),
     shorter: new Map(translations.flatMap((fix) => fix.findings.map((id) => [id, fix]))),
     provider: provider && [provider.name, provider.model].filter(Boolean).join(', '),
+    comparison: compared && {
+      changes: compared.comparison.changes,
+      since: compared.comparison.before?.startedAt,
+      before: compared.before && createReport(compared.before.run, compared.before.findings),
+    },
+  };
+}
+
+/** The findings of a report and those that only the earlier run had, to filter them together. */
+export function withEarlier(report: Report): Report {
+  const before = report.comparison?.before;
+  if (!before) return report;
+  const now = new Set([...report.findings, ...report.inCode].map(({ id }) => id));
+  const only = <T extends { id: string }>(findings: T[]) =>
+    findings.filter(({ id }) => !now.has(id));
+  return {
+    ...report,
+    screen: new Map([...before.screen, ...report.screen]),
+    findings: [...report.findings, ...only(before.findings)],
+    inCode: [...report.inCode, ...only(before.inCode)],
   };
 }
 
@@ -112,7 +155,7 @@ export function filterInCode(report: Report, filters: Filters): CodeFinding[] {
 }
 
 export type Counts = Record<Severity, number>;
-export const countSeverities = (findings: readonly Finding[]): Counts => {
+export const countSeverities = (findings: readonly { severity: Severity }[]): Counts => {
   const counts: Counts = { critical: 0, serious: 0, minor: 0 };
   for (const { severity } of findings) counts[severity]++;
   return counts;

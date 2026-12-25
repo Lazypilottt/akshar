@@ -7,6 +7,7 @@ export const SHORTCUTS = [
   { id: 'help', keys: '?', label: 'shortcuts.title', group: 'shortcuts.general' },
   { id: 'wall', keys: 'g w', label: 'nav.wall', group: 'shortcuts.views' },
   { id: 'findings', keys: 'g f', label: 'nav.findings', group: 'shortcuts.views' },
+  { id: 'compare', keys: 'g c', label: 'nav.compare', group: 'shortcuts.views' },
   { id: 'search', keys: '/', label: 'filter.search', group: 'shortcuts.wall' },
   { id: 'zoomIn', keys: '+', label: 'wall.zoomIn', group: 'shortcuts.wall' },
   { id: 'zoomOut', keys: '-', label: 'wall.zoomOut', group: 'shortcuts.wall' },

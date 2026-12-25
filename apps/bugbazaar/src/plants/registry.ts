@@ -1,14 +1,19 @@
 import { plants } from '../../planted.yaml';
 import type { Plant } from './types';
 
-/** The build-time switch makes the fixed build; ?plants=off turns the bugs off in any build. */
+/**
+ * The build-time switch makes the fixed build ("off"), or one with some kinds of bugs only, by
+ * their numbers ("1,2,8"). ?plants=off turns the bugs off in any build.
+ */
+const built = import.meta.env['VITE_PLANTS'] as string | undefined;
 export const plantsOn =
-  import.meta.env['VITE_PLANTS'] !== 'off' &&
-  new URLSearchParams(location.search).get('plants') !== 'off';
+  built !== 'off' && new URLSearchParams(location.search).get('plants') !== 'off';
+const kinds = built?.split(',').map(Number);
 
 const byPlace = new Map<string, Plant>();
 if (plantsOn) {
   for (const plant of plants) {
+    if (kinds && !kinds.includes(plant.class)) continue;
     byPlace.set(`${plant.language} ${plant.route} ${plant.selector}`, plant);
   }
 }

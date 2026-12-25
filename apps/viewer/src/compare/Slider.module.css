@@ -1,0 +1,114 @@
+.slider {
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-bold);
+}
+
+.labels span {
+  transition: opacity var(--fast) var(--ease);
+}
+
+.hidden {
+  opacity: var(--faded);
+}
+
+.frame {
+  position: relative;
+  border-top: var(--headline) solid var(--line-strong);
+  background: var(--bg-sunken);
+  box-shadow: var(--shadow-2);
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg-sunken);
+}
+
+.picture img {
+  display: block;
+  height: auto;
+}
+
+/* The later picture lies on top and is visible to the right of the line. */
+.after {
+  clip-path: inset(0 0 0 var(--at));
+}
+
+.mark {
+  --mark: var(--mark-minor);
+
+  position: absolute;
+  box-sizing: content-box;
+  margin: calc(-1 * var(--space-1));
+  padding: calc(var(--space-1) - var(--ring));
+  border: var(--ring) solid var(--mark);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 var(--hairline) var(--mark-halo);
+}
+
+.critical {
+  --mark: var(--mark-critical);
+}
+
+.serious {
+  --mark: var(--mark-serious);
+}
+
+/* Covers the pictures, so that the line can be moved from anywhere. Not visible itself. */
+.range {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.line {
+  position: absolute;
+  inset-block: 0;
+  left: var(--at);
+  width: var(--ring);
+  margin-inline-start: calc(-0.5 * var(--ring));
+  background: var(--accent);
+  pointer-events: none;
+}
+
+/* Stays in sight while a long page scrolls. */
+.knob {
+  position: sticky;
+  top: calc(50% - var(--space-4));
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  margin-block-start: var(--space-8);
+  margin-inline-start: calc(-0.5 * var(--space-8));
+  border: var(--ring) solid var(--bg-raised);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  box-shadow: var(--shadow-2);
+}
+
+.knob::before {
+  content: '⇆';
+  font-size: var(--text-lg);
+  line-height: 1;
+  color: var(--on-accent);
+}
+
+.range:focus-visible ~ .line .knob {
+  outline: var(--ring) solid var(--focus);
+  outline-offset: var(--ring-offset);
+}

@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./changes": "./src/changes.ts",
     "./messages": "./src/messages/index.ts",
     "./pair": "./src/pair.ts"
   },

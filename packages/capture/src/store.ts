@@ -2,7 +2,14 @@ import { createHash } from 'node:crypto';
 import { access, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { run as runSchema, type Capture, type Run, type Screen } from './schema';
+import {
+  findings as findingsSchema,
+  run as runSchema,
+  type Capture,
+  type Findings,
+  type Run,
+  type Screen,
+} from './schema';
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 1)}\n`;
 
@@ -18,6 +25,14 @@ export async function readRun(folder: string): Promise<Run> {
     throw new Error(`${file}: ${issue!.path.join('.')}: ${issue!.message}`);
   }
   return result.data;
+}
+
+/** The findings of a run that was checked, by this version or an older one. */
+export async function readFindings(folder: string): Promise<Findings> {
+  const text = await readFile(join(folder, 'findings.json'), 'utf8').catch(() => {
+    throw new Error(`There are no findings in ${folder}. Start with "akshar run".`);
+  });
+  return findingsSchema.parse(JSON.parse(text));
 }
 
 export async function readCapture(folder: string, screen: Screen): Promise<Capture> {

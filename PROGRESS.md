@@ -637,6 +637,44 @@ be sent for the demo shop, after a run.
 **Limits.** The model was never asked, because that needs an API key and costs money. So the goal of
 this part, the share of suggestions that a reader accepts in each language, is **not measured**.
 
+## 19. Comparing runs and checking pull requests
+
+**What was built.**
+
+- `akshar compare` sorts the findings of two runs into new, worse, fixed, unchanged and accepted. It
+  knows a finding again by its id, which does not depend on places in pixels. If a screen could not be
+  captured this time, its findings are "not checked" and not "fixed".
+- `akshar baseline accept`, `list` and `prune` keep a file of accepted findings. Each has a reason and
+  a last day. If an accepted finding gets worse, or its last day is over, it counts as new.
+- The view "Compare" in the report: the groups of findings, and the old and new picture of a screen
+  with a line that moves by mouse, finger or arrow keys. It has the same filters as the other views.
+- A GitHub Action in [action](action). It runs Akshar, compares with the last run of the main branch,
+  uploads the report, writes one comment and changes that one with every push. It can also put the
+  report on GitHub Pages, and then the comment has pictures.
+
+**How to try it.** `pnpm sample-report compare && pnpm serve apps/viewer/.akshar/compare/report` and
+open "Compare". It shows two builds of the demo shop with different bugs.
+
+**What was tested.**
+
+- Every step of the action, with the real CLI, on the demo shop in 12 languages on a phone. GitHub was
+  a small server and a Git repository on the same machine. The build without planted bugs passed. The
+  build with them failed with 99 new findings and a comment that names, shows and explains the first
+  ten. The three runs left one comment.
+- Tests for the rules of the comparison, the list of accepted findings, the comment, forks that may
+  not write, and two workflows that push to the site at once. The texts of an app cannot call people,
+  link issues or add HTML in a comment.
+- 8 browser tests for the view, and pictures of it in ten states in both themes.
+
+**What went wrong.**
+
+- The pictures for the comment failed for places with fractions of a pixel. No test had such a place.
+  The run on the whole shop found it.
+- A glued sentence in the code counted as fixed when a screen began to show it. It is now one mistake,
+  wherever it is seen.
+
+**Not tested.** The action has never run on GitHub. CI will do that with the first push.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the

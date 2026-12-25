@@ -1,10 +1,16 @@
-import type { Findings, Fixes, Run } from '@akshar/capture/schema';
-import { cellKey } from './model';
+import type { Comparison, Findings, Fixes, Run } from '@akshar/capture/schema';
+import { cellKey, type Compared } from './model';
 
 /** Reads and searches the big files of a report without blocking the page. */
 export type Request = { type: 'load'; base: string } | { type: 'search'; id: number; text: string };
 export type Reply =
-  | { type: 'loaded'; run: Run; findings: Findings; fixes: Fixes | undefined }
+  | {
+      type: 'loaded';
+      run: Run;
+      findings: Findings;
+      fixes: Fixes | undefined;
+      compared: Compared | undefined;
+    }
   | { type: 'none' }
   | { type: 'version'; found: string }
   | { type: 'broken'; detail: string }
@@ -32,18 +38,31 @@ async function read<T>(file: string): Promise<T | undefined> {
 const readable = ({ schemaVersion }: { schemaVersion: string }) =>
   String(schemaVersion).startsWith('1.');
 
+/** The comparison with an earlier run, and that run, when "akshar compare" has put them here. */
+async function readComparison(): Promise<Compared | undefined> {
+  const comparison = await read<Comparison | null>('compare.json');
+  if (!comparison || !readable(comparison)) return undefined;
+  if (!comparison.before) return { comparison };
+  const [run, findings] = await Promise.all([
+    read<Run>('before/run.json'),
+    read<Findings>('before/findings.json'),
+  ]);
+  return { comparison, ...(run && findings && { before: { run, findings } }) };
+}
+
 async function load() {
-  const [run, findings, fixes] = await Promise.all([
+  const [run, findings, fixes, compared] = await Promise.all([
     read<Run>('run.json'),
     read<Findings>('findings.json'),
     // Missing in reports of older versions.
     read<Fixes>('fixes.json'),
+    readComparison(),
   ]);
   if (!run) return reply({ type: 'none' });
   if (!readable(run)) return reply({ type: 'version', found: String(run.schemaVersion) });
   if (!findings) return reply({ type: 'broken', detail: 'findings.json is missing.' });
   if (!readable(findings)) return reply({ type: 'version', found: findings.schemaVersion });
-  reply({ type: 'loaded', run, findings, fixes });
+  reply({ type: 'loaded', run, findings, fixes, compared });
 }
 
 /** All texts of a screen joined into one, in lower case. */

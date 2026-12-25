@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.2",
+  "accepted": [
+    {
+      "id": "17e1331f3d9d",
+      "class": "concatenated",
+      "severity": "serious",
+      "title": "“{count} items” is glued together from pieces",
+      "reason": "Planted on purpose. Shown on a screen only in the build with bugs.",
+      "until": "2036-12-31"
+    },
+    {
+      "id": "21779c181066",
+      "class": "concatenated",
+      "severity": "serious",
+      "title": "“{count} reviews” is glued together from pieces",
+      "reason": "Planted on purpose. Shown on a screen only in the build with bugs.",
+      "until": "2036-12-31"
+    },
+    {
+      "id": "26dc0e337ff5",
+      "class": "concatenated",
+      "severity": "serious",
+      "title": "“It will arrive on {delivery}.” is glued together from pieces",
+      "reason": "Planted on purpose. Shown on a screen only in the build with bugs.",
+      "until": "2036-12-31"
+    },
+    {
+      "id": "2a6eca47cddc",
+      "class": "concatenated",
+      "severity": "serious",
+      "title": "“Sold by Kshetra Crafts” is glued together from pieces",
+      "reason": "Planted on purpose. Shown on a screen only in the build with bugs.",
+      "until": "2036-12-31"
+    },
+    {
+      "id": "3fc489927e9c",
+      "class": "concatenated",
+      "severity": "serious",
+      "title": "“Order number {number}” is glued together from pieces",
+      "reason": "Planted on purpose. Shown on a screen only in the build with bugs.",
+      "until": "2036-12-31"
+    },
+    {
+      "id": "4053103368b9",
+      "class": "concatenated",
+      "severity": "serious",
+      "title": "“You save {money} on this order” is glued together from pieces",
+      "reason": "Planted on purpose. Shown on a screen only in the build with bugs.",
+      "until": "2036-12-31"
+    },
+    {
+      "id": "62b8dda4707d",
+      "class": "concatenated",
+      "severity": "serious",
+      "title": "“{count} products” is glued together from pieces",
+      "reason": "Planted on purpose. Shown on a screen only in the build with bugs.",
+      "until": "2036-12-31"
+    },
+    {
+      "id": "7ce5c1b17e25",
+      "class": "concatenated",
+      "severity": "serious",
+      "title": "“Member since {since}” is glued together from pieces",
+      "reason": "Planted on purpose. Shown on a screen only in the build with bugs.",
+      "until": "2036-12-31"
+    },
+    {
+      "id": "a21729236c38",
+      "class": "concatenated",
+      "severity": "serious",
+      "title": "“Last saved on {saved}.” is glued together from pieces",
+      "reason": "Planted on purpose. Shown on a screen only in the build with bugs.",
+      "until": "2036-12-31"
+    },
+    {
+      "id": "f3bb6c85451f",
+      "class": "concatenated",
+      "severity": "serious",
+      "title": "“Free delivery above {amount} orders” is glued together from pieces",
+      "reason": "Planted on purpose. Shown on a screen only in the build with bugs.",
+      "until": "2036-12-31"
+    },
+    {
+      "id": "f4be192d41f8",
+      "class": "concatenated",
+      "severity": "serious",
+      "title": "“Delivery by {delivery}” is glued together from pieces",
+      "reason": "Planted on purpose. Shown on a screen only in the build with bugs.",
+      "until": "2036-12-31"
+    }
+  ]
+}

@@ -10,6 +10,11 @@
 - `akshar fix` asks a language model for shorter translations, measures them with the font of the
   page and shows those that fit. It is off unless the config names a model. Choices from the report
   can be saved as a patch.
+- `akshar compare` says which findings are new, fixed and unchanged since the run before, and adds a
+  view to the report that shows both pictures of a screen with a line to move between them.
+- `akshar baseline` accepts known findings, with a reason and a last day.
+- A GitHub Action checks pull requests, writes one comment with the new findings, and fails only for
+  those that are bad enough.
 - The advised line height was too small for Telugu, Tamil, Malayalam and Kannada. It is now measured
   on both sides of the line.
 - A run that cannot start, for example without a browser, leaves the folder of the last run alone.

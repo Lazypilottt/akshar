@@ -80,6 +80,8 @@ export interface AksharConfig {
   codeURL?: string;
   /** Words that may stay in Latin letters: brand names, units, codes. */
   allowWords?: string[];
+  /** File with the findings that you accept for a while. "akshar baseline" writes it. */
+  baseline?: string;
   /** Asks for shorter translations, with "akshar fix". Off unless it is given. */
   fixer?: FixerConfig;
   /** Freezes the page's clock, so that dates do not change from run to run. */
@@ -174,6 +176,7 @@ const schema = z.strictObject({
   code: z.array(z.string()).default([]),
   codeURL: z.string().includes('{file}').optional(),
   allowWords: z.array(z.string()).default([]),
+  baseline: z.string().default('akshar.baseline.json'),
   fixer: z
     .strictObject({
       provider: z.union([z.literal('claude'), provider]),
@@ -215,7 +218,8 @@ export function resolveConfig(config: unknown, folder: string): ResolvedConfig {
     }
   }
   const languages = data.languages.filter((language) => language !== data.sourceLanguage);
-  return { ...data, languages, folder, out: resolve(folder, data.out) };
+  const [out, baseline] = [resolve(folder, data.out), resolve(folder, data.baseline)];
+  return { ...data, languages, folder, out, baseline };
 }
 
 export async function loadConfig(path: string): Promise<ResolvedConfig> {
@@ -232,7 +236,7 @@ export async function loadConfig(path: string): Promise<ResolvedConfig> {
 /** Changes when anything changes that decides what a run captures. */
 export function configHash(config: ResolvedConfig, mode: string): string {
   const { concurrency: _, out: __, folder: ___, server: ____, ...others } = config;
-  const { code: _____, codeURL: ______, fixer: _______, ...rest } = others;
+  const { code: _____, codeURL: ______, fixer: _______, baseline: ________, ...rest } = others;
   const text = JSON.stringify([SCHEMA_VERSION, mode, rest], (_key, value: unknown) =>
     typeof value === 'function' ? String(value) : value,
   );

@@ -1,0 +1,40 @@
+.pictures {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.controls {
+  padding: var(--space-3) var(--space-4);
+}
+
+.canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-3) var(--space-4) var(--space-8);
+}
+
+.canvas:focus-visible {
+  outline-offset: calc(-1 * var(--ring));
+}
+
+.controls + .canvas {
+  padding-top: 0;
+}
+
+.note {
+  margin-bottom: var(--space-3);
+  color: var(--text-muted);
+}
+
+.code {
+  padding: var(--space-8) var(--space-4);
+}
+
+@media (width < 60rem) {
+  .pictures {
+    height: 60dvh;
+  }
+}

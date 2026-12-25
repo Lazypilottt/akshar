@@ -8,7 +8,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
-      '**/dist-fixed/**',
+      '**/dist-*/**',
       '**/generated/**',
       '**/storybook-static/**',
       '**/.akshar/**',

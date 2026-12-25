@@ -1,4 +1,5 @@
 export { checkedIn, checkRun, checkScreen, fingerprint, group, onlyInCode } from './check';
+export { compareRuns, goneFrom, type CheckedFindings } from './compare';
 export { CodeOnScreen } from './concatenated';
 export { analyseCode, codeFile, type CodeConfig } from './code';
 export { findLibrary, shapeOf, type Library } from './code/library';

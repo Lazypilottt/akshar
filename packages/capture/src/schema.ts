@@ -285,6 +285,50 @@ export const findings = z.object({
   inCode: z.array(codeFinding).default([]),
 });
 
+/** Known findings that a team accepts for a while. People may edit this file. */
+export const baseline = z.object({
+  schemaVersion: version,
+  accepted: z.array(
+    z.object({
+      /** Fingerprint of the finding. */
+      id: z.string(),
+      class: failureClass,
+      /** Accepted up to here. When the finding gets worse, it counts again. */
+      severity,
+      /** Missing for findings in the code that no screen shows. */
+      route: z.string().optional(),
+      language: z.string().optional(),
+      title: z.string(),
+      reason: z.string().trim().min(1, 'must say why the finding is accepted'),
+      until: z.iso.date('must be a date such as 2027-01-31').describe('The last day'),
+    }),
+  ),
+});
+
+/** What became of one finding between two runs. */
+export const change = z.object({
+  id: z.string(),
+  /** "unchecked": it was there, and a screen that had it is missing in the newer run. */
+  status: z.enum(['new', 'worse', 'same', 'fixed', 'unchecked']),
+  severity,
+  /** The severity in the earlier run, when it is worse now. */
+  was: severity.optional(),
+  accepted: z.object({ reason: z.string(), until: z.iso.date() }).optional(),
+  /** The day until which it was accepted is over. */
+  expired: z.literal(true).optional(),
+  /** Whether it is a reason to stop a build. */
+  fails: z.literal(true).optional(),
+});
+
+/** The difference between a run and an earlier one. New ones first, then the worst. */
+export const comparison = z.object({
+  schemaVersion: version,
+  /** Missing when there is no earlier run. Then every finding is new. */
+  before: z.object({ name: z.string(), startedAt: z.iso.datetime() }).optional(),
+  failOn: severity.optional(),
+  changes: z.array(change),
+});
+
 /** A rule for the style sheet of the app. */
 export const cssRule = z.object({
   selector: z.string(),
@@ -469,3 +513,6 @@ export type Line = z.infer<typeof line>;
 export type CapturedText = z.infer<typeof text>;
 export type FontFace = z.infer<typeof fontFace>;
 export type Capture = z.infer<typeof capture>;
+export type Baseline = z.infer<typeof baseline>;
+export type Change = z.infer<typeof change>;
+export type Comparison = z.infer<typeof comparison>;

@@ -14,7 +14,7 @@ import { InspectorSkeleton } from '../inspector/InspectorSkeleton';
 import { EmptyState, ErrorState } from '../ui';
 import { WallSkeleton } from '../wall/Wall';
 import { WallView } from '../wall/WallView';
-import { FindingsView, Inspector } from './lazy';
+import { CompareView, FindingsView, Inspector } from './lazy';
 import { Page } from './Page';
 import { Shell } from './Shell';
 
@@ -112,6 +112,16 @@ const findings = createRoute({
     </WithReport>
   ),
 });
+const compare = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/compare',
+  pendingComponent: () => <Loading title="nav.compare" skeleton={<InspectorSkeleton />} />,
+  component: () => (
+    <WithReport title="nav.compare" skeleton={<InspectorSkeleton />}>
+      <CompareView />
+    </WithReport>
+  ),
+});
 const inspector = createRoute({
   getParentRoute: () => rootRoute,
   path: '/screen/$route/$language',
@@ -126,7 +136,7 @@ const inspector = createRoute({
 /** The view lives in the URL hash, so deep links work on any static file server. */
 export const createAppRouter = (history: RouterHistory = createHashHistory()) =>
   createRouter({
-    routeTree: rootRoute.addChildren([wall, findings, inspector]),
+    routeTree: rootRoute.addChildren([wall, findings, compare, inspector]),
     history,
     // Pages fade into each other. The first one just appears: a page takes no clicks while it fades.
     defaultViewTransition: { types: ({ fromLocation }) => (fromLocation ? [] : false) },

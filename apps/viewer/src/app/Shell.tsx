@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate } from '@tanstack/react-router';
-import { CircleHelp, Grid3x3, List, Moon, Search, Sun } from 'lucide-react';
+import { CircleHelp, GitCompare, Grid3x3, List, Moon, Search, Sun } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import { useT } from '../i18n';
 import { useReportSource } from '../report/context';
@@ -15,6 +15,7 @@ import styles from './Shell.module.css';
 const VIEWS = [
   { id: 'wall', to: '/', label: 'nav.wall', icon: <Grid3x3 /> },
   { id: 'findings', to: '/findings', label: 'nav.findings', icon: <List /> },
+  { id: 'compare', to: '/compare', label: 'nav.compare', icon: <GitCompare /> },
 ] as const;
 
 /** Filters stay when the reader changes the view; what belongs to one screen does not. */
@@ -36,6 +37,9 @@ export function Shell() {
   useEffect(() => {
     if (status !== 'loading') loadRest();
   }, [status]);
+  // Without an earlier run there is nothing to compare, so the view would only be in the way.
+  const isCompared = state.status === 'ready' && state.report.comparison !== undefined;
+  const views = VIEWS.filter(({ id }) => id !== 'compare' || isCompared);
   const themeLabel = t(theme === 'dark' ? 'theme.toLight' : 'theme.toDark');
 
   useShortcuts({
@@ -43,10 +47,11 @@ export function Shell() {
     help: () => setHelp(true),
     wall: () => go('/'),
     findings: () => go('/findings'),
+    compare: () => go('/compare'),
   });
 
   const commands: CommandItem[] = [
-    ...VIEWS.map((view) => ({
+    ...views.map((view) => ({
       id: view.id,
       label: t(view.label),
       group: t('palette.views'),
@@ -90,7 +95,7 @@ export function Shell() {
           <span className={styles.word}>Akshar</span>
         </Link>
         <nav className={styles.nav} aria-label={t('nav.label')}>
-          {VIEWS.map((view) => (
+          {views.map((view) => (
             <Link
               key={view.id}
               to={view.to}

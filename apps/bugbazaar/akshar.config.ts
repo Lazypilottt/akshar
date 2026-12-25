@@ -7,7 +7,8 @@ const model = process.env['AKSHAR_MODEL'];
 export default defineConfig({
   name: 'BugBazaar',
   baseURL: 'http://localhost:4173',
-  server: { command: 'pnpm preview' },
+  // SHOP_BUILD=dist-fixed checks the build without the planted bugs.
+  server: { command: `pnpm preview --outDir ${process.env['SHOP_BUILD'] ?? 'dist'}` },
   routes: [
     { path: '/', name: 'Home' },
     { path: '/search', name: 'All products' },

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import {
   NoAnswer,
   readCapture,
+  readFindings,
   readRun,
   type FixerConfig,
   type ShortenTask,
@@ -11,7 +12,6 @@ import {
   SCHEMA_VERSION,
   type Capture,
   type Finding,
-  type Findings,
   type Fixes,
   type Run,
   type TranslationFix,
@@ -37,10 +37,7 @@ export class CheckedRun {
 
   static async open(folder: string, onNote?: (note: string) => void): Promise<CheckedRun> {
     const run = await readRun(folder);
-    const text = await readFile(join(folder, 'findings.json'), 'utf8').catch(() => {
-      throw new Error(`There are no findings in ${folder}. Start with "akshar run".`);
-    });
-    const { findings } = JSON.parse(text) as Findings;
+    const { findings } = await readFindings(folder);
     return new CheckedRun(folder, run, findings, new FontShelf(folder, run.systemFonts, onNote));
   }
 

@@ -17,7 +17,7 @@ jobs:
     name: Lint, types and unit tests
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           browsers: chromium firefox webkit
@@ -25,6 +25,46 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+
+  action:
+    name: The GitHub Action on the demo shop
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
+      - run: |
+          pnpm build:fonts
+          pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build
+          pnpm --filter @akshar/bugbazaar build:fixed
+          echo "SHOP_BUILD=dist-fixed" >> "$GITHUB_ENV"
+      - name: Check the shop without planted bugs
+        id: fixed
+        uses: ./action
+        with:
+          command: pnpm -s akshar
+          config: apps/bugbazaar/akshar.config.ts
+          args: --viewports phone-small
+          artifact-name: shop-fixed
+          browsers: ''
+          comment: 'false'
+      - run: echo "SHOP_BUILD=dist" >> "$GITHUB_ENV"
+      - name: Check the shop with planted bugs, which has to fail
+        id: broken
+        continue-on-error: true
+        uses: ./action
+        with:
+          command: pnpm -s akshar
+          config: apps/bugbazaar/akshar.config.ts
+          args: --viewports phone-small
+          earlier-run: ${{ steps.fixed.outputs.run }}
+          artifact-name: shop-broken
+          browsers: ''
+          comment: 'false'
+      - run: |
+          test "${{ steps.broken.outcome }}" = failure
+          grep -c '"fails"' "$RUNNER_TEMP/akshar/shop-broken/report/data/compare.json"
 
   browser:
     name: Browser tests (${{ matrix.part }})
@@ -34,7 +74,7 @@ jobs:
       matrix:
         part: [stories, viewer, bugbazaar, capture, browsers]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           browsers: chromium firefox webkit
@@ -70,7 +110,7 @@ jobs:
           pnpm akshar run --engines firefox,webkit --viewports phone --config apps/bugbazaar/akshar.config.ts
           pnpm akshar eval --planted apps/bugbazaar/planted.yaml --run apps/bugbazaar/.akshar/run --require 95
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-${{ matrix.part }}
           path: |

@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 const PORTS = {
   ...{ stories: 4801, viewer: 4802, bugbazaar: 4803 },
-  ...{ report: 4804, browsers: 4805, large: 4806 },
+  ...{ report: 4804, browsers: 4805, large: 4806, compare: 4807 },
 };
 const serve = (folder: string, port: number, flags = '') => ({
   command: `tsx scripts/serve.ts ${folder} ${port} ${flags}`,
@@ -58,6 +58,7 @@ export default defineConfig({
     serve('apps/viewer/dist', PORTS.viewer),
     serve('apps/viewer/.akshar/report', PORTS.report),
     serve('apps/viewer/.akshar/browsers/report', PORTS.browsers),
+    serve('apps/viewer/.akshar/compare/report', PORTS.compare),
     serve('apps/viewer/.akshar/large', PORTS.large),
     serve('apps/bugbazaar/dist', PORTS.bugbazaar, '--spa'),
   ],

@@ -6,6 +6,10 @@ export const FindingsView = lazyRouteComponent(
   () => import('../findings/FindingsView'),
   'FindingsView',
 );
+export const CompareView = lazyRouteComponent(
+  () => import('../compare/CompareView'),
+  'CompareView',
+);
 export const Inspector = lazyRouteComponent(() => import('../inspector/Inspector'), 'Inspector');
 
 const loadMicroscope = () => import('../microscope/Microscope');
@@ -24,6 +28,7 @@ export function loadRest() {
     void Promise.all([
       FindingsView.preload?.(),
       Inspector.preload?.(),
+      CompareView.preload?.(),
       loadMicroscope(),
       loadPalette(),
       loadSheet(),

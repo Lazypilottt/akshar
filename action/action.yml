@@ -1,0 +1,133 @@
+name: Akshar
+description: Finds layout and script bugs of an app in Indian languages, and reports the new ones on pull requests.
+branding:
+  icon: grid
+  color: gray-dark
+
+inputs:
+  config:
+    description: The config file of Akshar
+    default: akshar.config.ts
+  fail-on:
+    description: >
+      The check fails when a finding is new, not accepted, and this bad or worse:
+      critical, serious or minor. With "never" it only reports.
+    default: serious
+  args:
+    description: More options for "akshar run", separated by spaces, for example --languages hi,ta
+    default: ''
+  command:
+    description: How to start Akshar, for example "pnpm akshar" when it is a dependency of the project
+    default: npx --yes @akshar/cli@0
+  browsers:
+    description: Browsers to install, separated by spaces. Leave it empty when they are there already.
+    default: chromium
+  working-directory:
+    description: Folder in which the command runs
+    default: .
+  artifact-name:
+    description: Name of the report. Give each a different one when a workflow checks several apps.
+    default: akshar-report
+  comment:
+    description: Whether to write the summary on the pull request
+    default: 'true'
+  earlier-run:
+    description: >
+      Folder of a run to compare with. Left out, it is the last run of the branch that the pull
+      request goes to.
+    default: ''
+  pages-branch:
+    description: >
+      Branch of GitHub Pages, if the report should be readable there. The report then stands in the
+      folder "akshar", and the comment has pictures. Needs "contents: write".
+    default: ''
+  pages-url:
+    description: Address of the site, when it has its own domain
+    default: ''
+  github-token:
+    description: Writes the comment and the pages
+    default: ${{ github.token }}
+
+outputs:
+  report:
+    description: Folder of the report
+    value: ${{ steps.check.outputs.report }}
+  run:
+    description: Folder of the run, which another step can compare with
+    value: ${{ steps.check.outputs.run }}
+  new:
+    description: How many findings are new
+    value: ${{ steps.check.outputs.new }}
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        node -e 'const [a, b] = process.versions.node.split(".").map(Number);
+        if (a > 22 || (a === 22 && b >= 18)) process.exit(0);
+        console.log("::error title=Akshar::Akshar needs Node.js 22.18 or newer. Add actions/setup-node before it.");
+        process.exit(1);'
+
+    # The versions of Playwright and of the browsers have to match.
+    - if: inputs.browsers != ''
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: npx --yes playwright@1.63.0 install --with-deps $BROWSERS
+
+    # A pull request can read what was saved on the branch it goes to, but not the other way round.
+    - if: inputs.earlier-run == ''
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ runner.temp }}/akshar-earlier/${{ inputs.artifact-name }}
+        key: ${{ inputs.artifact-name }}/${{ github.base_ref || github.ref_name }}/
+        restore-keys: ${{ inputs.artifact-name }}/${{ github.base_ref || github.ref_name }}/
+
+    - id: check
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        AKSHAR_COMMAND: ${{ inputs.command }}
+        AKSHAR_ARGS: ${{ inputs.args }}
+        AKSHAR_CONFIG: ${{ inputs.config }}
+        AKSHAR_FAIL_ON: ${{ inputs.fail-on }}
+        AKSHAR_NAME: ${{ inputs.artifact-name }}
+        AKSHAR_EARLIER: ${{ inputs.earlier-run }}
+        AKSHAR_PAGES_BRANCH: ${{ inputs.pages-branch }}
+        AKSHAR_PAGES_URL: ${{ inputs.pages-url }}
+      run: node "$GITHUB_ACTION_PATH/src/check.ts"
+
+    - id: artifact
+      if: steps.check.outputs.report != ''
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.check.outputs.report }}
+
+    - id: pages
+      if: inputs.pages-branch != '' && steps.check.outputs.report != ''
+      shell: bash
+      env:
+        AKSHAR_REPORT: ${{ steps.check.outputs.report }}
+        AKSHAR_NAME: ${{ inputs.artifact-name }}
+        AKSHAR_PAGES_BRANCH: ${{ inputs.pages-branch }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: node "$GITHUB_ACTION_PATH/src/pages.ts"
+
+    # Later pull requests are compared with this run. They may not write here themselves.
+    - if: github.event_name != 'pull_request' && steps.check.outputs.earlier != ''
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ runner.temp }}/akshar-earlier/${{ inputs.artifact-name }}
+        key: ${{ inputs.artifact-name }}/${{ github.ref_name }}/${{ github.run_id }}-${{ github.run_attempt }}
+
+    - shell: bash
+      env:
+        AKSHAR_SUMMARY: ${{ steps.check.outputs.summary }}
+        AKSHAR_FAILED: ${{ steps.check.outputs.failed }}
+        AKSHAR_NAME: ${{ inputs.artifact-name }}
+        AKSHAR_ARTIFACT_URL: ${{ steps.artifact.outputs.artifact-url }}
+        AKSHAR_COMMENT: ${{ inputs.comment }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: node "$GITHUB_ACTION_PATH/src/report.ts"

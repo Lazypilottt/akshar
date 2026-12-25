@@ -129,6 +129,33 @@ costs money on your API account. Another service or model can take the place of 
 can also be an object with the three functions of
 [`Provider`](packages/capture/src/provider.ts).
 
+## Comparing two runs
+
+`akshar run` keeps the run before the last one. After a change in your app, run it again and then:
+
+```bash
+pnpm akshar compare -c path/to/akshar.config.mjs
+```
+
+It lists the findings that are new, fixed and unchanged, and adds the view **Compare** to the report,
+where a line moves between the old and the new picture of a screen. With `--fail-on serious` it ends
+with an error when a new finding is serious or critical. A finding counts as fixed only if its screens
+were captured again.
+
+You can accept a finding for a while. It then no longer counts as new:
+
+```bash
+pnpm akshar baseline accept 9a376f67af74 --reason "Waits for the new design" --until 2027-03-31 -c path/to/akshar.config.mjs
+```
+
+The reason is required, and after the last day the finding counts as new again. Without `--until` that
+is in 90 days. The list stands in `akshar.baseline.json` next to the config, to be committed with your
+code. `akshar baseline list` prints it, and `akshar baseline prune` takes out what is gone.
+
+There is also a [GitHub Action](action/README.md) that does this on pull requests and writes a
+comment. It was tried on the demo shop with a stand-in for GitHub, and never on GitHub itself. Others
+can use it only when Akshar is on npm.
+
 ## Before there are translations
 
 ```bash
@@ -172,11 +199,13 @@ Malayalam and Urdu.
 - The **wall** shows every screen in every language. The worst screens come first. You can drag
   it like a map, and zoom with Ctrl or ⌘ and the wheel, with two fingers, or with `+` and `-`.
 - The **inspector** shows one screen next to the English one, with the exact place, the cause
-  and a fix for each finding, often with CSS to copy and shorter translations. After a run in several browsers it can also show them side by
-  side, and names the findings that only some of them have.
+  and a fix for each finding, often with CSS to copy and shorter translations. After a run in several
+  browsers it can also show them side by side, and names the findings that only some of them have.
 - The **microscope** shows how the font builds one syllable: which characters it has, how they
   change places, which rule joins them, and where a dotted circle or a box comes from. Open it
   from a finding with the button "See how the font builds the letters".
+- **Compare** shows what changed since an earlier run, with both pictures of each screen. It is
+  there after `akshar compare`.
 - The **table of findings** has the same content for reading in order and for screen readers.
 
 Filters, search and the open finding are part of the address, so you can send a link to any

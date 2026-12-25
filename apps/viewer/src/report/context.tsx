@@ -42,7 +42,10 @@ function connect(base: string, onState: (state: ReportState) => void) {
       waiting.get(data.id)?.(new Set(data.cells));
       waiting.delete(data.id);
     } else if (data.type === 'loaded') {
-      onState({ status: 'ready', report: createReport(data.run, data.findings, data.fixes) });
+      onState({
+        status: 'ready',
+        report: createReport(data.run, data.findings, data.fixes, data.compared),
+      });
     } else if (data.type === 'none') onState({ status: 'none' });
     else if (data.type === 'version') onState({ status: 'version', found: data.found });
     else onState({ status: 'broken', detail: data.detail });
