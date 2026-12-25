@@ -8,7 +8,7 @@ import { cp, link, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { stripName, THUMBNAIL_WIDTHS, WIDEST_IN_ROWS } from '@akshar/capture/kinds';
 import type { Findings, Run, Screen } from '@akshar/capture/schema';
-import { LANGUAGES } from '@akshar/script';
+import { LANGUAGES } from 'akshar-script';
 import { buildReport } from '../packages/cli/src/report';
 
 const PICTURES = 2000;

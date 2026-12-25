@@ -1,4 +1,4 @@
-import { checkFormats, getLanguage, words, type Word } from '@akshar/script';
+import { checkFormats, getLanguage, words, type Word } from 'akshar-script';
 import { languageNames } from './language-names';
 import { params, type Checker, type Problem } from './types';
 

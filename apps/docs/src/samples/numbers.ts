@@ -1,4 +1,4 @@
-import { checkFormats, groupInLakhs } from '@akshar/script';
+import { checkFormats, groupInLakhs } from 'akshar-script';
 
 console.log(groupInLakhs('14500000'));
 

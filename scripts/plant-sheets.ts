@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { chromium, type Browser } from 'playwright';
 import sharp from 'sharp';
 import { parse } from 'yaml';
-import { getLanguage } from '@akshar/script';
+import { getLanguage } from 'akshar-script';
 import { FONT_PROFILES, prepareFonts, type FontProfile } from '@akshar/capture';
 import type { Plant } from '../apps/bugbazaar/src/plants/types';
 import { root } from './lib';

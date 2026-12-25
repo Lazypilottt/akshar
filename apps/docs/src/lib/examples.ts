@@ -1,7 +1,7 @@
 /** The examples that scripts/site-examples.ts cuts out of real runs of the demo shop. */
 import type { CssFix, Finding } from '@akshar/capture/schema';
 import { renderMessage, renderReason } from '@akshar/checkers/messages';
-import { getLanguage } from '@akshar/script';
+import { getLanguage } from 'akshar-script';
 import data from '../examples/examples.json';
 
 const pictures = import.meta.glob<string>('../examples/pictures/*.webp', {

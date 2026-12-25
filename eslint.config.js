@@ -12,6 +12,7 @@ export default tseslint.config(
       '**/dist-*/**',
       '**/generated/**',
       '**/storybook-static/**',
+      'packages/cli/viewer/**',
       '**/.akshar/**',
       '**/.astro/**',
       '**/test-results/**',

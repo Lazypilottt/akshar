@@ -1,7 +1,7 @@
 /** Tells whether another text would fit in the place of one, laid out with the same fonts. */
 import type { CapturedText, Size } from '@akshar/capture/schema';
 import { tooNarrow, type FontShelf } from '@akshar/checkers';
-import { graphemes } from '@akshar/script';
+import { graphemes } from 'akshar-script';
 import type { Place } from './css';
 
 /** The width of a text on one line, in pixels. Undefined when a font is not known. */

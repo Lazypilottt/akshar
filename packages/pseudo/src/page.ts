@@ -1,6 +1,6 @@
 import type { Page } from 'playwright';
 import { inPage } from '@akshar/capture';
-import { getLanguage } from '@akshar/script';
+import { getLanguage } from 'akshar-script';
 import { pseudo } from './index';
 
 /**

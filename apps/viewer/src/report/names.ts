@@ -1,4 +1,4 @@
-import { getLanguage } from '@akshar/script/languages';
+import { getLanguage } from 'akshar-script/languages';
 import type { MessageKey, Translate } from '../i18n';
 import type { ListFilter, Report, Run, Screen } from './model';
 

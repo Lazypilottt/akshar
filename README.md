@@ -262,7 +262,7 @@ same project planted these bugs and wrote the checkers, so expect worse results 
 ## Website
 
 `apps/docs` is a website with a guide, three examples of each kind of bug, and what
-`@akshar/script` can do. It is not online yet. To read it on your computer:
+`akshar-script` can do. It is not online yet. To read it on your computer:
 
 ```bash
 pnpm build:docs && pnpm serve apps/docs/dist

@@ -17,8 +17,8 @@ inputs:
     description: More options for "akshar run", separated by spaces, for example --languages hi,ta
     default: ''
   command:
-    description: How to start Akshar, for example "pnpm akshar" when it is a dependency of the project
-    default: npx --yes @akshar/cli@0
+    description: How to start Akshar. It has to be a dependency of the project; nothing is downloaded.
+    default: npx --no akshar
   browsers:
     description: Browsers to install, separated by spaces. Leave it empty when they are there already.
     default: chromium

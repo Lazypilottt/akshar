@@ -12,8 +12,8 @@ import {
 } from '@akshar/capture';
 import type { Finding, Meaning, Size, TranslationFix } from '@akshar/capture/schema';
 import { scriptOfText } from '@akshar/checkers';
-import { getLanguage, graphemes } from '@akshar/script';
-import { brokenVowels, looseMarks } from '@akshar/script/shape';
+import { getLanguage, graphemes } from 'akshar-script';
+import { brokenVowels, looseMarks } from 'akshar-script/shape';
 import type { Place } from './css';
 import { fits, sizeAt, tightest } from './measure';
 import { fillIn, sameBlocks, valuesOn, withoutBlocks } from './message';

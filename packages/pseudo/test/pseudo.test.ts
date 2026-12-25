@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { LANGUAGES, scriptOf, syllables, words } from '@akshar/script';
-import { brokenVowels, Font, looseMarks, pieces, textWidth } from '@akshar/script/shape';
+import { LANGUAGES, scriptOf, syllables, words } from 'akshar-script';
+import { brokenVowels, Font, looseMarks, pieces, textWidth } from 'akshar-script/shape';
 import { CLOSE, englishWidth, expansion, isPseudo, OPEN, pseudo } from '../src';
 import { TABLES } from '../src/generated/tables';
 

@@ -8,7 +8,7 @@ import type {
   Severity,
   Viewport,
 } from '@akshar/capture/schema';
-import type { Language } from '@akshar/script';
+import type { Language } from 'akshar-script';
 import type { CodeOnScreen } from './concatenated';
 import type { MessageId } from './messages';
 import type { Typeset } from './typeset';

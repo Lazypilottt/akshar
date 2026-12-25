@@ -1,6 +1,7 @@
 {
   "name": "@akshar/checkers",
   "version": "0.2.0",
+  "private": true,
   "description": "Finds layout and script bugs in captured screens",
   "license": "Apache-2.0",
   "type": "module",
@@ -18,7 +19,7 @@
   "dependencies": {
     "@akshar/capture": "workspace:*",
     "@akshar/pseudo": "workspace:*",
-    "@akshar/script": "workspace:*",
+    "akshar-script": "workspace:*",
     "@babel/parser": "^8.1.9",
     "@babel/types": "^8.1.8",
     "@formatjs/icu-messageformat-parser": "^3.5.23",

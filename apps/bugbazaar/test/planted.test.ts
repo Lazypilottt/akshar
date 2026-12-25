@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
-import { LANGUAGES } from '@akshar/script';
+import { LANGUAGES } from 'akshar-script';
 import type { Plant } from '../src/plants/types';
 
 const app = join(import.meta.dirname, '..');

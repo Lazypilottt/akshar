@@ -1,20 +1,57 @@
 {
-  "name": "@akshar/script",
+  "name": "akshar-script",
   "version": "0.2.0",
   "description": "Syllables, script detection, shaping, glyph coverage and number formats for Indian scripts",
+  "keywords": [
+    "indic",
+    "devanagari",
+    "tamil",
+    "bengali",
+    "urdu",
+    "grapheme",
+    "segmentation",
+    "harfbuzz",
+    "font",
+    "unicode"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/Lazypilottt/akshar#readme",
+  "bugs": "https://github.com/Lazypilottt/akshar/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lazypilottt/akshar.git",
+    "directory": "packages/script"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./languages": "./src/languages.ts",
     "./shape": "./src/shape.ts",
     "./read-font": "./src/read-font.ts"
   },
+  "files": [
+    "dist",
+    "THIRD-PARTY.md"
+  ],
   "scripts": {
+    "build": "tsdown",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
     "fontverter": "2.1.0",
     "harfbuzzjs": "1.6.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": "./dist/index.js",
+      "./languages": "./dist/languages.js",
+      "./shape": "./dist/shape.js",
+      "./read-font": "./dist/read-font.js"
+    }
   }
 }

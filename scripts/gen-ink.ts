@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as hb from 'harfbuzzjs';
-import { LANGUAGES, type ScriptCode } from '@akshar/script';
+import { LANGUAGES, type ScriptCode } from 'akshar-script';
 import { emit, readCache, root } from './lib';
 
 /** Nineteen of twenty words stay within this reach. */

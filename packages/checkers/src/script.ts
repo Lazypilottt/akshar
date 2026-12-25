@@ -1,4 +1,4 @@
-import { words } from '@akshar/script';
+import { words } from 'akshar-script';
 
 /** The script of most letters in a text, or undefined when it has no letters. */
 export function scriptOfText(text: string): string | undefined {

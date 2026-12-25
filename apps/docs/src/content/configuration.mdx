@@ -6,10 +6,11 @@ Akshar reads one file, `akshar.config.mjs` or `akshar.config.ts`. Only `baseURL`
 `switchLanguage`, and either `routes` or `storybook` are required. A setting with a mistake in it stops the
 run with a message that names the setting.
 
-In TypeScript, `defineConfig` gives types and completion:
+In TypeScript, `defineConfig` gives types and completion. It needs the package `akshar-cli` in your project,
+which is not on npm yet:
 
 ```ts
-import { defineConfig } from '@akshar/capture';
+import { defineConfig } from 'akshar-cli';
 
 export default defineConfig({
   baseURL: 'http://localhost:3000',

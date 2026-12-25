@@ -1,5 +1,5 @@
 import { printRule } from '@akshar/fixer/print';
-import { LANGUAGES } from '@akshar/script/languages';
+import { LANGUAGES } from 'akshar-script/languages';
 import { Microscope } from 'lucide-react';
 import { useT } from '../i18n';
 import { CloseUp, CloseUpSkeleton } from '../report/CloseUp';

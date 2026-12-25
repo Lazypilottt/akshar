@@ -74,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [stories, viewer, self, bugbazaar, capture, browsers, docs]
+        part: [stories, viewer, self, bugbazaar, capture, browsers, docs, packages]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -125,6 +125,12 @@ jobs:
           pnpm build:docs
           pnpm test:docs
           pnpm exec tsx scripts/lighthouse.ts apps/docs/dist / /bugs/clipping/ /script/
+      # Installs the two npm packages in an empty folder and uses them there.
+      - if: matrix.part == 'packages'
+        run: |
+          pnpm --filter @akshar/viewer build
+          pnpm build:packages
+          pnpm test:packages
       - if: failure()
         uses: actions/upload-artifact@v7
         with:

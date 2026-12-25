@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Shaping } from '@akshar/capture/schema';
-import { LANGUAGES, syllabicCategoryOf } from '@akshar/script';
-import { Font } from '@akshar/script/shape';
+import { LANGUAGES, syllabicCategoryOf } from 'akshar-script';
+import { Font } from 'akshar-script/shape';
 import { describe, expect, test } from 'vitest';
 import { createTranslate } from '../src/i18n';
 import { arrange, changedKeys, movedKeys, type Syllable } from '../src/microscope/layout';

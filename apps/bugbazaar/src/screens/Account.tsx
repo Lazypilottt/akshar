@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LANGUAGES } from '@akshar/script';
+import { LANGUAGES } from 'akshar-script';
 import { Picture, type ProductId } from '../Picture';
 import { Link, T, useConcatenated, useMessage, useShop, useWrite } from '../shop';
 import { code, date, money, number } from '../values';

@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { readFont } from '@akshar/script/read-font';
+import { readFont } from 'akshar-script/read-font';
 
 const font = await readFont(await readFile('NotoSansDevanagari-Regular.ttf'));
 

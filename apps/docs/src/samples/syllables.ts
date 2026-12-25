@@ -1,4 +1,4 @@
-import { graphemes, syllables } from '@akshar/script';
+import { graphemes, syllables } from 'akshar-script';
 
 const parts = (text: string) => syllables(text).map((syllable) => syllable.text);
 

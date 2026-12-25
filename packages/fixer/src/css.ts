@@ -13,7 +13,7 @@ import {
   type ReasonId,
   type Typeset,
 } from '@akshar/checkers';
-import { getLanguage, LANGUAGES } from '@akshar/script';
+import { getLanguage, LANGUAGES } from 'akshar-script';
 
 /** One place where a finding shows. */
 export interface Place {

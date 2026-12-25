@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { DIGITS } from '@akshar/script';
+import { DIGITS } from 'akshar-script';
 import {
   formatDate,
   formatMoney,

@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createIntl, createIntlCache } from 'react-intl';
-import { getLanguage } from '@akshar/script';
+import { getLanguage } from 'akshar-script';
 import { MESSAGES } from './messages';
 import { plantedRule, plantedStyle, plantedText, writeValue } from './plants/mechanisms';
 import { findPlant, plantsFor } from './plants/registry';

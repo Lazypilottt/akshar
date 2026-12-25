@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { chromium, firefox, webkit, type Page } from 'playwright';
 import { FONT_PROFILES, inPage, notoFonts, prepareFonts, probe } from '@akshar/capture';
 import { SCHEMA_VERSION, type Capture, type Engine } from '@akshar/capture/schema';
-import type { LANGUAGES } from '@akshar/script';
+import type { LANGUAGES } from 'akshar-script';
 import { FontShelf } from '../packages/checkers/src/typeset';
 
 /** The browser named on the command line. */

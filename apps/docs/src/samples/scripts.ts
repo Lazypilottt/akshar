@@ -1,4 +1,4 @@
-import { scriptOf, scriptsOf, words } from '@akshar/script';
+import { scriptOf, scriptsOf, words } from 'akshar-script';
 
 console.log(scriptOf('ক'.codePointAt(0)!));
 

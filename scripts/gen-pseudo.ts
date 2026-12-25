@@ -8,8 +8,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { INK, LANGUAGES, syllables, type Language } from '@akshar/script';
-import { Font, textWidth } from '@akshar/script/shape';
+import { INK, LANGUAGES, syllables, type Language } from 'akshar-script';
+import { Font, textWidth } from 'akshar-script/shape';
 import { emit, readCache, root } from './lib';
 import { VERSIONS } from './sources';
 

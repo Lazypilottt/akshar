@@ -1,6 +1,7 @@
 {
   "name": "@akshar/pseudo",
   "version": "0.2.0",
+  "private": true,
   "description": "Stress text in Indian scripts, as wide as real translations",
   "license": "Apache-2.0",
   "type": "module",
@@ -13,7 +14,7 @@
   },
   "dependencies": {
     "@akshar/capture": "workspace:*",
-    "@akshar/script": "workspace:*"
+    "akshar-script": "workspace:*"
   },
   "devDependencies": {
     "playwright": "1.63.0"

@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import * as hb from 'harfbuzzjs';
 import { format, resolveConfig } from 'prettier';
 import subsetFont from 'subset-font';
-import { LANGUAGES } from '@akshar/script/languages';
+import { LANGUAGES } from 'akshar-script/languages';
 import { root } from './lib';
 
 const LATIN = [

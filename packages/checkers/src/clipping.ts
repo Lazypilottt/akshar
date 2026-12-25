@@ -1,5 +1,5 @@
 import type { CapturedText, Rect } from '@akshar/capture/schema';
-import { INK, type Language } from '@akshar/script';
+import { INK, type Language } from 'akshar-script';
 import { bottom, params, shortSelector, type Checker, type Problem } from './types';
 import { scriptOfText } from './script';
 

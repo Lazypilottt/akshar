@@ -8,7 +8,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { INK, LANGUAGES } from '@akshar/script';
+import { INK, LANGUAGES } from 'akshar-script';
 import { browser, drawnBy, openPage, shelf } from './bench';
 import { root } from './lib';
 

@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import type { LaunchOptions } from 'playwright';
-import { Font } from '@akshar/script/shape';
+import { Font } from 'akshar-script/shape';
 import noto from './generated/noto.json' with { type: 'json' };
 
 /** The name of a font for style sheets: "Noto Sans Tamil" for NotoSansTamil-Bold.ttf. */

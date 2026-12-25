@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { inPage } from '@akshar/capture';
-import { graphemes, LANGUAGES, syllables } from '@akshar/script';
+import { graphemes, LANGUAGES, syllables } from 'akshar-script';
 import { browser, drawnBy, engine, openPage, shelf } from './bench';
 import { root } from './lib';
 

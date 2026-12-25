@@ -1,4 +1,4 @@
-import { checkFormats, type FormatProblem } from '@akshar/script';
+import { checkFormats, type FormatProblem } from 'akshar-script';
 import { params, type Checker, type Problem } from './types';
 
 const SEVERITY: Record<FormatProblem, Problem['severity']> = {

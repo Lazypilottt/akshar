@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
 import type { FontFace } from '@akshar/capture/schema';
-import { LANGUAGES } from '@akshar/script';
+import { LANGUAGES } from 'akshar-script';
 import { familiesOf, matchFaces } from '../src/typeset';
 import { fixtures } from './fixture';
 

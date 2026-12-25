@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { readFont } from '@akshar/script/read-font';
-import { textWidth } from '@akshar/script/shape';
+import { readFont } from 'akshar-script/read-font';
+import { textWidth } from 'akshar-script/shape';
 
 const fonts = await Promise.all(
   ['NotoSans-Regular.ttf', 'NotoSansTamil-Regular.ttf'].map(async (file) =>

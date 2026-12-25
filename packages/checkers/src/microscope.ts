@@ -9,8 +9,8 @@ import {
   type Finding,
   type Shaping,
 } from '@akshar/capture/schema';
-import { isLetterScript, scriptOf, syllabicCategoryOf, syllables } from '@akshar/script';
-import type { Font } from '@akshar/script/shape';
+import { isLetterScript, scriptOf, syllabicCategoryOf, syllables } from 'akshar-script';
+import type { Font } from 'akshar-script/shape';
 import type { Typeset, UsedFont } from './typeset';
 
 const ROLES: Record<string, CharacterRole> = {

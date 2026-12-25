@@ -270,7 +270,7 @@ has looked at the design, and no fluent reader at the translations.
 
 ## 9. Syllables
 
-**Built.** `@akshar/script` splits text into grapheme clusters, as in Unicode 18, and into the
+**Built.** `akshar-script` splits text into grapheme clusters, as in Unicode 18, and into the
 syllables that must stay whole in each of the ten scripts. [docs/segmentation.md](docs/segmentation.md)
 lists the rules and where they come from.
 
@@ -504,7 +504,7 @@ computer with 4 cores (Intel Xeon, 2.1 GHz) and no graphics card, window 1440 ×
 - The microscope shows how a font builds one syllable, step by step: the characters, the split of
   vowel signs, the new order, each rule of the font, and the shapes in their final place. Shapes
   glide to their new place and keep their identity when they join.
-- The steps come from HarfBuzz's own trace of its work (`font.trace()` in `@akshar/script`). Which
+- The steps come from HarfBuzz's own trace of its work (`font.trace()` in `akshar-script`). Which
   old shape became which new one is worked out from its messages.
 - It opens from a finding, on the syllable that has the problem. Every other syllable of the text
   can be chosen. Play, a slider, a list of steps and the arrow keys move through the steps.

@@ -1,27 +1,71 @@
 {
-  "name": "@akshar/cli",
+  "name": "akshar-cli",
   "version": "0.2.0",
-  "description": "The akshar command",
+  "description": "Finds layout and script bugs of web apps in Indian languages",
+  "keywords": [
+    "indic",
+    "i18n",
+    "l10n",
+    "localization",
+    "visual-testing",
+    "hindi",
+    "tamil",
+    "bengali",
+    "urdu",
+    "playwright"
+  ],
   "license": "Apache-2.0",
-  "type": "module",
-  "exports": {
-    ".": "./src/cli.ts"
+  "homepage": "https://github.com/Lazypilottt/akshar#readme",
+  "bugs": "https://github.com/Lazypilottt/akshar/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lazypilottt/akshar.git",
+    "directory": "packages/cli"
   },
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "akshar": "./src/bin.ts"
+  },
+  "files": [
+    "dist",
+    "viewer"
+  ],
   "scripts": {
+    "build": "tsdown",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@akshar/capture": "workspace:*",
-    "@akshar/checkers": "workspace:*",
-    "@akshar/fixer": "workspace:*",
-    "@akshar/pseudo": "workspace:*",
-    "@akshar/script": "workspace:*",
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@babel/parser": "^8.1.9",
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
+    "@vue/compiler-dom": "^3.5.48",
+    "akshar-script": "workspace:*",
     "commander": "^15.1.0",
+    "playwright": "1.63.0",
     "sharp": "^0.35.6",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
-  "bin": {
-    "akshar": "./src/bin.ts"
+  "devDependencies": {
+    "@akshar/capture": "workspace:*",
+    "@akshar/checkers": "workspace:*",
+    "@akshar/fixer": "workspace:*",
+    "@akshar/pseudo": "workspace:*",
+    "@akshar/viewer": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": "./dist/index.js"
+    },
+    "bin": {
+      "akshar": "./dist/bin.js"
+    }
   }
 }

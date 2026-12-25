@@ -1,6 +1,6 @@
 import type { CapturedText, Rect } from '@akshar/capture/schema';
-import { graphemes, isLetterScript, scriptOf, syllables } from '@akshar/script';
-import { brokenVowels, looseMarks } from '@akshar/script/shape';
+import { graphemes, isLetterScript, scriptOf, syllables } from 'akshar-script';
+import { brokenVowels, looseMarks } from 'akshar-script/shape';
 import { params, type Checker, type Problem } from './types';
 import type { Typeset } from './typeset';
 

@@ -23,7 +23,7 @@
     "@akshar/capture": "workspace:*",
     "@akshar/checkers": "workspace:*",
     "@akshar/fixer": "workspace:*",
-    "@akshar/script": "workspace:*",
+    "akshar-script": "workspace:*",
     "@tanstack/react-router": "^1.172.1",
     "cmdk": "^1.1.1",
     "lucide-react": "^1.96.0",

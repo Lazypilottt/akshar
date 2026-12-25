@@ -5,9 +5,9 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Capture, CapturedText, Engine, FontFace, Run, Screen } from '@akshar/capture/schema';
-import { graphemes, isLetterScript, isPictographic, scriptOf } from '@akshar/script';
-import { isInvisible, pieces, type Font, type Glyph, type Piece } from '@akshar/script/shape';
-import { readFont } from '@akshar/script/read-font';
+import { graphemes, isLetterScript, isPictographic, scriptOf } from 'akshar-script';
+import { isInvisible, pieces, type Font, type Glyph, type Piece } from 'akshar-script/shape';
+import { readFont } from 'akshar-script/read-font';
 
 /** A font as the browser found it: a file from the page or one of the system. */
 export interface UsedFont {

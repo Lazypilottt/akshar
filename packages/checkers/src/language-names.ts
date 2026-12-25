@@ -1,5 +1,5 @@
 import type { CapturedText } from '@akshar/capture/schema';
-import { LANGUAGES } from '@akshar/script';
+import { LANGUAGES } from 'akshar-script';
 
 /** The same name with a region, with Arabic vowel signs, or with marks for the direction. */
 const plain = (name: string) =>

@@ -1,8 +1,8 @@
 ---
 /** How a font builds one syllable, drawn from the steps that HarfBuzz reports. */
 import { readFile } from 'node:fs/promises';
-import { getLanguage } from '@akshar/script';
-import { readFont } from '@akshar/script/read-font';
+import { getLanguage } from 'akshar-script';
+import { readFont } from 'akshar-script/read-font';
 import { createTranslate } from '@akshar/viewer/translate';
 import { describeStep } from '@akshar/viewer/words';
 import Say from './Say.astro';

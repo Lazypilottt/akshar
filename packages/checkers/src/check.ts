@@ -17,7 +17,7 @@ import {
   type Run,
   type Screen,
 } from '@akshar/capture/schema';
-import { getLanguage } from '@akshar/script';
+import { getLanguage } from 'akshar-script';
 import { clipping } from './clipping';
 import { codeFile } from './code';
 import { CodeOnScreen, concatenated } from './concatenated';

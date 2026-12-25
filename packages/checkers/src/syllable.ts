@@ -1,6 +1,6 @@
 import type { CapturedText, Rect } from '@akshar/capture/schema';
-import { scriptOf, syllables, type Segment } from '@akshar/script';
-import { looseMarks } from '@akshar/script/shape';
+import { scriptOf, syllables, type Segment } from 'akshar-script';
+import { looseMarks } from 'akshar-script/shape';
 import { bottom, params, right, shortSelector, type Checker, type Problem } from './types';
 import { DOTS } from './wording';
 

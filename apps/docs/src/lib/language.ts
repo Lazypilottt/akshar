@@ -1,4 +1,4 @@
-import { getLanguage, words } from '@akshar/script';
+import { getLanguage, words } from 'akshar-script';
 
 /** The language that stands for a script, when a text does not say its own. */
 const USUAL: Record<string, string> = {

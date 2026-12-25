@@ -3,8 +3,8 @@ import { chromium, firefox, webkit } from 'playwright';
 import { describe, expect, test } from 'vitest';
 import { join } from 'node:path';
 import { FONT_PROFILES, notoFonts } from '@akshar/capture';
-import { getLanguage } from '@akshar/script';
-import { Font, textWidth } from '@akshar/script/shape';
+import { getLanguage } from 'akshar-script';
+import { Font, textWidth } from 'akshar-script/shape';
 import type { Engine } from '@akshar/capture/schema';
 import { brief, fixtures } from './fixture';
 

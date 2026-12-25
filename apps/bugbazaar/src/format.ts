@@ -1,4 +1,4 @@
-import { DIGITS, getLanguage, LOCALES } from '@akshar/script';
+import { DIGITS, getLanguage, LOCALES } from 'akshar-script';
 
 /*
  * Numbers, money and dates come from the pinned CLDR data, not from Intl. Chromium's Intl has no

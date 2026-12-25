@@ -1,4 +1,4 @@
-import { LANGUAGES, scriptOf } from '@akshar/script';
+import { LANGUAGES, scriptOf } from 'akshar-script';
 import { params, type Checker, type Problem } from './types';
 import { familiesOf, isGeneric, type TextPiece } from './typeset';
 
