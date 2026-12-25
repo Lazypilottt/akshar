@@ -1,0 +1,26 @@
+# Tamil
+#
+# One case per line: the text with ÷ between its syllables ; what is tricky about it.
+# <ZWJ> and <ZWNJ> stand for the invisible joiner and non-joiner.
+#
+# The pulli silences a letter and does not join it to the next. UAX #29 has no rule for
+# conjuncts in this script, so the two exceptions are Akshar's own.
+த÷மி÷ழ் ; pulli at the end of a word
+வ÷ண÷க்÷க÷ம் ; pulli between two letters
+ப÷ள்÷ளி ; the same with another letter
+ப÷க்ஷ÷ம் ; க்ஷ is one conjunct
+ல÷க்ஷ்÷மி ; க்ஷ with a pulli of its own
+க்ஷே÷த்÷தி÷ர÷ம் ; a vowel sign drawn before க்ஷ
+ஸ்ரீ ; shri, the usual spelling
+ஶ்ரீ ; shri, with the letter sha
+ஸ்÷ர÷வ÷ந்÷தி ; the same letters without the vowel ii do not join
+க்<ZWNJ>÷ஷ ; a non-joiner keeps க்ஷ apart
+ஸ்<ZWNJ>÷ரீ ; a non-joiner keeps shri apart
+ரா÷ஜ÷ஸ்÷தா÷ன் ; sa and ta stay apart
+கொ÷டு ; a vowel sign on both sides, as one character
+கொ÷டு ; the same, stored as two characters
+கௌ÷ர÷வ÷ம் ; the vowel sign au
+கோ÷யி÷ல் ; the vowel sign oo
+அ÷ஃ÷து ; aytham is a letter of its own
+நூ÷று ; vowel signs that change the shape of the letter
+௧÷௨ ; digits

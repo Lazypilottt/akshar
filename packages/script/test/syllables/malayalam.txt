@@ -1,0 +1,22 @@
+# Malayalam
+#
+# One case per line: the text with ÷ between its syllables ; what is tricky about it.
+# <ZWJ> and <ZWNJ> stand for the invisible joiner and non-joiner.
+മ÷ല÷യാ÷ളം ; anusvara at the end
+ന÷ന്ദി ; a conjunct
+അ÷ക്ഷ÷രം ; ksha
+സ്ത്രീ ; three letters, with ra drawn first
+ക്ര÷മം ; ra drawn before the letter
+രാ÷ഷ്ട്രം ; three letters
+കൊ÷ച്ചി ; a vowel sign on both sides, then a doubled letter
+അ÷വ÷ൻ ; chillu at the end of a word
+വി÷ദ്യാ÷ർ÷ത്ഥി ; chillu inside a word
+സ÷ര്<ZWJ>÷ക്കാ÷ര്<ZWJ> ; chillu as it was written before Unicode 5.1
+എ÷ന്റെ ; na and rra, the usual spelling
+എ÷ൻ്റെ ; the same word with a chillu and a virama
+അ÷തു് ; vowel sign and virama for the half u
+ക÷ൎത്താ÷വ് ; dot reph stands on top of the next letter
+ദുഃ÷ഖം ; visarga
+സോ÷ഫ്റ്റ്<ZWNJ>÷വെ÷യ÷ർ ; a non-joiner shows the virama
+ക്<ZWNJ>÷ഷ ; the same between two letters
+൧÷൨ ; digits

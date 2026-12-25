@@ -1,0 +1,23 @@
+# Gujarati
+#
+# One case per line: the text with ÷ between its syllables ; what is tricky about it.
+# <ZWJ> and <ZWNJ> stand for the invisible joiner and non-joiner.
+ગુ÷જ÷રા÷તી ; vowel signs below and after
+સ્વા÷ગ÷ત ; a half letter
+ક÷ર્મ ; reph
+ક્ષ÷ણ ; a conjunct with a shape of its own
+જ્ઞા÷ન ; the same, with a vowel sign
+રા÷ષ્ટ્ર ; three letters
+સ્ત્રી ; three letters with a vowel sign
+પ્ર÷ક્રિ÷યા ; a vowel sign drawn before a conjunct
+શ્રી÷મ÷તી ; shri
+વિ÷દ્વા÷ન ; dva
+કૃ÷પા÷ળુ ; the vowel sign for vocalic r
+અં÷ગ્રે÷જી ; anusvara on a vowel letter
+ઑ÷ફિ÷સ ; a vowel letter for English words
+દુઃ÷ખ ; visarga
+ભા÷ઈ ; a vowel letter at the end
+ફ઼િ÷લ્મ ; nukta
+ક્<ZWJ>ષ ; a joiner asks for the half letter
+ક્<ZWNJ>÷ષ ; a non-joiner ends the syllable
+૧÷૨ ; digits

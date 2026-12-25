@@ -1,0 +1,28 @@
+# Devanagari: Hindi and Marathi
+#
+# One case per line: the text with ÷ between its syllables ; what is tricky about it.
+# <ZWJ> and <ZWNJ> stand for the invisible joiner and non-joiner.
+न÷म÷स्ते ; a half letter joins the next one
+क÷र्म ; reph: ra and virama are drawn above the next letter
+का÷र्त्स्न्य ; five consonants in one syllable
+क्ष÷त्रि÷य ; conjuncts with a shape of their own
+पा÷ठ्य÷क्र÷म ; two conjuncts next to each other
+रा÷ष्ट्रि÷य ; a vowel sign drawn before a conjunct of three letters
+रु÷प÷या ; ra with its special form of the vowel u
+फ़ि÷ल्म ; nukta
+ज़्या÷दा ; nukta before the virama
+हिं÷दी ; anusvara after a vowel sign
+चाँ÷द ; candrabindu
+दुः÷ख ; visarga
+ज÷ग÷त् ; virama at the end of a word
+ऑ÷फ़ि÷स ; a vowel letter for English words
+अॅ÷प ; a vowel sign on a vowel letter, as in Marathi
+दु÷स÷ऱ्या ; Marathi eyelash ra, written with its own letter
+दु÷स÷र्<ZWJ>या ; the same, written with a joiner
+क्<ZWJ>ष ; a joiner asks for the half letter, which is still one syllable
+क्<ZWNJ>÷ष ; a non-joiner shows the virama and ends the syllable
+भा÷इ÷यों ; a vowel letter in the middle of a word
+शि÷वो÷ऽ÷ह÷म् ; avagraha
+अ÷ग्नि÷मी॑÷ळे ; a Vedic accent
+हिं÷दी÷। ; the danda is not part of the syllable
+२÷० ; digits

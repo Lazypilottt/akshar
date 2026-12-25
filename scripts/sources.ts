@@ -83,6 +83,7 @@ export const SOURCES: Source[] = [
   ucd('PropertyValueAliases.txt'),
   ucd('DerivedCoreProperties.txt'),
   ucd('emoji/emoji-data.txt'),
+  ucd('extracted/DerivedJoiningType.txt'),
   // The rules of UAX #29 in machine-readable form, and word lists segmented by the consortium.
   ucd(
     'Segmenter-18.0.0.txt',

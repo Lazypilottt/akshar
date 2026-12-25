@@ -1,0 +1,25 @@
+# Bengali script: Bengali and Assamese
+#
+# One case per line: the text with ÷ between its syllables ; what is tricky about it.
+# <ZWJ> and <ZWNJ> stand for the invisible joiner and non-joiner.
+ব্য÷ক্তি ; ya-phala
+ব্যাং÷ক ; ya-phala, vowel sign and anusvara
+অ্যা÷প ; ya-phala on a vowel letter, for English words
+র<ZWJ>্যা÷ম ; a joiner before the virama keeps ra whole and gives ya-phala, not reph
+ক÷র্ম ; reph
+স্বা÷স্থ্য ; ba-phala, then three letters in one syllable
+রা÷ষ্ট্র ; three letters
+ল÷ক্ষ্মী ; ma-phala on ক্ষ
+উ÷জ্জ্ব÷ল ; a doubled letter with ba-phala
+কো÷থা ; a vowel sign on both sides
+চাঁ÷দ ; candrabindu
+দুঃ÷খ ; visarga
+হ÷ঠা÷ৎ ; khanda ta at the end of a word
+উ÷ৎ÷স÷ব ; khanda ta inside a word
+উ÷ত্<ZWJ>÷স÷ব ; khanda ta as it was written before Unicode 4.1
+প÷ড়া ; ra with a dot, as letter and nukta
+স÷ফ্<ZWNJ>÷ট÷ও÷য়্যা÷র ; a non-joiner shows the hasanta; nukta before ya-phala
+কা÷ৰ্য ; Assamese: reph from the Assamese ra
+অ÷স÷মী÷য়া ; Assamese: nukta before a vowel sign
+আ÷ন্ত÷র্জা÷তি÷ক ; conjunct, then reph
+১÷২ ; digits

@@ -3,5 +3,6 @@ export { CLDR_VERSION, DIGITS, LOCALES, type LocaleFormats } from './generated/c
 export { INK } from './generated/ink';
 export { UNICODE_VERSION } from './generated/unicode';
 export { LANGUAGES, getLanguage, type Language, type ScriptCode } from './languages';
+export { graphemes, syllables, type Segment } from './segment';
 export { scriptOf, scriptsOf } from './unicode';
 export { words, type Word } from './words';

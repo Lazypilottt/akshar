@@ -268,6 +268,44 @@ continues from there.
 **Not checked.** CI has never run, because there is no repository on GitHub yet. Nobody but me
 has looked at the design, and no fluent reader at the translations.
 
+## 9. Syllables
+
+**Built.** `@akshar/script` splits text into grapheme clusters, as in Unicode 18, and into the
+syllables that must stay whole in each of the ten scripts. [docs/segmentation.md](docs/segmentation.md)
+lists the rules and where they come from.
+
+**Try it.** `pnpm exec vitest run packages/script`. The cases are in
+`packages/script/test/syllables`, one file per script.
+
+**Tested.**
+
+- All lines of the test file of Unicode, and the consortium's word lists for six scripts.
+- 189 tricky cases, between 16 and 24 for each script.
+- 36,000 different words from the translations of MediaWiki, drawn with HarfBuzz once as a whole and once
+  syllable by syllable. The shapes agree. How this was done is in the document.
+- The splitter in Chromium, Firefox and WebKit. For most scripts it gives the same result. For
+  Kannada it differs in 56 % of the words and for Punjabi in 4 %, because browsers part
+  conjuncts there. In Urdu they do not know joined letters.
+
+**What went wrong.** The comparison with HarfBuzz found two mistakes that my own cases had
+missed: a stretched Urdu word was parted, and a joiner in Kannada was treated as in Hindi.
+
+**Limits.** No fluent reader has confirmed the cases. Whether a letter such as the Tamil
+aytham should stay with its neighbour is a question for them.
+
+| Script     | Languages         | Confirmed by a reader |
+| ---------- | ----------------- | --------------------- |
+| Devanagari | Hindi, Marathi    | not yet               |
+| Bengali    | Bengali, Assamese | not yet               |
+| Gurmukhi   | Punjabi           | not yet               |
+| Gujarati   | Gujarati          | not yet               |
+| Odia       | Odia              | not yet               |
+| Tamil      | Tamil             | not yet               |
+| Telugu     | Telugu            | not yet               |
+| Kannada    | Kannada           | not yet               |
+| Malayalam  | Malayalam         | not yet               |
+| Arabic     | Urdu              | not yet               |
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
@@ -276,7 +314,8 @@ has looked at the design, and no fluent reader at the translations.
    the sample report as described in part 7. Say what you would change.
 3. Ask one fluent reader per language to check `apps/bugbazaar/src/messages/<language>.json`
    and the picture of that language's planted bugs. Then set the status in `reviews.json`.
-   Name a reader only if they agree.
+   Name a reader only if they agree. Ask the same readers to read the file of their script in
+   `packages/script/test/syllables`, and note it in the table in part 9.
 
 ## Blocked
 

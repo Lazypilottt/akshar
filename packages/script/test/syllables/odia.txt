@@ -1,0 +1,21 @@
+# Odia
+#
+# One case per line: the text with ÷ between its syllables ; what is tricky about it.
+# <ZWJ> and <ZWNJ> stand for the invisible joiner and non-joiner.
+ଓ÷ଡ଼ି÷ଆ ; ra with a dot, as letter and nukta
+ଶ୍ରୀ ; shri
+ସ୍ୱା÷ଗ÷ତ ; the letter wa below
+ସ୍ବା÷ଗ÷ତ ; the same word, spelled with ba below
+କା÷ର୍ଯ୍ୟ ; reph and ya below
+ଅ÷କ୍ଷ÷ର ; ksha
+ରା÷ଷ୍ଟ୍ର ; three letters
+ସ÷ନ୍ଧ୍ୟା ; three letters with a vowel sign
+କୋ÷ଣା÷ର୍କ ; a vowel sign on both sides, then reph
+କୌ÷ଶ÷ଳ ; a vowel sign on both sides
+ବୃ÷କ୍ଷ ; the vowel sign for vocalic r
+ଦୁଃ÷ଖ ; visarga
+ପା÷ଇଁ ; candrabindu on a vowel letter
+ମୂ÷ଲ୍ୟ ; ya below
+ଜ÷ଗ÷ତ୍ ; virama at the end of a word
+ସ÷ଫ୍<ZWNJ>÷ଟ÷ୱେ÷ୟା÷ର ; a non-joiner shows the virama
+୧÷୨ ; digits

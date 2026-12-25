@@ -54,6 +54,8 @@ const scripts = parse('Scripts.txt').map(([start, end, name]): Range => {
 });
 
 const hangul = new Set(['LV', 'LVT']);
+/** Only the Arabic script needs these, so the other joining scripts are left out. */
+const isArabic = ([start]: Range) => start < 0x700 || (start >= 0x750 && start < 0x900);
 const tables = {
   // Hangul LV and LVT syllables are computed, which saves about 800 ranges.
   graphemeBreak: parse('GraphemeBreakProperty.txt').filter((range) => !hangul.has(range[2])),
@@ -61,6 +63,7 @@ const tables = {
   pictographic: parse('emoji-data.txt', 1, 'Extended_Pictographic'),
   syllabicCategory: parse('IndicSyllabicCategory.txt'),
   positionalCategory: parse('IndicPositionalCategory.txt'),
+  joiningType: parse('DerivedJoiningType.txt').filter(isArabic),
   script: scripts,
   scriptExtensions: parse('ScriptExtensions.txt'),
 };

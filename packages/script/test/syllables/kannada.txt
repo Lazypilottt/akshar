@@ -1,0 +1,26 @@
+# Kannada
+#
+# One case per line: the text with ÷ between its syllables ; what is tricky about it.
+# <ZWJ> and <ZWNJ> stand for the invisible joiner and non-joiner.
+#
+# UAX #29 has no rule for conjuncts in this script, so these are Akshar's own.
+ಕ÷ನ್ನ÷ಡ ; na below the letter
+ಕ÷ರ್ನಾ÷ಟ÷ಕ ; reph is drawn after the letter
+ಸೂ÷ರ್ಯ ; reph after ya
+ಸ್ವಾ÷ಗ÷ತ ; va below the letter
+ಸ್ತ್ರೀ ; three letters
+ರಾ÷ಷ್ಟ್ರ ; three letters
+ಲ÷ಕ್ಷ್ಮಿ ; ksha with ma below
+ಕೃ÷ಷ್ಣ ; the vowel sign for vocalic r
+ಸ÷ಕ್ಕ÷ರೆ ; a doubled letter
+ಕೋ÷ಟಿ ; a vowel sign in three parts
+ಅಂ÷ಗ÷ಡಿ ; anusvara on a vowel letter
+ದುಃ÷ಖ ; visarga
+ಫ಼ೋ÷ನ್ ; nukta
+ಮಾ÷ರ್ಚ್ ; reph with a virama at the end
+ಸಾ÷ಫ್ಟ್<ZWNJ>÷ವೇ÷ರ್ ; a non-joiner shows the virama
+ಡೌ÷ನ್<ZWJ>÷ಲೋ÷ಡ್ ; a joiner after the virama does the same in this script
+ಸ÷ರ್ವ÷ರ್<ZWJ>ಗ÷ಳು ; but after ra it puts the next letter below
+ರ<ZWJ>್ಯಾಂ÷ಕ್ ; a joiner after ra keeps it whole
+ಅಂ÷ತ÷ೱಕ÷ರ÷ಣ ; jihvamuliya stands on top of the next letter
+೧÷೨ ; digits

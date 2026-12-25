@@ -1,0 +1,23 @@
+# Gurmukhi: Punjabi
+#
+# One case per line: the text with ÷ between its syllables ; what is tricky about it.
+# <ZWJ> and <ZWNJ> stand for the invisible joiner and non-joiner.
+#
+# UAX #29 has no rule for conjuncts in this script, so these are Akshar's own.
+ਪੰ÷ਜਾ÷ਬੀ ; tippi
+ਪੱ÷ਕਾ ; addak doubles the next letter but belongs to the one before it
+ਇੱ÷ਕ ; addak on a vowel letter
+ਪ੍ਰੇ÷ਮ ; ra below the letter
+ਸ੍ਵੈ ; va below the letter
+ਪ÷ੜ੍ਹੋ ; ha below the letter
+ਅੰ÷ਮ੍ਰਿ÷ਤ ; ra below, with a vowel sign drawn before
+ਜ਼ਿੰ÷ਦ÷ਗੀ ; nukta, vowel sign and tippi
+ਸ਼÷ਹਿ÷ਰ ; nukta
+ਉਂ÷ਗ÷ਲ ; bindi on a vowel letter
+ਨੂੰ ; vowel sign and tippi
+ਗਿ÷ਆ ; a vowel letter in the middle of a word
+ਕੰ÷ਪਿ÷ਊ÷ਟ÷ਰ ; a vowel letter after a vowel sign
+ਯੂ÷ਨੀ÷ਵ÷ਰ÷ਸਿ÷ਟੀ ; no conjunct, as most words are written
+ਕ੍<ZWNJ>÷ਖ ; a non-joiner shows the virama and ends the syllable
+ੴ ; one character for Ik Onkar
+੧÷੨ ; digits

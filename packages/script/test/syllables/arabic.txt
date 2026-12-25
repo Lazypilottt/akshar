@@ -1,0 +1,23 @@
+# Arabic script: Urdu
+#
+# One case per line: the text with ÷ between its syllables ; what is tricky about it.
+# <ZWJ> and <ZWNJ> stand for the invisible joiner and non-joiner.
+#
+# Urdu has no akshars. The unit is a run of joined letters, which must not be parted.
+ا÷ر÷د÷و ; none of these letters joins the next one
+پا÷کستا÷ن ; alef ends a run
+ہند÷و÷ستا÷ن ; dal and waw end a run
+نستعلیق ; a whole word in one run
+سلا÷م ; lam and alef form one shape
+آ÷پ ; alef with madda
+مجھے ; two-eyed he and the large ye
+بھا÷ئی ; hamza on ye joins on both sides
+گا÷ؤ÷ں ; hamza on waw
+کتا÷بِ ; a vowel mark stays with its letter
+محمّد ; a mark inside a run does not part it
+ر÷حمٰن ; the small alef above is a mark
+مـنـتـقـل ; the tatweel stretches a run and does not part it
+کم<ZWNJ>÷تر ; a non-joiner ends a run
+ہ<ZWJ> ; a joiner stays with its letter
+ﺁ÷ﭖ ; letter shapes copied from a PDF do not join
+۱÷۲ ; digits

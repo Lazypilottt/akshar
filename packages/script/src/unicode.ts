@@ -40,6 +40,7 @@ export const conjunctBreakOf = lookup(tables.conjunctBreak);
 export const isPictographic = lookup(tables.pictographic);
 export const syllabicCategoryOf = lookup(tables.syllabicCategory);
 export const positionalCategoryOf = lookup(tables.positionalCategory);
+export const joiningTypeOf = lookup(tables.joiningType);
 const script = lookup(tables.script);
 const extensions = lookup(tables.scriptExtensions);
 

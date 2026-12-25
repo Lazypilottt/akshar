@@ -1,0 +1,21 @@
+# Telugu
+#
+# One case per line: the text with ÷ between its syllables ; what is tricky about it.
+# <ZWJ> and <ZWNJ> stand for the invisible joiner and non-joiner.
+తె÷లు÷గు ; vowel signs above and after
+స్వా÷గ÷తం ; va below the letter
+కృ÷ష్ణ ; na below the letter
+శ్రీ ; ra to the left of the letter
+స్త్రీ ; three letters
+రా÷ష్ట్రం ; three letters and anusvara
+ల÷క్ష్మి ; ksha with ma below
+క÷ర్మ ; ra stays whole and ma goes below
+సూ÷ర్యు÷డు ; ra with ya below and a vowel sign
+వి÷ద్యా÷ర్థి ; two conjuncts
+ఆం÷ధ్ర ; anusvara on a vowel letter
+దుః÷ఖం ; visarga
+పై÷కి ; a vowel sign in two parts
+మా÷ర్చ్ ; two letters and a virama at the end
+సా÷ఫ్ట్<ZWNJ>÷వే÷ర్ ; a non-joiner shows the virama
+క్<ZWJ>ష ; a joiner does not part the syllable
+౧÷౨ ; digits
