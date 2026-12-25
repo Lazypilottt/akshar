@@ -4,13 +4,36 @@ Akshar finds layout and script bugs in web apps that speak Indian languages. It 
 screen of an app in up to 12 languages and 10 scripts, checks what the browser really drew,
 and shows the problems in a static web report.
 
-[![The wall: every screen of a demo shop in 13 languages, with coloured marks on the ones that have a problem](docs/screenshots/v0.2/wall-1440-light.webp)](docs/screenshots/v0.2)
+[![The report of a demo shop: the wall of all screens and languages, one screen with a heading that is cut off in Telugu, the CSS that fixes it, how the font builds a syllable, and the table of findings](docs/demo/akshar.gif)](docs/demo/akshar.mp4)
 
-Akshar works, but it is not on npm yet. [PROGRESS.md](PROGRESS.md) says what is done and what is not.
+This is the report of the demo shop in this repository, in real time. A script moves the mouse.
+Click it for the [video](docs/demo/akshar.mp4), which is sharper. There are also
+[pictures](docs/screenshots/v1.0) of each view on a phone and a desktop, light and dark.
+
+## What it finds
+
+The pictures and sentences are from the reports of the demo shop.
+
+| Kind of bug                                                            | Example                                                                                                                                                  | What the report says                                                                                     |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Text that is too wide: cut off, shortened with “…”, or outside its box | <img src="apps/docs/src/examples/pictures/overflow-hi-broken.webp" width="280" alt="A Hindi button whose last letters are cut off">                      | The Hindi text is 100 px wide, but only 76 px are visible.                                               |
+| Letters, marks or lines that are cut off at the top or bottom          | <img src="apps/docs/src/examples/pictures/clipping-te-broken.webp" width="280" alt="A Telugu heading without the lower parts of its letters">            | Letters and marks in Telugu reach 6.8 px past the visible area.                                          |
+| Letters that do not join, or that show a dotted circle                 | <img src="apps/docs/src/examples/pictures/shaping-hi-broken.webp" width="280" alt="A Hindi sentence with a dotted circle in it">                         | The sign “ि” stands where no letter can take it.                                                         |
+| Characters that the app's font does not have                           | <img src="apps/docs/src/examples/pictures/missing-glyphs-kn-broken.webp" width="280" alt="A row of empty boxes in place of a Kannada heading">           | No font on this device has the Kannada letters of this text.                                             |
+| Text that is shortened in the middle of a syllable                     | <img src="apps/docs/src/examples/pictures/cut-syllable-hi-broken.webp" width="280" alt="A Hindi product name that ends in half a letter and three dots"> | Only “ब्” is left of “ब्रो”, which belongs together.                                                       |
+| Lines that break in the middle of a syllable                           | <img src="apps/docs/src/examples/pictures/broken-syllable-hi-broken.webp" width="280" alt="A Hindi label with a line break inside a syllable">           | A line break parts “त्पा” into “त्” and “पा”.                                                              |
+| Text that is not translated, or that mixes scripts                     | <img src="apps/docs/src/examples/pictures/untranslated-as-broken.webp" width="280" alt="An English label on an Assamese screen">                         | The Assamese screen shows the same text as the English one.                                              |
+| Numbers, dates and amounts that are written in the wrong way           | <img src="apps/docs/src/examples/pictures/format-gu-broken.webp" width="280" alt="An amount with Gujarati and Latin digits">                             | The Gujarati number ૧,૫૦,540 has digits of two scripts.                                                  |
+| Sentences that are glued together from parts                           | <img src="apps/docs/src/examples/pictures/concatenated-hi-broken.webp" width="280" alt="A Hindi sentence with its parts in the wrong order">             | The code joins “You save” + {money} + “on this order”.                                                   |
+| Places without room for longer translations, found with stress text    | <img src="apps/docs/src/examples/pictures/length-risk-ta-broken.webp" width="280" alt="A button that is too narrow for Tamil stress text">               | A usual Tamil translation needs about 156 px, and one in ten more than 229 px. There is room for 164 px. |
+
+Each finding also names the element and says how to fix it. Languages: Hindi, Marathi, Bengali, Assamese,
+Punjabi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam and Urdu.
 
 ## Quick start
 
-You need Node.js 22.18 or newer and pnpm 10. Akshar was only tested on Linux.
+Akshar is not on npm yet, so it runs from this repository. You need Node.js 22.18 or newer and pnpm 10.
+It was only tested on Linux.
 
 ```bash
 git clone https://github.com/Lazypilottt/akshar.git && cd akshar
@@ -165,8 +188,7 @@ is in 90 days. The list stands in `akshar.baseline.json` next to the config, to 
 code. `akshar baseline list` prints it, and `akshar baseline prune` takes out what is gone.
 
 There is also a [GitHub Action](action/README.md) that does this on pull requests and writes a
-comment. It was tried on the demo shop with a stand-in for GitHub, and never on GitHub itself. Others
-can use it only when Akshar is on npm.
+comment. Others can use it only when Akshar is on npm, and nobody has tried it in another repository yet.
 
 ## Before there are translations
 
@@ -178,24 +200,6 @@ opens the English app and replaces its texts with stress text in every language 
 for example `[ङ्रीर्छृ छ्कृर्खृ लिङ्टीँ ठ्ठीट्गीँ]` for “Your cart is empty”. Stress text means nothing. It is as wide as nine
 of ten real translations are, and full of tall letters. It shows which boxes are too narrow or
 too low, and which fonts do not have the letters. The report goes to `.akshar/pseudo/report`.
-
-## What it finds
-
-| Kind of bug                                                            | Works |
-| ---------------------------------------------------------------------- | ----- |
-| Text that is too wide: cut off, shortened with "…", or outside its box | yes   |
-| Letters, marks or lines that are cut off at the top or bottom          | yes   |
-| Text that is not translated, or that mixes scripts                     | yes   |
-| Numbers, dates and amounts that are written in the wrong way           | yes   |
-| Letters that do not join or that show a dotted circle                  | yes   |
-| Characters that the app's font does not have                           | yes   |
-| Text that is shortened in the middle of a syllable                     | yes   |
-| Lines that break in the middle of a syllable                           | yes   |
-| Sentences that are glued together from parts                           | yes   |
-| Places without room for longer translations (in a run with `--pseudo`) | yes   |
-
-Languages: Hindi, Marathi, Bengali, Assamese, Punjabi, Gujarati, Odia, Tamil, Telugu, Kannada,
-Malayalam and Urdu.
 
 ## How it works
 
@@ -228,10 +232,19 @@ English, and the button beside the search changes the language.
 
 ## Accuracy
 
-The demo shop has 108 planted bugs of nine kinds that show in translations. Akshar finds all 108
-with no false alarm. The tenth kind shows only with stress text. The
-same project planted these bugs and wrote the checkers, so expect worse results in other apps.
-[docs/accuracy.md](docs/accuracy.md) has the numbers and explains them.
+The demo shop has 120 bugs that are there on purpose, ten for each language. 108 of them show in the
+translations, and the others only with stress text.
+
+| Run                                          | Planted bugs | Found | False alarms |
+| -------------------------------------------- | -----------: | ----: | -----------: |
+| Chromium                                     |          108 |   108 |            0 |
+| Firefox                                      |          108 |   108 |            0 |
+| WebKit                                       |          108 |   108 |            0 |
+| Stress text in Chromium                      |           50 |    50 |            0 |
+| The shop without bugs, also with stress text |            0 |     0 |            0 |
+
+The same project planted these bugs and wrote the checkers, so expect worse results in other apps.
+[docs/accuracy.md](docs/accuracy.md) has the numbers for each kind of bug and explains them.
 
 ## Limits
 

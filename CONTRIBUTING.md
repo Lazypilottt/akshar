@@ -63,6 +63,9 @@ These take a few minutes. The tests of the browsers' own code need all three bro
 When a picture changes on purpose, run the same command with `--update-snapshots=changed`, and look at each new
 picture before you commit it.
 
+The recording in the README is made by `scripts/record.ts`, and the pictures in `docs/screenshots` by
+`scripts/screenshots.ts` and `scripts/shoot.ts`. The top of each file says how to run it.
+
 ## A change to a checker
 
 Every checker has a list of planted bugs that it has to find, and a copy of the shop without bugs where it must

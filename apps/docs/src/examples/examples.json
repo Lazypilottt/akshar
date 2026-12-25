@@ -159,7 +159,7 @@
         "text": "అన్ని ఉత్పత్తులు",
         "language": "te",
         "place": "[data-i18n=\"search.title\"]",
-        "minimum": 1.6,
+        "minimum": 1.7,
         "fontSize": 26,
         "lineHeight": 24,
         "cut": 6.8,
@@ -169,7 +169,7 @@
     },
     "title": "Heading “అన్ని ఉత్పత్తులు” is cut off at the bottom",
     "cause": "Letters and marks in Telugu reach 6.8 px past the visible area. The line height is only 24 px at a font size of 26 px.",
-    "fix": "Use a line height of at least 1.6 on [data-i18n=\"search.title\"].",
+    "fix": "Use a line height of at least 1.7 on [data-i18n=\"search.title\"].",
     "screen": "search--te--phone-small--chromium--contrast",
     "width": 360,
     "height": 112,
@@ -179,13 +179,13 @@
       "rules": [
         {
           "selector": "[data-i18n=\"search.title\"]:lang(te)",
-          "declarations": [{ "property": "line-height", "value": "1.6" }]
+          "declarations": [{ "property": "line-height", "value": "1.7" }]
         }
       ],
       "reasons": [
         {
           "id": "css.line-height",
-          "params": { "language": "te", "minimum": 1.6, "only": "te" }
+          "params": { "language": "te", "minimum": 1.7, "only": "te" }
         }
       ]
     }

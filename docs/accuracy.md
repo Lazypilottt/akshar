@@ -113,15 +113,15 @@ another app can give a worse result.
 ## Suggested fixes
 
 `akshar run` suggests CSS for 41 of the 110 findings of the shop. A script adds all 41 at once,
-captures the 624 screens again and checks them. With stress text it does the same for 46 findings on
-156 screens:
+captures the 624 screens again and checks them. With stress text it does the same for 51 of 52 findings,
+on as many screens:
 
 | Kind of bug    | Translations: suggested | Gone | Stress text: suggested | Gone |
 | -------------- | ----------------------: | ---: | ---------------------: | ---: |
 | overflow       |                      12 |   12 |                        |      |
 | clipping       |                      12 |   12 |                     12 |   12 |
 | shaping        |                       5 |    5 |                      5 |    5 |
-| missing-glyphs |                      12 |   12 |                      5 |    5 |
+| missing-glyphs |                      12 |   12 |                     10 |   10 |
 | length-risk    |                         |      |                     24 |   24 |
 
 No new finding came up. The shop has simple mistakes, and nobody has judged how the fixed pages look.

@@ -14,7 +14,8 @@ import { root } from './lib';
 const SHOP = join(root, 'apps/bugbazaar');
 const RUNS = join(SHOP, '.akshar/site');
 const OUT = join(root, 'apps/docs/src/examples');
-/** The width of the smallest phone, which every picture shows in full. */
+/** The smallest phone and its width, which every picture shows in full. */
+const PHONE = 'phone-small';
 const WIDTH = 360;
 const MARGIN = 28;
 const MIN_HEIGHT = 112;
@@ -37,7 +38,7 @@ const json = <T>(...path: string[]) => JSON.parse(readFileSync(join(...path), 'u
 
 function capture(build: string, folder: string, ...flags: string[]) {
   const args = ['-s', 'akshar', 'run', '-c', join(SHOP, 'akshar.config.ts'), '--fresh', ...flags];
-  execFileSync('pnpm', [...args, '--viewports', 'phone-small', '--out', join(RUNS, folder)], {
+  execFileSync('pnpm', [...args, '--out', join(RUNS, folder)], {
     cwd: root,
     env: { ...process.env, SHOP_BUILD: build },
     stdio: ['ignore', 'ignore', 'inherit'],
@@ -69,7 +70,9 @@ for (const [kind, shown] of Object.entries(SHOWN)) {
       (one) => one.class === kind && one.language === language && one.key === key,
     );
     if (!finding) throw new Error(`The run has no finding of the kind ${kind} for ${item}.`);
-    const { screen, area } = finding.occurrences[0]!;
+    const { screen, area } = finding.occurrences.find((place) =>
+      place.screen.includes(`--${PHONE}--`),
+    )!;
     // The same place in the shop without bugs, where other things on the page may have moved.
     const right = json<Capture>(fixed, 'captures', `${screen}.json`).texts.find(
       (text) => text.key === key && text.selector === finding.selector,
