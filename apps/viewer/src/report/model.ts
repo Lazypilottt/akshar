@@ -1,0 +1,148 @@
+import { SEVERITIES, type FailureClass, type Severity } from '@akshar/capture/kinds';
+import type { Finding, Findings, Rect, Run, Screen } from '@akshar/capture/schema';
+
+export type { Finding, Rect, Run, Screen };
+export type Occurrence = Finding['occurrences'][number];
+
+/** Everything the viewer knows after loading, before it opens a single screen. */
+export interface Report {
+  run: Omit<Run, 'screens'>;
+  screens: Screen[];
+  screen: Map<string, Screen>;
+  findings: Finding[];
+}
+
+export function createReport({ screens, ...run }: Run, { findings }: Findings): Report {
+  return { run, screens, screen: new Map(screens.map((item) => [item.id, item])), findings };
+}
+
+/** What the reader wants to see. An empty list means "all". */
+export interface Filters {
+  severity: Severity[];
+  kind: FailureClass[];
+  language: string[];
+  route: string[];
+  viewport: string[];
+  engine: string[];
+  fonts: string[];
+  text: string;
+}
+export type ListFilter = Exclude<keyof Filters, 'text'>;
+
+const has = <T>(wanted: readonly T[], value: T) => wanted.length === 0 || wanted.includes(value);
+
+const matchesScreen = (filters: Filters, screen: Screen) =>
+  has(filters.viewport, screen.viewport) &&
+  has(filters.engine, screen.engine as string) &&
+  has(filters.fonts, screen.fonts);
+
+const includes = (text: string | undefined, part: string) =>
+  text !== undefined && text.toLocaleLowerCase().includes(part);
+
+/** The findings that match, each with only the places that match. Worst first, as in the file. */
+export function filterFindings(report: Report, filters: Filters): Finding[] {
+  const part = filters.text.trim().toLocaleLowerCase();
+  const rank = (severity: Severity) => SEVERITIES.indexOf(severity);
+  const found: Finding[] = [];
+  for (const finding of report.findings) {
+    if (!has(filters.kind, finding.class)) continue;
+    if (!has(filters.language, finding.language) || !has(filters.route, finding.route)) continue;
+    const occurrences = finding.occurrences.filter((item) =>
+      matchesScreen(filters, report.screen.get(item.screen)!),
+    );
+    const worst = occurrences[0];
+    if (!worst || !has(filters.severity, worst.severity)) continue;
+    const { text, sourceText, key, selector, title } = finding;
+    if (part && ![text, sourceText, key, selector, title].some((item) => includes(item, part)))
+      continue;
+    const { severity, message } = worst;
+    found.push(
+      occurrences.length === finding.occurrences.length
+        ? finding
+        : { ...finding, occurrences, severity, message },
+    );
+  }
+  return found.sort((a, b) => rank(a.severity) - rank(b.severity));
+}
+
+export type Counts = Record<Severity, number>;
+export const countSeverities = (findings: readonly Finding[]): Counts => {
+  const counts: Counts = { critical: 0, serious: 0, minor: 0 };
+  for (const { severity } of findings) counts[severity]++;
+  return counts;
+};
+
+/** One screen in one language on the wall. */
+export interface Cell {
+  route: string;
+  language: string;
+  /** The picture to show. Missing when this combination was never captured. */
+  screen: Screen | undefined;
+  findings: Finding[];
+  severity: Severity | undefined;
+  /** False when filters are active and this cell has nothing for them. */
+  matches: boolean;
+}
+
+export interface WallRow {
+  route: Run['routes'][number];
+  cells: Cell[];
+  counts: Counts;
+}
+
+export const cellKey = (route: string, language: string) => `${route}/${language}`;
+
+/** Rows of screens and columns of languages. The source language stands first, to compare with. */
+export function buildWall(
+  report: Report,
+  filters: Filters,
+  findings: readonly Finding[],
+  { worstFirst, withText }: { worstFirst: boolean; withText?: ReadonlySet<string> | undefined },
+): { languages: string[]; rows: WallRow[] } {
+  const { run } = report;
+  const languages = [
+    run.sourceLanguage,
+    ...run.languages.filter((language) => has(filters.language, language)),
+  ];
+  const pictures = new Map<string, Screen>();
+  for (const screen of report.screens) {
+    const name = cellKey(screen.route, screen.language);
+    if (!pictures.has(name) && matchesScreen(filters, screen)) pictures.set(name, screen);
+  }
+  const forFindings = filters.severity.length > 0 || filters.kind.length > 0;
+  const searching = forFindings || withText !== undefined;
+  const byCell = Map.groupBy(findings, ({ route, language }) => cellKey(route, language));
+  const rows = run.routes
+    .filter((route) => has(filters.route, route.id))
+    .map((route): WallRow => {
+      const cells = languages.map((language): Cell => {
+        const here = byCell.get(cellKey(route.id, language)) ?? [];
+        const screen = pictures.get(cellKey(route.id, language));
+        return {
+          ...{ route: route.id, language, screen, findings: here },
+          severity: here[0]?.severity,
+          matches:
+            here.length > 0 ||
+            !searching ||
+            // The kind and the severity ask for findings, a text for any place that shows it.
+            (!forFindings && withText?.has(cellKey(route.id, language)) === true),
+        };
+      });
+      return { route, cells, counts: countSeverities(cells.flatMap((cell) => cell.findings)) };
+    })
+    .filter((row) => row.cells.some((cell) => cell.matches));
+  if (worstFirst) {
+    rows.sort((a, b) => {
+      const difference = SEVERITIES.map((name) => b.counts[name] - a.counts[name]);
+      return difference.find((value) => value !== 0) ?? 0;
+    });
+  }
+  return { languages, rows };
+}
+
+/** The variants of one screen and language: viewport, engine and fonts. */
+export const variantsOf = (report: Report, route: string, language: string) =>
+  report.screens.filter((item) => item.route === route && item.language === language);
+
+export const variantName = ({ viewport, engine, fonts }: Screen) =>
+  [viewport, engine, fonts].join('--');

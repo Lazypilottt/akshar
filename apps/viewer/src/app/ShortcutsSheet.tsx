@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useT } from '../i18n';
-import { Dialog, Kbd } from '../ui';
+import { Kbd } from '../ui';
+import { Dialog } from '../ui/Dialog';
 import { setSingleKeys, SHORTCUTS, singleKeysEnabled } from './shortcuts';
 import styles from './ShortcutsSheet.module.css';
 

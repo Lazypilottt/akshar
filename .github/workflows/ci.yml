@@ -40,12 +40,18 @@ jobs:
           browsers: chromium
       - run: pnpm build:fonts
       - if: matrix.part == 'stories'
-        run: pnpm build:stories && pnpm test:stories
+        run: |
+          pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build
+          pnpm sample-report
+          pnpm build:stories
+          pnpm test:stories
       - if: matrix.part == 'viewer'
         run: |
-          pnpm --filter @akshar/viewer build
+          pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build
+          pnpm sample-report
           pnpm size
           pnpm test:viewer
+          pnpm test:speed
           pnpm lighthouse
       - if: matrix.part == 'bugbazaar'
         run: |

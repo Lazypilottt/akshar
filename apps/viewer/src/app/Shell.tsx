@@ -1,10 +1,13 @@
 import { Link, Outlet, useNavigate } from '@tanstack/react-router';
 import { CircleHelp, Grid3x3, List, Moon, Search, Sun } from 'lucide-react';
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useT } from '../i18n';
-import { CommandPalette, IconButton, type CommandItem } from '../ui';
+import { useReportSource } from '../report/context';
+import type { Search as SearchState } from '../report/filters';
+import { IconButton } from '../ui';
+import type { CommandItem } from '../ui/CommandPalette';
+import { CommandPalette, loadRest, ShortcutsSheet } from './lazy';
 import { Logo } from './Logo';
-import { ShortcutsSheet } from './ShortcutsSheet';
 import { keysFor, useShortcuts } from './shortcuts';
 import { useTheme } from './theme';
 import styles from './Shell.module.css';
@@ -14,13 +17,25 @@ const VIEWS = [
   { id: 'findings', to: '/findings', label: 'nav.findings', icon: <List /> },
 ] as const;
 
+/** Filters stay when the reader changes the view; what belongs to one screen does not. */
+const keepFilters = (search: SearchState): SearchState => {
+  const { variant: _, finding: __, show: ___, ...rest } = search;
+  return rest;
+};
+
 export function Shell() {
   const t = useT();
   const navigate = useNavigate();
   const [theme, toggleTheme] = useTheme();
-  const [palette, setPalette] = useState(false);
-  const [help, setHelp] = useState(false);
-  const go = (to: (typeof VIEWS)[number]['to']) => void navigate({ to });
+  // Undefined until the first use, so that their code is not needed before.
+  const [palette, setPalette] = useState<boolean>();
+  const [help, setHelp] = useState<boolean>();
+  const go = (to: (typeof VIEWS)[number]['to']) => void navigate({ to, search: keepFilters });
+  const { state } = useReportSource();
+  const { status } = state;
+  useEffect(() => {
+    if (status !== 'loading') loadRest();
+  }, [status]);
   const themeLabel = t(theme === 'dark' ? 'theme.toLight' : 'theme.toDark');
 
   useShortcuts({
@@ -70,7 +85,7 @@ export function Shell() {
         {t('skip.main')}
       </a>
       <header className={styles.bar}>
-        <Link to="/" className={styles.brand} activeProps={{}}>
+        <Link to="/" search={keepFilters} className={styles.brand} activeProps={{}}>
           <Logo className={styles.mark!} />
           <span className={styles.word}>Akshar</span>
         </Link>
@@ -79,6 +94,7 @@ export function Shell() {
             <Link
               key={view.id}
               to={view.to}
+              search={keepFilters}
               className={styles.link}
               activeOptions={{ exact: view.to === '/', includeSearch: false }}
             >
@@ -87,6 +103,7 @@ export function Shell() {
           ))}
         </nav>
         <div className={styles.actions}>
+          {state.status === 'ready' && <span className={styles.app}>{state.report.run.name}</span>}
           <IconButton
             label={t('palette.open')}
             shortcut={keysFor('palette')}
@@ -107,8 +124,12 @@ export function Shell() {
         </div>
       </header>
       <Outlet />
-      <CommandPalette open={palette} onOpenChange={setPalette} items={commands} />
-      <ShortcutsSheet open={help} onOpenChange={setHelp} />
+      <Suspense>
+        {palette !== undefined && (
+          <CommandPalette open={palette} onOpenChange={setPalette} items={commands} />
+        )}
+        {help !== undefined && <ShortcutsSheet open={help} onOpenChange={setHelp} />}
+      </Suspense>
     </div>
   );
 }

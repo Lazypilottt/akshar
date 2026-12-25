@@ -1,0 +1,8 @@
+.zoom {
+  display: flex;
+  gap: var(--space-half);
+}
+
+.empty {
+  padding: 0 var(--space-4);
+}

@@ -4,12 +4,10 @@
  * in ../schema are generated from them (pnpm gen), and the TypeScript types below as well.
  */
 import { z } from 'zod';
+import { FAILURE_CLASSES, SCHEMA_VERSION, SEVERITIES } from './kinds';
 
-/**
- * Raise the first number when older readers would misread a file, the second for additions.
- * Readers refuse a first number that they do not know.
- */
-export const SCHEMA_VERSION = '1.0';
+export { FAILURE_CLASSES, SCHEMA_VERSION, SEVERITIES };
+
 const version = z
   .string()
   .regex(/^1\.\d+$/, 'This file was made by a different version of Akshar.');
@@ -166,23 +164,8 @@ export const capture = z.object({
   texts: z.array(text),
 });
 
-/** The ten kinds of bugs, in the order of the numbers used in lists of planted bugs. */
-export const FAILURE_CLASSES = [
-  'overflow',
-  'clipping',
-  'shaping',
-  'missing-glyphs',
-  'cut-syllable',
-  'broken-syllable',
-  'untranslated',
-  'format',
-  'concatenated',
-  'length-risk',
-] as const;
 export const failureClass = z.enum(FAILURE_CLASSES);
 
-/** Worst first. */
-export const SEVERITIES = ['critical', 'serious', 'minor'] as const;
 export const severity = z.enum(SEVERITIES);
 
 /** A sentence from the message catalogue, so that a report can be read in any language. */
@@ -226,8 +209,7 @@ export const findings = z.object({
   findings: z.array(finding),
 });
 
-export type FailureClass = z.infer<typeof failureClass>;
-export type Severity = z.infer<typeof severity>;
+export type { FailureClass, Severity } from './kinds';
 export type Message = z.infer<typeof message>;
 export type Finding = z.infer<typeof finding>;
 export type Findings = z.infer<typeof findings>;

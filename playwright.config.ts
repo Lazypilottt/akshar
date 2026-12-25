@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-const PORTS = { stories: 4801, viewer: 4802, bugbazaar: 4803 };
+const PORTS = { stories: 4801, viewer: 4802, bugbazaar: 4803, report: 4804 };
 const serve = (folder: string, port: number, flags = '') => ({
   command: `tsx scripts/serve.ts ${folder} ${port} ${flags}`,
   port,
@@ -15,7 +15,10 @@ export default defineConfig({
   timeout: 15_000,
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'line',
   snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.005, animations: 'disabled' } },
+  expect: {
+    // Strict, because one changed word is only a few hundred pixels.
+    toHaveScreenshot: { maxDiffPixels: 100, animations: 'disabled' },
+  },
   use: {
     browserName: 'chromium',
     viewport: { width: 1000, height: 600 },
@@ -32,8 +35,14 @@ export default defineConfig({
     {
       name: 'viewer',
       testDir: 'apps/viewer/e2e',
-      testIgnore: 'stories.spec.ts',
+      testIgnore: ['stories.spec.ts', 'speed.spec.ts'],
       use: { baseURL: `http://127.0.0.1:${PORTS.viewer}`, viewport: { width: 1280, height: 800 } },
+    },
+    {
+      name: 'speed',
+      testDir: 'apps/viewer/e2e',
+      testMatch: 'speed.spec.ts',
+      use: { viewport: { width: 1440, height: 900 } },
     },
     {
       name: 'bugbazaar',
@@ -44,6 +53,7 @@ export default defineConfig({
   webServer: [
     serve('apps/viewer/storybook-static', PORTS.stories),
     serve('apps/viewer/dist', PORTS.viewer),
+    serve('apps/viewer/.akshar/report', PORTS.report),
     serve('apps/bugbazaar/dist', PORTS.bugbazaar, '--spa'),
   ],
 });

@@ -51,7 +51,9 @@ export function SplitPane({
         }}
       />
       {/* eslint-enable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}
-      <div className={styles.pane}>{end}</div>
+      <div className={styles.pane} data-pane>
+        {end}
+      </div>
     </div>
   );
 }

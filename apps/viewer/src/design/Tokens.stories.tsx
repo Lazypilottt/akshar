@@ -23,8 +23,8 @@ export const Colours: StoryObj = {
       {swatch('bg-inverse', 'text-inverse')}
       {swatch('accent', 'on-accent')}
       {swatch('accent-soft', 'accent')}
-      {['critical', 'major', 'minor', 'good'].map((n) => swatch(n, 'on-severity'))}
-      {['critical', 'major', 'minor', 'good'].map((n) => swatch(`${n}-soft`, n))}
+      {['critical', 'serious', 'minor', 'good'].map((n) => swatch(n, 'on-severity'))}
+      {['critical', 'serious', 'minor', 'good'].map((n) => swatch(`${n}-soft`, n))}
     </div>
   ),
 };

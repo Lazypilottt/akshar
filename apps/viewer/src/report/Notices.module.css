@@ -1,0 +1,18 @@
+.warning,
+.good {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.warning {
+  color: var(--serious);
+  background: var(--serious-soft);
+}
+
+.good {
+  color: var(--good);
+  background: var(--good-soft);
+}

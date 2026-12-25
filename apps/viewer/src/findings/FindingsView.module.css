@@ -1,0 +1,88 @@
+.scroller {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  text-align: start;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: var(--bg);
+  box-shadow: 0 var(--hairline) 0 var(--line);
+}
+
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--hairline) solid var(--line);
+  vertical-align: top;
+}
+
+.table tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+.finding {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  max-width: calc(1.5 * var(--measure));
+}
+
+.title {
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-indic);
+  color: var(--text);
+}
+
+.title:hover {
+  color: var(--accent);
+}
+
+.cause {
+  color: var(--text-muted);
+}
+
+.where {
+  min-width: var(--thumb-4);
+  color: var(--text-muted);
+}
+
+.meta {
+  display: none;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.more {
+  padding: var(--space-6) var(--space-4);
+}
+
+.empty {
+  padding: 0 var(--space-4);
+}
+
+@media (width < 60rem) {
+  .table thead {
+    display: none;
+  }
+
+  .table td:not(:first-child) {
+    display: none;
+  }
+
+  .meta {
+    display: block;
+  }
+}

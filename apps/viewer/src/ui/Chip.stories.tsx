@@ -23,8 +23,8 @@ export const WithCount: Story = {
       <Chip selected={false} count={12} icon={<SeverityMark tone="critical" />}>
         Critical
       </Chip>
-      <Chip selected count={7} icon={<SeverityMark tone="major" />}>
-        Major
+      <Chip selected count={7} icon={<SeverityMark tone="serious" />}>
+        Serious
       </Chip>
       <Chip selected={false} count={0} disabled>
         Broken shaping

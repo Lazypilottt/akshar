@@ -50,7 +50,7 @@ body {
 
 :where(a) {
   color: var(--accent);
-  text-underline-offset: 0.2em;
+  text-underline-offset: var(--underline);
 }
 
 code {

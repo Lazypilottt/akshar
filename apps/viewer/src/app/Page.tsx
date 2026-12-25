@@ -1,8 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { cx } from '../ui';
 import styles from './Page.module.css';
 
-let firstPage = true;
+/** The address of the last page, to tell a navigation from a page that finished loading. */
+let lastPath: string | undefined;
+/** True while a page that had the focus is replaced, for example a skeleton by its view. */
+let focusLost = false;
 
 /**
  * The frame of every view. After a navigation it moves focus to the heading, so keyboard and
@@ -21,13 +24,23 @@ export function Page({
   children: ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const element = heading.current;
+    return () => {
+      if (document.activeElement === element) focusLost = true;
+    };
+  }, []);
   useEffect(() => {
     document.title = `${title} · Akshar`;
-    if (firstPage) firstPage = false;
-    else heading.current?.focus({ preventScroll: true });
+    const [path] = location.hash.split('?');
+    if (focusLost || (lastPath !== undefined && lastPath !== path)) {
+      heading.current?.focus({ preventScroll: true });
+    }
+    focusLost = false;
+    lastPath = path;
   }, [title]);
   return (
-    <main id="main" className={cx(styles.page, fill && styles.fill)}>
+    <main id="main" data-fill={fill || undefined} className={cx(styles.page, fill && styles.fill)}>
       <h1 ref={heading} tabIndex={-1} className={hideTitle ? 'visually-hidden' : styles.title}>
         {title}
       </h1>

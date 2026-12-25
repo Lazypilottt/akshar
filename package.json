@@ -20,11 +20,13 @@
     "changeset": "changeset",
     "build:fonts": "tsx scripts/build-fonts.ts",
     "build": "pnpm build:fonts && pnpm -r build",
+    "sample-report": "pnpm akshar run --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar --languages hi,ta,te,ur --routes /,/product,/cart,/checkout,/profile --viewports phone-small,desktop",
     "build:stories": "pnpm --filter @akshar/viewer build-storybook",
     "size": "size-limit",
-    "lighthouse": "tsx scripts/lighthouse.ts apps/viewer/dist",
+    "lighthouse": "tsx scripts/lighthouse.ts apps/viewer/.akshar/report",
     "test:stories": "playwright test --project stories",
     "test:viewer": "playwright test --project viewer",
+    "test:speed": "playwright test --project speed --workers 1",
     "test:bugbazaar": "playwright test --project bugbazaar"
   },
   "devDependencies": {

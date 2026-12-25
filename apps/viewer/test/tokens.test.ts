@@ -34,7 +34,7 @@ const TEXT_PAIRS: [text: string, background: string][] = [
   ['text-inverse', 'bg-inverse'],
   ['on-accent', 'accent'],
   ['on-accent', 'accent-hover'],
-  ...['critical', 'major', 'minor', 'good'].flatMap((tone): [string, string][] => [
+  ...['critical', 'serious', 'minor', 'good'].flatMap((tone): [string, string][] => [
     [tone, `${tone}-soft`],
     [tone, 'bg-raised'],
     ['on-severity', tone],

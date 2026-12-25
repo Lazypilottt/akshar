@@ -17,7 +17,7 @@ const NAMES: Record<string, string> = {
 export function Kbd({ keys, inverse = false }: { keys: string; inverse?: boolean }) {
   return (
     <kbd className={cx(styles.keys, inverse && styles.inverse)}>
-      {keys.split(/[+ ]/).map((key, index) => (
+      {keys.split(/(?<=.)[+ ](?=.)/).map((key, index) => (
         <span key={index} className={styles.key}>
           {key === 'mod' ? (isMac() ? '⌘' : 'Ctrl') : (NAMES[key] ?? key.toUpperCase())}
         </span>

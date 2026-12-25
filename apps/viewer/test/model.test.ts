@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { filtersFrom } from '../src/report/filters';
+import { buildWall, filterFindings } from '../src/report/model';
+import { finding, report, screen } from './report';
+
+const small = screen('cart', 'ta');
+const large = screen('cart', 'ta', 'large');
+const wide = finding('wide', [{ screen: small, severity: 'critical' }, { screen: large }], {
+  class: 'overflow',
+});
+const english = finding('english', [{ screen: screen('home', 'hi') }], { key: 'home.title' });
+const all = report([wide, english]);
+const ids = (search: Parameters<typeof filtersFrom>[0]) =>
+  filterFindings(all, filtersFrom(search)).map((item) => item.id);
+
+describe('filterFindings', () => {
+  it('combines filters, and takes several values of one filter as "or"', () => {
+    expect(ids({})).toEqual(['wide', 'english']);
+    expect(ids({ language: 'hi,ta' })).toEqual(['wide', 'english']);
+    expect(ids({ language: 'hi', kind: 'overflow' })).toEqual([]);
+    expect(ids({ route: 'home' })).toEqual(['english']);
+    expect(ids({ engine: 'webkit' })).toEqual([]);
+  });
+
+  it('searches texts, keys and selectors in any case', () => {
+    expect(ids({ text: ' HOME.t ' })).toEqual(['english']);
+    expect(ids({ text: '.wide' })).toEqual(['wide']);
+  });
+
+  it('gives a finding the severity it has on the chosen viewport', () => {
+    const [found] = filterFindings(all, filtersFrom({ viewport: 'large' }));
+    expect(found).toMatchObject({ id: 'wide', severity: 'serious' });
+    expect(found?.occurrences).toHaveLength(1);
+    expect(ids({ viewport: 'large', severity: 'critical' })).toEqual([]);
+    expect(wide.occurrences).toHaveLength(2); // The report itself stays as it is.
+  });
+});
+
+describe('buildWall', () => {
+  const wall = (search: Parameters<typeof filtersFrom>[0], options = {}) => {
+    const filters = filtersFrom(search);
+    const found = filterFindings(all, filters);
+    return buildWall(all, filters, found, { worstFirst: true, ...options });
+  };
+  const rows = (built: ReturnType<typeof wall>) => built.rows.map((row) => row.route.id);
+
+  it('puts the source language first and the worst screens on top', () => {
+    expect(wall({}).languages).toEqual(['en', 'hi', 'ta']);
+    expect(rows(wall({}))).toEqual(['cart', 'home']);
+    expect(rows(wall({}, { worstFirst: false }))).toEqual(['home', 'cart']);
+    expect(wall({ language: 'ta' }).languages).toEqual(['en', 'ta']);
+  });
+
+  it('shows the picture of the chosen viewport', () => {
+    expect(wall({}).rows[0]?.cells[2]?.screen?.id).toBe(small.id);
+    expect(wall({ viewport: 'large' }).rows[0]?.cells[2]?.screen?.id).toBe(large.id);
+  });
+
+  it('leaves out rows without a match, and marks the cells that have none', () => {
+    const { rows: found } = wall({ severity: 'critical' });
+    expect(found.map((row) => row.route.id)).toEqual(['cart']);
+    expect(found[0]?.cells.map((cell) => cell.matches)).toEqual([false, false, true]);
+  });
+
+  it('keeps screens that show the text even when nothing is wrong there', () => {
+    const { rows: found } = wall({ text: 'english' }, { withText: new Set(['cart/hi']) });
+    expect(found.map((row) => row.route.id)).toEqual(['home', 'cart']);
+    expect(found[1]?.cells.map((cell) => cell.matches)).toEqual([false, true, false]);
+  });
+});

@@ -7,6 +7,18 @@ export const SHORTCUTS = [
   { id: 'help', keys: '?', label: 'shortcuts.title', group: 'shortcuts.general' },
   { id: 'wall', keys: 'g w', label: 'nav.wall', group: 'shortcuts.views' },
   { id: 'findings', keys: 'g f', label: 'nav.findings', group: 'shortcuts.views' },
+  { id: 'search', keys: '/', label: 'filter.search', group: 'shortcuts.wall' },
+  { id: 'zoomIn', keys: '+', label: 'wall.zoomIn', group: 'shortcuts.wall' },
+  { id: 'zoomOut', keys: '-', label: 'wall.zoomOut', group: 'shortcuts.wall' },
+  { id: 'next', keys: 'j', label: 'inspect.next', group: 'shortcuts.inspect' },
+  { id: 'previous', keys: 'k', label: 'inspect.previous', group: 'shortcuts.inspect' },
+  { id: 'nextLanguage', keys: ']', label: 'inspect.nextLanguage', group: 'shortcuts.inspect' },
+  {
+    id: 'previousLanguage',
+    keys: '[',
+    label: 'inspect.previousLanguage',
+    group: 'shortcuts.inspect',
+  },
 ] as const satisfies readonly { id: string; keys: string; label: MessageKey; group: MessageKey }[];
 
 export type ShortcutId = (typeof SHORTCUTS)[number]['id'];

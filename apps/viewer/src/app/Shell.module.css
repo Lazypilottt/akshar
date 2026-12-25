@@ -4,6 +4,13 @@
   min-height: 100dvh;
 }
 
+/* Views that scroll inside themselves need a fixed height, unless there is hardly any. */
+@media (height >= 30rem) {
+  .shell:has(> [data-fill]) {
+    height: 100dvh;
+  }
+}
+
 .skip {
   position: absolute;
   top: var(--space-2);
@@ -46,11 +53,17 @@
 }
 
 .mark {
-  height: var(--icon-lg);
+  height: var(--logo);
 }
 
 .word {
-  margin-top: var(--space-half);
+  align-self: center;
+}
+
+.app {
+  margin-inline-end: var(--space-2);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
 .nav {
@@ -116,10 +129,5 @@
   .link::before {
     inset-block-start: 0;
     height: var(--headline);
-  }
-
-  .brand {
-    min-height: var(--control-sm);
-    padding-bottom: var(--space-3);
   }
 }

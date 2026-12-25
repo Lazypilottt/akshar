@@ -8,7 +8,7 @@ export const Tones: StoryObj = {
   render: () => (
     <Row>
       <Badge tone="critical">Critical</Badge>
-      <Badge tone="major">Major</Badge>
+      <Badge tone="serious">Serious</Badge>
       <Badge tone="minor">Minor</Badge>
       <Badge tone="good">No findings</Badge>
       <Badge tone="accent">New</Badge>

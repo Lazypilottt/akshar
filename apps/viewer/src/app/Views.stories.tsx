@@ -1,0 +1,96 @@
+import type { Findings, Run } from '@akshar/capture/schema';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
+import { useMemo } from 'react';
+import { ReportProvider, type ReportState } from '../report/context';
+import { createReport } from '../report/model';
+import { ToastProvider } from '../ui';
+import { createAppRouter } from './router';
+
+/** Every view in every state. The pictures come from "pnpm sample-report". */
+export default {
+  title: 'App/Views',
+  parameters: { layout: 'fullscreen' },
+} satisfies Meta;
+
+function View({ at = '/', state }: { at?: string; state: ReportState }) {
+  const router = useMemo(
+    () => createAppRouter(createMemoryHistory({ initialEntries: [at] })),
+    [at],
+  );
+  return (
+    <ToastProvider>
+      <ReportProvider base="sample/" state={state}>
+        <RouterProvider router={router} />
+      </ReportProvider>
+    </ToastProvider>
+  );
+}
+
+const fixed = (state: ReportState, at?: string): StoryObj => ({
+  render: () => <View state={state} {...(at && { at })} />,
+});
+
+/** A view of the sample report, changed first where a state needs it. */
+const sample = (
+  at: string,
+  change: (run: Run, findings: Findings) => [Run, Findings] = (run, findings) => [run, findings],
+): StoryObj => ({
+  loaders: [
+    async () => {
+      const read = async <T,>(file: string) => (await (await fetch(`sample/${file}`)).json()) as T;
+      const [run, findings] = change(
+        await read<Run>('run.json'),
+        await read<Findings>('findings.json'),
+      );
+      return { report: createReport(run, findings) };
+    },
+  ],
+  render: (_, { loaded }) => (
+    <View at={at} state={{ status: 'ready', report: loaded['report'] as never }} />
+  ),
+});
+
+const failSome = (run: Run, findings: Findings): [Run, Findings] => {
+  const failed = (id: string) => id.startsWith('home--ta');
+  const screens = run.screens.map(({ screenshot, capture, ...screen }) =>
+    failed(screen.id)
+      ? {
+          ...screen,
+          status: 'failed' as const,
+          error: 'Timeout: "main h1" did not appear in 30 s.',
+        }
+      : { ...screen, ...(screenshot && { screenshot }), ...(capture && { capture }) },
+  );
+  return [
+    { ...run, screens },
+    {
+      ...findings,
+      findings: findings.findings.filter((f) => `${f.route}--${f.language}` !== 'home--ta'),
+    },
+  ];
+};
+
+export const Loading = fixed({ status: 'loading' });
+export const NoReport = fixed({ status: 'none' });
+export const OtherVersion = fixed({ status: 'version', found: '2.0' });
+export const Broken = fixed({ status: 'broken', detail: 'findings.json is missing.' });
+export const UnknownAddress = fixed({ status: 'none' }, '/nowhere');
+
+export const Wall = sample('/');
+export const WallSmallest = sample('/?zoom=1');
+export const WallFiltered = sample('/?severity=critical&language=ta,ur');
+export const WallNothingMatches = sample('/?language=hi&kind=overflow&severity=critical');
+export const WallWithFailedScreens = sample('/', failSome);
+export const WallWithoutFindings = sample('/', (run, findings) => [
+  run,
+  { ...findings, findings: [] },
+]);
+export const FindingsTable = sample('/findings');
+export const Inspector = sample('/screen/home/ta');
+export const InspectorDesktop = sample(
+  '/screen/home/ur?variant=desktop--chromium--contrast&show=target',
+);
+export const InspectorSource = sample('/screen/cart/en');
+export const InspectorFailedScreen = sample('/screen/home/ta', failSome);
+export const InspectorUnknownScreen = sample('/screen/nowhere/ta');

@@ -199,11 +199,63 @@ apps/bugbazaar/.akshar/run`, after a run.
 **Tested.** Unit tests cover matches, misses, false alarms, side effects and bugs that a run
 cannot show.
 
+## 7. The report
+
+**Built.** `akshar run` and `akshar report` now write a report that opens from any file server.
+
+- **Wall.** Screens are rows and languages are columns, the worst screens first. Each picture
+  hangs from a line in the colour of its worst finding, with a mark, a number and outlines at
+  the exact places. There are five sizes, and at first all languages fit the window if they can.
+- **Inspector.** English and the other language next to each other, outlines on the picture,
+  and for each finding the cause, a fix, close-ups of both languages, the message key and a
+  selector to copy.
+- **Findings.** The same findings as a table, for screen readers and for reading in order.
+- **Filters and search** by severity, kind, language, screen, viewport, browser and system
+  fonts, and over every text that was captured. The address holds all of it, so every view
+  can be sent as a link.
+- **Keyboard.** Arrow keys on the wall, `j` and `k` for the next and previous finding, `[` and
+  `]` for languages, `/` for search. `?` lists them all.
+
+**Try it.** `pnpm sample-report` makes a small report of the shop in 20 seconds. It needs
+`pnpm --filter @akshar/viewer --filter @akshar/bugbazaar build` first. Then
+`npx tsx scripts/serve.ts apps/viewer/.akshar/report 4804` and open `http://127.0.0.1:4804`.
+
+**Pictures.** [docs/screenshots/v0.1](docs/screenshots/v0.1), on a phone and a desktop, in both
+themes.
+
+**Tested.**
+
+- Every view in every state is a story with a picture in both themes: loading, no report,
+  another version, broken, failed screens, no findings, nothing matches.
+- Browser tests open, filter, search, follow links, inspect, copy, zoom and move by keyboard.
+  They check every view with axe and for sideways scrolling at 360, 768, 1280, 1440 and
+  2560 px in both themes.
+- First load: 162 KB of JavaScript compressed, the limit is 200. Lighthouse gives 97 on a slow
+  phone and 100 on a desktop for speed, 100 for accessibility and best practices, on the
+  sample report.
+- On the full report of 624 screens the slowest action takes 56 ms, the limit is 100. Another
+  view opens in less than 100 ms.
+
+**What went wrong.**
+
+- The names of the languages alone made the page load ten complete fonts, 250 KB with four
+  languages. A small font with only those names replaced them.
+- The picture tests allowed 0.5 % of the pixels to differ. A whole heading could change
+  unnoticed, and a few old pictures were out of date. They now allow 100 pixels.
+- A screen that could not be captured said "Akshar found no problem". It now says that it was
+  not checked.
+
+**Limits.** On a computer four times slower than this one, six actions took between 100 and
+240 ms. The wall is made of normal page elements; part 12 replaces it for very large runs.
+Only Chromium was used for these tests. Colours, spacing and wording are my judgement so far.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
    images in `apps/viewer/e2e/__screenshots__`. Later parts build on it.
-2. Ask one fluent reader per language to check `apps/bugbazaar/src/messages/<language>.json`
+2. Look at the report: the pictures in [docs/screenshots/v0.1](docs/screenshots/v0.1), or
+   the sample report as described in part 7. Say what you would change.
+3. Ask one fluent reader per language to check `apps/bugbazaar/src/messages/<language>.json`
    and the picture of that language's planted bugs. Then set the status in `reviews.json`.
    Name a reader only if they agree.
 

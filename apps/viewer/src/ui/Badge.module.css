@@ -22,9 +22,9 @@
   background: var(--critical-soft);
 }
 
-.major {
-  color: var(--major);
-  background: var(--major-soft);
+.serious {
+  color: var(--serious);
+  background: var(--serious-soft);
 }
 
 .minor {
@@ -46,8 +46,8 @@
   color: var(--critical);
 }
 
-.mark-major {
-  color: var(--major);
+.mark-serious {
+  color: var(--serious);
 }
 
 .mark-minor {

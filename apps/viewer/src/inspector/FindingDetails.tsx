@@ -1,0 +1,123 @@
+import { Copy } from 'lucide-react';
+import { useT } from '../i18n';
+import { CloseUp, CloseUpSkeleton } from '../report/CloseUp';
+import type { Finding, Occurrence, Rect, Report, Screen } from '../report/model';
+import { findingText, languageName, variantLabel } from '../report/names';
+import { Badge, IconButton, useToast } from '../ui';
+import styles from './FindingDetails.module.css';
+
+/** Everything about one finding: cause, fix, both languages close up, and where to find it. */
+export function FindingDetails({
+  finding,
+  place,
+  screen,
+  source,
+  report,
+  onVariant,
+}: {
+  finding: Finding;
+  /** Where it happens on this screen, or undefined when it does not. */
+  place: Occurrence | undefined;
+  screen: Screen;
+  /** The same text on the screen in the source language. */
+  source: { screen: Screen; area: Rect } | 'loading' | undefined;
+  report: Report;
+  onVariant: (screen: Screen) => void;
+}) {
+  const t = useT();
+  const toast = useToast();
+  const { cause, fix } = findingText(place?.message ?? finding.message);
+  const others = [...new Set(finding.occurrences.map((item) => item.screen))]
+    .filter((id) => id !== screen.id)
+    .map((id) => report.screen.get(id)!);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(finding.selector);
+      toast(t('inspect.copied'));
+    } catch {
+      toast(t('inspect.notCopied'));
+    }
+  };
+  return (
+    <div className={styles.details}>
+      <div className={styles.labels}>
+        <Badge tone={finding.severity}>{t(`severity.${finding.severity}`)}</Badge>
+        <span>{t(`kind.${finding.class}`)}</span>
+      </div>
+      {!place && <p className={styles.elsewhere}>{t('inspect.here')}</p>}
+      <p>{cause}</p>
+      <div className={styles.fix}>
+        <h3>{t('inspect.fix')}</h3>
+        <p>{fix}</p>
+      </div>
+      {place && (
+        <div className={styles.closeUps}>
+          {source === 'loading' && (
+            <figure data-pending>
+              <CloseUpSkeleton area={place.area} />
+              <figcaption>{languageName(report.run.sourceLanguage)}</figcaption>
+            </figure>
+          )}
+          {source && source !== 'loading' && (
+            <figure>
+              <CloseUp
+                screen={source.screen}
+                area={source.area}
+                label={t('inspect.closeUpText', { text: finding.sourceText ?? '' })}
+              />
+              <figcaption>{languageName(source.screen.language)}</figcaption>
+            </figure>
+          )}
+          <figure>
+            <CloseUp
+              screen={screen}
+              area={place.area}
+              tone={place.severity}
+              label={t('inspect.closeUpText', { text: finding.text })}
+            />
+            <figcaption>{languageName(screen.language)}</figcaption>
+          </figure>
+        </div>
+      )}
+      <dl className={styles.facts}>
+        <dt>{t('inspect.text')}</dt>
+        <dd lang={finding.language}>{finding.text}</dd>
+        {finding.sourceText !== undefined && (
+          <>
+            <dt>
+              {t('inspect.sourceText', { language: languageName(report.run.sourceLanguage) })}
+            </dt>
+            <dd lang={report.run.sourceLanguage}>{finding.sourceText}</dd>
+          </>
+        )}
+        {finding.key !== undefined && (
+          <>
+            <dt>{t('inspect.key')}</dt>
+            <dd>
+              <code>{finding.key}</code>
+            </dd>
+          </>
+        )}
+        <dt>{t('inspect.selector')}</dt>
+        <dd className={styles.selector}>
+          <code>{finding.selector}</code>
+          <IconButton size="sm" label={t('inspect.copy')} onClick={() => void copy()}>
+            <Copy />
+          </IconButton>
+        </dd>
+        {others.length > 0 && (
+          <>
+            <dt>{t('inspect.also')}</dt>
+            <dd className={styles.others}>
+              {others.map((other) => (
+                <button key={other.id} type="button" onClick={() => onVariant(other)}>
+                  {variantLabel(t, report, other)}
+                </button>
+              ))}
+            </dd>
+          </>
+        )}
+      </dl>
+    </div>
+  );
+}

@@ -1,10 +1,11 @@
 export { Badge, SeverityMark, type Severity, type Tone } from './Badge';
 export { Button, IconButton } from './Button';
 export { Chip } from './Chip';
-export { CommandPalette, type CommandItem } from './CommandPalette';
-export { Dialog } from './Dialog';
 export { Kbd } from './Kbd';
 export { Popover } from './Popover';
+export { Preview } from './Preview';
+export { SearchField } from './SearchField';
+export { Segmented, type Segment } from './Segmented';
 export { Skeleton } from './Skeleton';
 export { SplitPane } from './SplitPane';
 export { EmptyState, ErrorState } from './State';

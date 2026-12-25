@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cx } from './cx';
 import styles from './Badge.module.css';
 
-export type Severity = 'critical' | 'major' | 'minor';
+export type Severity = 'critical' | 'serious' | 'minor';
 export type Tone = Severity | 'good' | 'accent' | 'neutral';
 
 /** Severity marks differ in shape as well as colour: triangle, diamond, circle, tick. */
@@ -15,7 +15,7 @@ export function SeverityMark({ tone }: { tone: Severity | 'good' }) {
       className={cx(styles.mark, styles[`mark-${tone}`])}
     >
       {tone === 'critical' && <path d="M8 1.5 15.2 14H.8z" />}
-      {tone === 'major' && <path d="M8 .8 15.2 8 8 15.2.8 8z" />}
+      {tone === 'serious' && <path d="M8 .8 15.2 8 8 15.2.8 8z" />}
       {tone === 'minor' && <circle cx="8" cy="8" r="5.5" />}
       {tone === 'good' && (
         <path

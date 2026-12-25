@@ -4,9 +4,17 @@ import {
   createRoute,
   createRouter,
   Link,
+  type RouterHistory,
 } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 import { useT, type MessageKey } from '../i18n';
-import { EmptyState } from '../ui';
+import { useReportSource } from '../report/context';
+import { parseSearch, stringifySearch, validateSearch } from '../report/filters';
+import { InspectorSkeleton } from '../inspector/InspectorSkeleton';
+import { EmptyState, ErrorState } from '../ui';
+import { WallSkeleton } from '../wall/Wall';
+import { WallView } from '../wall/WallView';
+import { FindingsView, Inspector } from './lazy';
 import { Page } from './Page';
 import { Shell } from './Shell';
 
@@ -21,35 +29,108 @@ function NotFound() {
   );
 }
 
-function NoReport({ title }: { title: MessageKey }) {
+function Loading({ title, skeleton }: { title: MessageKey; skeleton: ReactNode }) {
   const t = useT();
   return (
-    <Page title={t(title)} hideTitle>
-      <EmptyState title={t('state.noReport')} detail="akshar run && akshar report">
-        <p>{t('state.noReportText')}</p>
-      </EmptyState>
+    <Page title={t(title)} hideTitle fill>
+      <p role="status" className="visually-hidden">
+        {t('state.loading')}
+      </p>
+      {skeleton}
     </Page>
   );
 }
 
-const rootRoute = createRootRoute({ component: Shell, notFoundComponent: NotFound });
+/** Shows a view once the report is there, and otherwise says what is the matter. */
+function WithReport({
+  title,
+  skeleton = <WallSkeleton />,
+  children,
+}: {
+  title: MessageKey;
+  skeleton?: ReactNode;
+  children: ReactNode;
+}) {
+  const t = useT();
+  const { state } = useReportSource();
+  switch (state.status) {
+    case 'ready':
+      return children;
+    case 'loading':
+      return <Loading title={title} skeleton={skeleton} />;
+    case 'none':
+      return (
+        <Page title={t(title)} hideTitle>
+          <EmptyState title={t('state.noReport')} detail="akshar run">
+            <p>{t('state.noReportText')}</p>
+          </EmptyState>
+        </Page>
+      );
+    case 'version':
+      return (
+        <Page title={t(title)} hideTitle>
+          <ErrorState
+            title={t('state.version')}
+            detail={t('state.versionDetail', { found: state.found })}
+          >
+            <p>{t('state.versionText')}</p>
+          </ErrorState>
+        </Page>
+      );
+    case 'broken':
+      return (
+        <Page title={t(title)} hideTitle>
+          <ErrorState title={t('state.broken')} detail={state.detail}>
+            <p>{t('state.brokenText')}</p>
+          </ErrorState>
+        </Page>
+      );
+  }
+}
+
+const rootRoute = createRootRoute({
+  component: Shell,
+  notFoundComponent: NotFound,
+  validateSearch,
+});
 const wall = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: () => <NoReport title="nav.wall" />,
+  component: () => (
+    <WithReport title="nav.wall">
+      <WallView />
+    </WithReport>
+  ),
 });
 const findings = createRoute({
   getParentRoute: () => rootRoute,
   path: '/findings',
-  component: () => <NoReport title="nav.findings" />,
+  pendingComponent: () => <Loading title="nav.findings" skeleton={<WallSkeleton />} />,
+  component: () => (
+    <WithReport title="nav.findings">
+      <FindingsView />
+    </WithReport>
+  ),
+});
+const inspector = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/screen/$route/$language',
+  pendingComponent: () => <Loading title="nav.inspector" skeleton={<InspectorSkeleton />} />,
+  component: () => (
+    <WithReport title="nav.inspector" skeleton={<InspectorSkeleton />}>
+      <Inspector />
+    </WithReport>
+  ),
 });
 
 /** The view lives in the URL hash, so deep links work on any static file server. */
-export const createAppRouter = () =>
+export const createAppRouter = (history: RouterHistory = createHashHistory()) =>
   createRouter({
-    routeTree: rootRoute.addChildren([wall, findings]),
-    history: createHashHistory(),
+    routeTree: rootRoute.addChildren([wall, findings, inspector]),
+    history,
     defaultViewTransition: true,
+    parseSearch,
+    stringifySearch,
   });
 
 declare module '@tanstack/react-router' {

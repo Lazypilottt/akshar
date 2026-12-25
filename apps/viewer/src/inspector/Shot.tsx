@@ -1,0 +1,94 @@
+import { useEffect, useRef } from 'react';
+import { useT } from '../i18n';
+import { useReportSource } from '../report/context';
+import type { Finding, Occurrence, Screen } from '../report/model';
+import { findingText, languageName, nativeName } from '../report/names';
+import { cx } from '../ui';
+import styles from './Shot.module.css';
+
+export interface Mark {
+  finding: Finding;
+  /** Position in the list of findings, shown on the picture and in the panel. */
+  number: number;
+  place: Occurrence;
+}
+
+/** A screenshot with one outline per finding, at its exact place. */
+export function Shot({
+  screen,
+  routeName,
+  marks,
+  selected,
+  onSelect,
+  actualSize,
+}: {
+  screen: Screen;
+  routeName: string;
+  marks: Mark[];
+  selected: string | undefined;
+  onSelect: (finding: string) => void;
+  actualSize: boolean;
+}) {
+  const t = useT();
+  const { base } = useReportSource();
+  const figure = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const mark = figure.current?.querySelector('[aria-pressed="true"]');
+    const pane = mark?.closest('[data-pictures]');
+    if (!mark || !pane) return;
+    const area = mark.getBoundingClientRect();
+    const view = pane.getBoundingClientRect();
+    if (area.top >= view.top && area.bottom <= view.bottom) return;
+    // Only the pictures scroll. scrollIntoView would also move the page on small screens.
+    const top = pane.scrollTop + area.top - view.top - view.height / 2 + area.height / 2;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pane.scrollTo({ top, behavior: calm ? 'instant' : 'smooth' });
+  }, [selected, screen.id]);
+  const language = languageName(screen.language);
+  const percent = (value: number, whole: number) => `${(value / whole) * 100}%`;
+  return (
+    <figure
+      ref={figure}
+      data-actual={actualSize || undefined}
+      className={cx(styles.figure, actualSize && styles.actual)}
+    >
+      <figcaption className={styles.caption}>
+        <span lang={screen.language}>{nativeName(screen.language)}</span>
+        {nativeName(screen.language) !== language && (
+          <span className={styles.english}>{language}</span>
+        )}
+      </figcaption>
+      <div
+        className={styles.frame}
+        style={{ width: screen.width, aspectRatio: `${screen.width} / ${screen.height}` }}
+      >
+        <img
+          src={`${base}${screen.screenshot}`}
+          width={screen.width}
+          height={screen.height}
+          alt={t('inspect.picture', { screen: routeName, language })}
+          decoding="async"
+        />
+        {marks.map(({ finding, number, place }, index) => (
+          <button
+            key={`${finding.id} ${index}`}
+            type="button"
+            className={cx(styles.mark, styles[place.severity])}
+            aria-pressed={finding.id === selected}
+            aria-label={`${number}. ${findingText(place.message).title}`}
+            onClick={() => onSelect(finding.id)}
+            style={{
+              left: percent(place.area.x, screen.width),
+              top: percent(place.area.y, screen.height),
+              width: percent(place.area.width, screen.width),
+              height: percent(place.area.height, screen.height),
+            }}
+          >
+            <span className={styles.number}>{number}</span>
+          </button>
+        ))}
+      </div>
+      {screen.cropped && <p className={styles.note}>{t('inspect.cropped')}</p>}
+    </figure>
+  );
+}

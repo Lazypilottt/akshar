@@ -1,0 +1,65 @@
+import { en, renderMessage } from '@akshar/checkers/messages';
+import { getLanguage } from '@akshar/script/languages';
+import type { MessageKey, Translate } from '../i18n';
+import type { ListFilter, Report, Run, Screen } from './model';
+
+/** Names of languages, screens and variants, in the language of the viewer. */
+export const languageName = (code: string): string =>
+  (en.languages as Record<string, string>)[code] ?? code;
+
+export const nativeName = (code: string): string =>
+  code === 'en' ? 'English' : (getLanguage(code)?.nativeName ?? code);
+
+export const routeName = (run: Pick<Run, 'routes'>, id: string): string =>
+  run.routes.find((route) => route.id === id)?.name ?? id;
+
+export const findingText = (message: Parameters<typeof renderMessage>[0]) => renderMessage(message);
+
+const ENGINES: Record<string, string> = {
+  chromium: 'Chromium',
+  firefox: 'Firefox',
+  webkit: 'WebKit',
+};
+export const engineName = (name: string) => ENGINES[name] ?? name;
+
+const FONTS: Record<string, MessageKey> = {
+  noto: 'fonts.noto',
+  contrast: 'fonts.contrast',
+  'low-end-android': 'fonts.low-end-android',
+  system: 'fonts.system',
+};
+export const fontsName = (t: Translate, name: string) => (FONTS[name] ? t(FONTS[name]) : name);
+
+export function viewportName(run: Pick<Run, 'viewports'>, name: string): string {
+  const viewport = run.viewports.find((item) => item.name === name);
+  return viewport ? `${viewport.width}\u00a0×\u00a0${viewport.height}` : name;
+}
+
+/** Only what tells the variants of this run apart. */
+export function variantLabel(t: Translate, { run }: Report, screen: Screen): string {
+  const parts = [viewportName(run, screen.viewport)];
+  if (run.engines.length > 1) parts.push(engineName(screen.engine));
+  if (run.fontProfiles.length > 1 && screen.fonts !== run.fontProfiles[0]) {
+    parts.push(fontsName(t, screen.fonts));
+  }
+  return parts.join(', ');
+}
+
+/** The name of one value of a filter. */
+export function filterValueName(t: Translate, run: Report['run'], name: ListFilter, value: string) {
+  switch (name) {
+    case 'severity':
+    case 'kind':
+      return t(`${name}.${value}` as MessageKey);
+    case 'language':
+      return languageName(value);
+    case 'route':
+      return routeName(run, value);
+    case 'viewport':
+      return viewportName(run, value);
+    case 'engine':
+      return engineName(value);
+    case 'fonts':
+      return fontsName(t, value);
+  }
+}

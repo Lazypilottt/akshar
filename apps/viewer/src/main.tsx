@@ -5,6 +5,7 @@ import { createAppRouter } from './app/router';
 import { installShortcuts } from './app/shortcuts';
 import { applyTheme } from './app/theme';
 import { I18nProvider } from './i18n';
+import { ReportProvider } from './report/context';
 import { ToastProvider, TooltipProvider } from './ui';
 import './design/fonts.css';
 import './design/tokens.css';
@@ -18,7 +19,9 @@ createRoot(document.getElementById('root')!).render(
     <I18nProvider locale="en">
       <TooltipProvider>
         <ToastProvider>
-          <RouterProvider router={createAppRouter()} />
+          <ReportProvider>
+            <RouterProvider router={createAppRouter()} />
+          </ReportProvider>
         </ToastProvider>
       </TooltipProvider>
     </I18nProvider>

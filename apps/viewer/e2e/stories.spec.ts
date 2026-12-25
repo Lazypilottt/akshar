@@ -16,6 +16,13 @@ for (const story of Object.values(index.entries).filter((entry) => entry.type ==
     await page.goto(`/iframe.html?id=${story.id}&viewMode=story`);
     await page.locator('#storybook-root > *, [role=dialog]').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
+    // Pictures below the visible part load later, so only the visible ones count.
+    await expect(page.locator('[data-pending]')).toHaveCount(0);
+    await page.waitForFunction(() =>
+      [...document.images].every(
+        (image) => image.complete || image.getBoundingClientRect().top > innerHeight,
+      ),
+    );
     await expect(page.locator('.sb-show-errordisplay')).toHaveCount(0);
     for (const theme of ['light', 'dark']) {
       await page.evaluate((name) => (document.documentElement.dataset['theme'] = name), theme);

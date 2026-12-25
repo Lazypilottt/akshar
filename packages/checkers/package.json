@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./messages": "./src/messages/index.ts"
+    "./messages": "./src/messages/index.ts",
+    "./pair": "./src/pair.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."
