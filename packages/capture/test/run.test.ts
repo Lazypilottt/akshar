@@ -192,6 +192,16 @@ describe('a run', () => {
     await expect(captureRun(config(other))).rejects.toThrow('is not empty and holds no run');
   });
 
+  test('a start that fails leaves the folder as it was', async () => {
+    await writeFile(join(folder, 'broken-hi.json'), '{ "greeting": ');
+    const broken = (out: string) =>
+      captureRun(config(out, { languages: ['hi'], messages: 'broken-{language}.json' }));
+    await expect(broken('failing')).rejects.toThrow('broken-hi.json');
+    expect((await readRun(join(folder, 'failing/run'))).screens).toHaveLength(2);
+    await expect(broken('never-started')).rejects.toThrow('broken-hi.json');
+    expect(existsSync(join(folder, 'never-started/run'))).toBe(false);
+  });
+
   test('refuses a run from an unknown version with a clear message', async () => {
     const path = join(folder, 'failing/run/run.json');
     const run = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>;

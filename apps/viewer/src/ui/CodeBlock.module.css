@@ -1,0 +1,21 @@
+.block {
+  position: relative;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.code {
+  margin: 0;
+  /* The button stands beside the first line, not on it. */
+  padding: var(--space-3) calc(var(--control-sm) + var(--space-3)) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.copy {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-end: var(--space-1);
+}

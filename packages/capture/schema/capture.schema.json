@@ -203,6 +203,24 @@
               },
               "selector": {
                 "type": "string"
+              },
+              "fixed": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "maxWidth": {
+                    "type": "number"
+                  },
+                  "maxHeight": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "required": [
@@ -223,6 +241,24 @@
               },
               "selector": {
                 "type": "string"
+              },
+              "fixed": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "maxWidth": {
+                    "type": "number"
+                  },
+                  "maxHeight": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "required": [
@@ -287,6 +323,24 @@
               },
               "selector": {
                 "type": "string"
+              },
+              "fixed": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "maxWidth": {
+                    "type": "number"
+                  },
+                  "maxHeight": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "required": [
@@ -351,6 +405,24 @@
               },
               "selector": {
                 "type": "string"
+              },
+              "fixed": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "maxWidth": {
+                    "type": "number"
+                  },
+                  "maxHeight": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "required": [

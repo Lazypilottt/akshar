@@ -69,15 +69,15 @@ export function fixtures(engine: Engine = 'chromium') {
     return { capture, picture };
   }
 
-  /** The problems on a page, given the same page in English. */
-  async function check(
+  /** The problems on a page, given the same page in English, and what was measured. */
+  async function inspect(
     language: string,
     html: string,
     english?: string,
     allowWords: string[] = [],
     wording?: Wording,
     mode: Run['mode'] = 'translations',
-  ): Promise<Problem[]> {
+  ) {
     const screen: Screen = {
       ...{ id: language, route: 'home', language, viewport: 'phone', engine },
       ...{ fonts: 'noto', url: '', status: 'ok', width: 360, height: 640, texts: 0 },
@@ -85,8 +85,11 @@ export function fixtures(engine: Engine = 'chromium') {
     const run = { mode, viewports: [VIEWPORT], allowWords };
     const source = english === undefined ? undefined : (await open(english, 'en')).capture;
     const { capture } = await open(html, language);
-    return checkScreen(run, screen, capture, source, shelf, wording);
+    const problems = checkScreen(run, screen, capture, source, shelf, wording);
+    return { problems, capture, screen, shelf };
   }
+  const check = async (...page: Parameters<typeof inspect>): Promise<Problem[]> =>
+    (await inspect(...page)).problems;
 
   /** The first text of a page as Akshar lays it out, and a picture of the page. */
   async function layout(language: string, html: string) {
@@ -96,7 +99,7 @@ export function fixtures(engine: Engine = 'chromium') {
   /** The problems on a page with stress text. */
   const stress = (language: string, html: string, english: string) =>
     check(language, html, english, [], undefined, 'pseudo');
-  return Object.assign(check, { layout, stress });
+  return Object.assign(check, { inspect, layout, stress });
 }
 
 export const brief = (problems: Problem[]) =>

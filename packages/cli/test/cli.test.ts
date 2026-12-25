@@ -1,7 +1,7 @@
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { resolveConfig } from '@akshar/capture';
 import { applyFlags, checkStress, createProgram } from '../src/cli';
 import { buildReport } from '../src/report';
@@ -73,4 +73,54 @@ test('a report never replaces a folder that holds other things', async () => {
   await expect(buildReport(join(folder, 'run'), join(folder, 'mine'))).rejects.toThrow(
     /holds no report|viewer is not built/,
   );
+});
+
+test('fix asks nobody when the config does not say whom', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'akshar-fix-'));
+  const file = join(folder, 'akshar.config.mjs');
+  const app = {
+    ...{ baseURL: 'http://localhost:3000', routes: ['/'], languages: ['hi'] },
+    switchLanguage: { by: 'header' },
+  };
+  await writeFile(file, `export default ${JSON.stringify(app)}`);
+  const fix = (...flags: string[]) =>
+    createProgram().parseAsync(['fix', '--config', file, ...flags], { from: 'user' });
+  await expect(fix()).rejects.toThrow('The config has no "fixer"');
+  await expect(fix('--show')).rejects.toThrow('There is no run in');
+});
+
+test('fix prints the suggestions and puts them into the report', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'akshar-fix-'));
+  await mkdir(join(folder, 'out/run/messages'), { recursive: true });
+  await mkdir(join(folder, 'out/report/data'), { recursive: true });
+  const write = (file: string, value: unknown) =>
+    writeFile(join(folder, 'out', file), JSON.stringify(value));
+  const run = {
+    ...{ schemaVersion: '1.2', name: 'x', mode: 'translations', allowWords: [], configHash: 'x' },
+    ...{ startedAt: new Date().toISOString(), baseURL: 'x', sourceLanguage: 'en' },
+    ...{ languages: ['hi'], viewports: [], engines: [], fontProfiles: [], systemFonts: {} },
+    ...{ messages: { en: 'messages/en.json', hi: 'messages/hi.json' }, routes: [], screens: [] },
+  };
+  await write('run/run.json', run);
+  await write('report/akshar-report', '');
+  await write('run/messages/en.json', { go: 'Go' });
+  await write('run/messages/hi.json', { go: 'जाएँ' });
+  await write('run/findings.json', { schemaVersion: '1.2', findings: [], inCode: [] });
+  const file = join(folder, 'akshar.config.mjs');
+  await writeFile(
+    file,
+    `const nobody = () => Promise.resolve([]);
+    export default { baseURL: 'http://localhost:3000', routes: ['/'], languages: ['hi'], out: 'out',
+      switchLanguage: { by: 'header' },
+      fixer: { provider: { name: 'A list', shorten: nobody, translateBack: nobody, compare: nobody } } };`,
+  );
+  const lines: string[] = [];
+  const log = vi.spyOn(console, 'log').mockImplementation((line: string) => void lines.push(line));
+  await createProgram().parseAsync(['fix', '--config', file], { from: 'user' });
+  log.mockRestore();
+  expect(lines[0]).toContain('0 of 0 texts have a shorter translation that fits, from A list.');
+  const saved = JSON.parse(
+    await readFile(join(folder, 'out/report/data/fixes.json'), 'utf8'),
+  ) as object;
+  expect(saved).toMatchObject({ provider: { name: 'A list' }, css: [], translations: [] });
 });

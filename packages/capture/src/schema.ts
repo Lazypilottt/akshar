@@ -1,8 +1,8 @@
 /**
  * The artifact format. A run is a folder with `run.json`, one capture file per screen, the
- * screenshots, `findings.json`, one file per language in `shaping`, and `code.json` when the config
- * names the source code. These definitions are the single source: the JSON Schema files in
- * ../schema are generated from them (pnpm gen), and the TypeScript types below as well.
+ * screenshots, `findings.json`, `fixes.json`, one file per language in `shaping`, and `code.json`
+ * when the config names the source code. These definitions are the single source: the JSON Schema
+ * files in ../schema are generated from them (pnpm gen), and the TypeScript types below as well.
  */
 import { z } from 'zod';
 import { FAILURE_CLASSES, SCHEMA_VERSION, SEVERITIES } from './kinds';
@@ -88,12 +88,29 @@ export const line = z.object({
   end: z.int(),
 });
 
-const edges = z.object({ from: z.number(), to: z.number(), selector: z.string() });
+/** Sizes that the style sheet gives in pixels. Firefox does not tell the width and height. */
+const fixedSize = z
+  .object({
+    width: z.number(),
+    height: z.number(),
+    maxWidth: z.number(),
+    maxHeight: z.number(),
+  })
+  .partial()
+  .optional();
+
+const edges = z.object({
+  from: z.number(),
+  to: z.number(),
+  selector: z.string(),
+  fixed: fixedSize,
+});
 
 const container = z.object({
   box: rect.describe('The border box'),
   inner: rect.describe('The room for content: without borders and padding'),
   selector: z.string(),
+  fixed: fixedSize,
 });
 
 export const textStyle = z.object({
@@ -268,6 +285,81 @@ export const findings = z.object({
   inCode: z.array(codeFinding).default([]),
 });
 
+/** A rule for the style sheet of the app. */
+export const cssRule = z.object({
+  selector: z.string(),
+  declarations: z.array(z.object({ property: z.string(), value: z.string() })),
+});
+
+/** The style that takes the cause of a finding away, made from fixed rules. */
+export const cssFix = z.object({
+  /** Fingerprint of the finding. */
+  finding: z.string(),
+  rules: z.array(cssRule),
+  reasons: z.array(message),
+});
+
+/** How a text compares with the original, after translating it back. */
+export const meaning = z.enum(['same', 'close', 'different']);
+
+/** What a text needs and what there is, at the place that is hardest to fit. */
+export const size = z.object({
+  need: z.number(),
+  room: z.number(),
+  unit: z.enum(['px', 'lines']),
+});
+
+/** Shorter texts for one message, measured with the fonts of the app. */
+export const translationFix = z.object({
+  language: z.string(),
+  key: z.string(),
+  /** Fingerprints of the findings that they fix. */
+  findings: z.array(z.string()),
+  /** The message in the source language, and its translation now. */
+  source: z.string(),
+  current: z.string(),
+  size,
+  /** Those that fit everywhere, best first. */
+  candidates: z.array(
+    z.object({
+      text: z.string(),
+      size,
+      meaning: meaning.exclude(['different']),
+      /** The text translated back, by someone who did not see the original. */
+      back: z.string(),
+    }),
+  ),
+  /** How many others there were, by what is wrong with them. */
+  dropped: z.object({
+    wide: z.int().describe('Does not fit either'),
+    broken: z.int().describe('Lost a placeholder, or has mistakes in its letters'),
+    meaning: z.int().describe('Says something else'),
+  }),
+});
+
+export const fixes = z.object({
+  schemaVersion: version,
+  css: z.array(cssFix),
+  /** Who suggested the translations. Missing when nobody was asked. */
+  provider: z.object({ name: z.string(), model: z.string().optional() }).optional(),
+  translations: z.array(translationFix).default([]),
+});
+
+/** The translations that a person accepted in the report. */
+export const patch = z.object({
+  schemaVersion: version,
+  /** Name of the app. */
+  name: z.string(),
+  changes: z.array(
+    z.object({
+      language: z.string(),
+      key: z.string(),
+      from: z.string().describe('The translation that the report was made with'),
+      to: z.string(),
+    }),
+  ),
+});
+
 export const characterRole = z.enum([
   'consonant',
   'vowel',
@@ -360,6 +452,13 @@ export type CodeProblem = z.infer<typeof codeProblem>;
 export type Code = z.infer<typeof code>;
 export type CodeFinding = z.infer<typeof codeFinding>;
 export type Findings = z.infer<typeof findings>;
+export type CssRule = z.infer<typeof cssRule>;
+export type CssFix = z.infer<typeof cssFix>;
+export type Meaning = z.infer<typeof meaning>;
+export type Size = z.infer<typeof size>;
+export type TranslationFix = z.infer<typeof translationFix>;
+export type Fixes = z.infer<typeof fixes>;
+export type Patch = z.infer<typeof patch>;
 export type Rect = z.infer<typeof rect>;
 export type Engine = z.infer<typeof engine>;
 export type Viewport = z.infer<typeof viewport>;

@@ -11,8 +11,20 @@ test('a line height that is too low for the marks of the script', async () => {
   expect(problem).toMatchObject({
     class: 'clipping',
     severity: 'serious',
-    message: { id: 'clipping.line-height', params: { lineHeight: 24, minimum: 1.2 } },
+    message: { id: 'clipping.line-height', params: { lineHeight: 24, minimum: 1.4 } },
   });
+});
+
+test('advises a line height that is enough', async () => {
+  const texts = { te: 'క్ష్మ స్త్రీ', ta: 'பூச்சிகள் செய்தவை', kn: 'ಉತ್ಪನ್ನಗಳು', ur: 'کیڑوں کی بنائی' };
+  for (const [language, text] of Object.entries(texts)) {
+    const css = (height: unknown) => `line-height:${String(height)};overflow:hidden`;
+    const [problem] = await check(language, heading(text, css(1)));
+    const { minimum } = problem!.message.params;
+    expect(await check(language, heading(text, css(minimum))), `${language} ${minimum}`).toEqual(
+      [],
+    );
+  }
 });
 
 test('a fixed height that cuts the bottoms off, although the line height is fine', async () => {

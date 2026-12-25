@@ -112,6 +112,39 @@ read them all. 11 are right: 8 counts without a plural rule and 3 glued texts. O
 message with a needless space at each end. The rules were changed after looking at these apps, so
 another app can give a worse result.
 
+## Suggested fixes
+
+`akshar run` suggests CSS for 41 of the 110 findings of the shop. A script adds all 41 at once,
+captures the 624 screens again and checks them. With stress text it does the same for 46 findings on
+156 screens:
+
+| Kind of bug    | Translations: suggested | Gone | Stress text: suggested | Gone |
+| -------------- | ----------------------: | ---: | ---------------------: | ---: |
+| overflow       |                      12 |   12 |                        |      |
+| clipping       |                      12 |   12 |                     12 |   12 |
+| shaping        |                       5 |    5 |                      5 |    5 |
+| missing-glyphs |                      12 |   12 |                      5 |    5 |
+| length-risk    |                         |      |                     24 |   24 |
+
+No new finding came up. The shop has simple mistakes, and nobody has judged how the fixed pages look.
+
+```bash
+pnpm exec tsx scripts/check-fixes.ts css apps/bugbazaar/akshar.config.ts apps/bugbazaar/.akshar/run /tmp/fixed
+```
+
+**Shorter translations.** 12 texts of the shop are too wide, one in each language. The shop has a list
+of shorter texts for them, written in advance by a machine. No reader has checked them. 11 of the 12
+have at least one that fits. For the Telugu button "Remove" none does. With the first suggestion in
+place of each of the 11, all 11 findings are gone and no new one came up.
+
+This tests the measuring and not the suggestions. **How many suggestions of a language model fit, and
+how many of those a fluent reader accepts, is not known yet.** It needs an API key and readers.
+`scripts/accepted-fixes.ts` then counts it per language.
+
+**Measuring.** Whether a text fits is calculated with HarfBuzz. For 12,286 texts of one line, the
+calculated width differs from the one in Chromium by 0.01 px in the middle case, and by less than
+0.1 px in 99 % of the cases. The number of lines was right for 1,042 of 1,042 longer texts.
+
 ## Letters that are cut off
 
 To know whether a box cuts letters off, Akshar lays the text out again with HarfBuzz and the font

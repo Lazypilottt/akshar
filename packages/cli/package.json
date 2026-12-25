@@ -13,6 +13,7 @@
   "dependencies": {
     "@akshar/capture": "workspace:*",
     "@akshar/checkers": "workspace:*",
+    "@akshar/fixer": "workspace:*",
     "@akshar/pseudo": "workspace:*",
     "@akshar/script": "workspace:*",
     "commander": "^15.1.0",

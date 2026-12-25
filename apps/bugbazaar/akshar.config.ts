@@ -1,4 +1,8 @@
 import { defineConfig } from '@akshar/capture';
+import { examples } from './shorter.ts';
+
+// Name a model of the Claude API here to ask it instead of using the examples.
+const model = process.env['AKSHAR_MODEL'];
 
 export default defineConfig({
   name: 'BugBazaar',
@@ -25,6 +29,7 @@ export default defineConfig({
   messages: 'src/messages/{language}.json',
   code: ['src'],
   allowWords: ['BugBazaar', 'UPI'],
+  fixer: model ? { provider: 'claude', model } : { provider: examples },
   // Serif system fonts, so that text that fell out of the web fonts is easy to see.
   fontProfiles: ['contrast', { name: 'low-end-android', viewports: ['phone-small'] }],
 });

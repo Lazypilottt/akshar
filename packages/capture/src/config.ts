@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import type { Page } from 'playwright';
 import { z } from 'zod';
 import { FONT_PROFILES, type FontProfile } from './font-profiles';
+import type { Provider } from './provider';
 import { SCHEMA_VERSION, viewport, type Engine, type Viewport } from './schema';
 
 export type Steps = (page: Page) => Promise<void>;
@@ -27,6 +28,22 @@ export type LanguageSwitch =
   /** The Accept-Language header and navigator.language. These are always set, too. */
   | { by: 'header' }
   | { by: 'steps'; steps: (page: Page, language: string) => Promise<void> };
+
+/** Turns on `akshar fix`, which asks for shorter translations. Without it nothing is ever sent. */
+export interface FixerConfig {
+  /**
+   * Who is asked. "claude" sends the message, its translation, the name of the screen and the
+   * glossary to the Claude API, and reads the key from the environment. Anything else that can
+   * answer the three questions of a Provider works as well.
+   */
+  provider: 'claude' | Provider;
+  /** The model that is asked. Needed for "claude". */
+  model?: string;
+  /** Fixed translations by language, for example { hi: { Cart: 'कार्ट' } }. */
+  glossary?: Record<string, Record<string, string>>;
+  /** How the app speaks, for example "friendly, and polite to the reader". */
+  tone?: string;
+}
 
 export interface AksharConfig {
   /** Name of the app in the report. */
@@ -63,6 +80,8 @@ export interface AksharConfig {
   codeURL?: string;
   /** Words that may stay in Latin letters: brand names, units, codes. */
   allowWords?: string[];
+  /** Asks for shorter translations, with "akshar fix". Off unless it is given. */
+  fixer?: FixerConfig;
   /** Freezes the page's clock, so that dates do not change from run to run. */
   now?: string;
   colorScheme?: 'light' | 'dark';
@@ -80,6 +99,15 @@ const values = z.record(z.string(), z.string()).optional();
 const code = z
   .string()
   .regex(/^[a-z]{2,3}(-[A-Za-z0-9]+)*$/, 'must be a language code such as "hi"');
+const provider = z.custom<Provider>(
+  (value) =>
+    typeof value === 'object' &&
+    value !== null &&
+    ['shorten', 'translateBack', 'compare'].every(
+      (name) => typeof (value as Record<string, unknown>)[name] === 'function',
+    ),
+  'must be "claude" or an object with the functions shorten, translateBack and compare',
+);
 const profile = z.enum(Object.keys(FONT_PROFILES) as [FontProfile, ...FontProfile[]]);
 
 const schema = z.strictObject({
@@ -146,6 +174,18 @@ const schema = z.strictObject({
   code: z.array(z.string()).default([]),
   codeURL: z.string().includes('{file}').optional(),
   allowWords: z.array(z.string()).default([]),
+  fixer: z
+    .strictObject({
+      provider: z.union([z.literal('claude'), provider]),
+      model: z.string().min(1).optional(),
+      glossary: z.record(z.string(), z.record(z.string(), z.string())).default({}),
+      tone: z.string().optional(),
+    })
+    .refine((fixer) => fixer.provider !== 'claude' || fixer.model !== undefined, {
+      path: ['model'],
+      error: 'is missing. Name a model of the Claude API.',
+    })
+    .optional(),
   now: z.iso.datetime({ offset: true }).optional(),
   colorScheme: z.enum(['light', 'dark']).default('light'),
   concurrency: z.int().min(1).max(16).default(4),
@@ -192,7 +232,7 @@ export async function loadConfig(path: string): Promise<ResolvedConfig> {
 /** Changes when anything changes that decides what a run captures. */
 export function configHash(config: ResolvedConfig, mode: string): string {
   const { concurrency: _, out: __, folder: ___, server: ____, ...others } = config;
-  const { code: _____, codeURL: ______, ...rest } = others;
+  const { code: _____, codeURL: ______, fixer: _______, ...rest } = others;
   const text = JSON.stringify([SCHEMA_VERSION, mode, rest], (_key, value: unknown) =>
     typeof value === 'function' ? String(value) : value,
   );

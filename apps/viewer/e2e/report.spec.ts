@@ -1,13 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { patch } from '@akshar/capture/schema';
 
 /** The viewer with a real report, made by "pnpm sample-report" and served by a plain file server. */
 test.use({ baseURL: 'http://127.0.0.1:4804' });
 
 const { findings } = JSON.parse(
   readFileSync(new URL('../.akshar/report/data/findings.json', import.meta.url), 'utf8'),
-) as { findings: { severity: string; title: string; language: string; route: string }[] };
+) as {
+  findings: Record<'id' | 'class' | 'severity' | 'title' | 'language' | 'route', string>[];
+};
+const tooWide = (language: string) =>
+  findings.find((finding) => finding.class === 'overflow' && finding.language === language)!;
 const critical = findings.filter((finding) => finding.severity === 'critical');
 
 const cell = (page: Page, name: string) => page.getByRole('link', { name: new RegExp(`^${name}`) });
@@ -91,6 +96,51 @@ test('copies the selector', async ({ page, context }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     '[data-i18n="home.title"]',
   );
+});
+
+test('copies the CSS that fixes a finding', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto(`/#/screen/profile/hi?finding=${tooWide('hi').id}`);
+  await page.getByRole('button', { name: 'Copy the CSS' }).click();
+  await expect(page.getByText('CSS copied', { exact: true })).toBeVisible();
+  const css = await page.evaluate(() => navigator.clipboard.readText());
+  expect(css).toMatch(/^\[data-i18n="profile\.signOut"\] \{\n {2}width: fit-content;\n/);
+});
+
+test('chooses a shorter translation by keyboard and saves it as a patch', async ({ page }) => {
+  const address = `/#/screen/profile/hi?finding=${tooWide('hi').id}`;
+  await page.goto(address);
+  const options = page.getByRole('radiogroup', { name: 'Shorter translations' });
+  const now = options.getByRole('radio', { name: /साइन आउट करें/ });
+  const shorter = options.getByRole('radio', { name: /लॉग आउट/ });
+  await expect(now).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Download the patch' })).toHaveCount(0);
+  await now.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(shorter).toBeChecked();
+
+  // The choice is still there after a reload.
+  await page.reload();
+  await expect(shorter).toBeChecked();
+  await expect(page.getByText('1 translation chosen')).toBeVisible();
+  const saving = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download the patch' }).click();
+  const file = await saving;
+  expect(file.suggestedFilename()).toBe('akshar-translations.json');
+  const saved = patch.parse(JSON.parse(readFileSync(await file.path(), 'utf8')));
+  expect(saved.changes).toEqual([
+    { language: 'hi', key: 'profile.signOut', from: 'साइन आउट करें', to: 'लॉग आउट' },
+  ]);
+
+  await now.check();
+  await expect(page.getByRole('button', { name: 'Download the patch' })).toHaveCount(0);
+});
+
+test('says so when no shorter translation fits', async ({ page }) => {
+  await page.goto(`/#/screen/cart/te?finding=${tooWide('te').id}`);
+  await expect(page.getByText(/None of the suggestions fits/)).toBeVisible();
+  await expect(page.getByText('Left out: 2 too wide.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copy the CSS' })).toBeVisible();
 });
 
 test('walks through the findings and languages by keyboard', async ({ page }) => {

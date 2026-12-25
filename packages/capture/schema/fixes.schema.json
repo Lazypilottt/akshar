@@ -1,0 +1,255 @@
+{
+  "title": "Akshar fixes",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.\\d+$"
+    },
+    "css": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "finding": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "selector": {
+                  "type": "string"
+                },
+                "declarations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "property": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "property",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "selector",
+                "declarations"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "params": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "params"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "finding",
+          "rules",
+          "reasons"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "provider": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "translations": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "type": "string"
+          },
+          "current": {
+            "type": "string"
+          },
+          "size": {
+            "type": "object",
+            "properties": {
+              "need": {
+                "type": "number"
+              },
+              "room": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "px",
+                  "lines"
+                ]
+              }
+            },
+            "required": [
+              "need",
+              "room",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "object",
+                  "properties": {
+                    "need": {
+                      "type": "number"
+                    },
+                    "room": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "px",
+                        "lines"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "need",
+                    "room",
+                    "unit"
+                  ],
+                  "additionalProperties": false
+                },
+                "meaning": {
+                  "type": "string",
+                  "enum": [
+                    "same",
+                    "close"
+                  ]
+                },
+                "back": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "size",
+                "meaning",
+                "back"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "dropped": {
+            "type": "object",
+            "properties": {
+              "wide": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Does not fit either"
+              },
+              "broken": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Lost a placeholder, or has mistakes in its letters"
+              },
+              "meaning": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Says something else"
+              }
+            },
+            "required": [
+              "wide",
+              "broken",
+              "meaning"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "language",
+          "key",
+          "findings",
+          "source",
+          "current",
+          "size",
+          "candidates",
+          "dropped"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "css",
+    "translations"
+  ],
+  "additionalProperties": false
+}

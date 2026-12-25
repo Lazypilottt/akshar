@@ -68,12 +68,26 @@ test('finds the tightest area that cuts text off, per axis', async () => {
     <div id="scroll" style="overflow:auto;width:100px;white-space:nowrap">लंबा नाम वाला बटन</div>
     <div style="overflow:hidden;width:50px"><p id="free" style="position:absolute;margin:0">लंबा नाम वाला</p></div>`);
   const [cut, scrolls, free] = texts;
-  expect(cut!.clipX).toEqual({ from: 1, to: 101, selector: '#outer' });
-  expect(cut!.clipY).toEqual({ from: 1, to: 21, selector: '#outer' });
+  const fixed = { width: 100, height: 20 };
+  expect(cut!.clipX).toEqual({ from: 1, to: 101, selector: '#outer', fixed });
+  expect(cut!.clipY).toEqual({ from: 1, to: 21, selector: '#outer', fixed });
   expect(cut!.frame!.selector).toBe('#inner');
   expect(cut!.panel!.selector).toBe('#outer');
   expect(scrolls!.clipX).toBeUndefined();
   expect(free!.clipX).toBeUndefined();
+});
+
+test('tells sizes in pixels from those that depend on the page', async () => {
+  const css = 'overflow:hidden;max-height:4em;';
+  const { texts } = await measure(`
+    <p id="given" style="${css}width:12em">एक</p>
+    <p id="part" style="${css}width:50%">दो</p>
+    <p id="free" style="overflow:hidden">तीन</p>`);
+  const [given, part, free] = texts.map((text) => text.clipX!.fixed);
+  const em = texts[0]!.style.fontSize;
+  expect(given).toEqual({ width: 12 * em, maxHeight: 4 * em });
+  expect(part).toEqual({ maxHeight: 4 * em });
+  expect(free).toBeUndefined();
 });
 
 test('knows how much of a text is left before an ellipsis', async () => {

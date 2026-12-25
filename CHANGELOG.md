@@ -6,6 +6,15 @@
   rule, and missing plural forms. It reads the code of React and Vue apps and their translation
   files. The report names the line in the code, and suggests one message for the whole sentence.
 - `akshar strings` does the same without a browser.
+- The report has CSS to copy for text that is too wide or cut off, and for letters without a font.
+- `akshar fix` asks a language model for shorter translations, measures them with the font of the
+  page and shows those that fit. It is off unless the config names a model. Choices from the report
+  can be saved as a patch.
+- The advised line height was too small for Telugu, Tamil, Malayalam and Kannada. It is now measured
+  on both sides of the line.
+- A run that cannot start, for example without a browser, leaves the folder of the last run alone.
+
+The format of captures is now 1.2. Runs of older versions can still be opened.
 
 ## 0.2.0, 2026-12-25
 

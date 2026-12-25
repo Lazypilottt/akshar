@@ -73,9 +73,10 @@ export function probe(options: ProbeOptions): ProbeResult {
   /* Clipping: walk up the ancestors and keep the tightest area on each axis. */
 
   type Container = NonNullable<CapturedText['frame']>;
+  type Edges = NonNullable<CapturedText['clipX']>;
   interface Box {
-    clipX?: { from: number; to: number; selector: string };
-    clipY?: { from: number; to: number; selector: string };
+    clipX?: Edges;
+    clipY?: Edges;
     frame?: Container;
     panel?: Container;
   }
@@ -89,6 +90,20 @@ export function probe(options: ProbeOptions): ProbeResult {
     !/^(transparent|rgba\(.*, 0\))$/.test(style.backgroundColor) ||
     style.backgroundImage !== 'none' ||
     (parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== 'none');
+  /** The sizes that the style sheet gives in pixels, before the browser lays out the page. */
+  function fixedSize(element: Element, style: CSSStyleDeclaration): Pick<Edges, 'fixed'> {
+    const map = 'computedStyleMap' in element ? element.computedStyleMap() : undefined;
+    const given = {
+      width: map?.get('width')?.toString(),
+      height: map?.get('height')?.toString(),
+      maxWidth: style.maxWidth,
+      maxHeight: style.maxHeight,
+    };
+    const fixed = Object.entries(given)
+      .filter(([, value]) => value && /^[\d.]+px$/.test(value))
+      .map(([name, value]) => [name, round(parseFloat(value!))]);
+    return fixed.length > 0 ? { fixed: Object.fromEntries(fixed) } : {};
+  }
   function containerOf(element: Element, style: CSSStyleDeclaration): Container {
     const outer = element.getBoundingClientRect();
     const inset = (side: 'Left' | 'Right' | 'Top' | 'Bottom') =>
@@ -99,7 +114,12 @@ export function probe(options: ProbeOptions): ProbeResult {
       width: Math.max(0, outer.width - inset('Left') - inset('Right')),
       height: Math.max(0, outer.height - inset('Top') - inset('Bottom')),
     };
-    return { box: pageRect(outer), inner: pageRect(inner), selector: selectorOf(element) };
+    return {
+      box: pageRect(outer),
+      inner: pageRect(inner),
+      selector: selectorOf(element),
+      ...fixedSize(element, style),
+    };
   }
   const boxes = new Map<Element, Box>();
   function boxOf(start: Element): Box {
@@ -137,27 +157,27 @@ export function probe(options: ProbeOptions): ProbeResult {
       if (openX && style.overflowX !== 'visible') {
         const from = round(left + scrollX);
         const to = round(right + scrollX);
-        result.clipX = narrower(result.clipX, { from, to, selector: selectorOf(element) });
+        const selector = selectorOf(element);
+        const edges = { from, to, selector, ...fixedSize(element, style) };
+        result.clipX = narrower(result.clipX, edges);
       }
       if (openY && style.overflowY !== 'visible') {
         const from = round(top + scrollY);
         const to = round(bottom + scrollY);
-        result.clipY = narrower(result.clipY, { from, to, selector: selectorOf(element) });
+        const selector = selectorOf(element);
+        const edges = { from, to, selector, ...fixedSize(element, style) };
+        result.clipY = narrower(result.clipY, edges);
       }
     }
     boxes.set(start, result);
     return result;
   }
-  type Edges = NonNullable<Box['clipX']>;
   function narrower(inner: Edges | undefined, outer: Edges): Edges {
     if (!inner) return outer;
     const from = Math.max(inner.from, outer.from);
     const to = Math.min(inner.to, outer.to);
-    return {
-      from,
-      to,
-      selector: outer.to < inner.to || outer.from > inner.from ? outer.selector : inner.selector,
-    };
+    const limit = outer.to < inner.to || outer.from > inner.from ? outer : inner;
+    return { ...limit, from, to };
   }
 
   /* Text. */
@@ -384,8 +404,8 @@ export function probe(options: ProbeOptions): ProbeResult {
     };
     if (shortener) {
       // An ellipsis stands inside the padding, so the content box is what limits the text.
-      const { inner, selector } = containerOf(shortener, getComputedStyle(shortener));
-      const area = { from: inner.x, to: round(inner.x + inner.width), selector };
+      const { inner, box: _, ...rest } = containerOf(shortener, getComputedStyle(shortener));
+      const area = { from: inner.x, to: round(inner.x + inner.width), ...rest };
       if (entry.clipX && entry.box.x + entry.box.width > area.to + 0.5) entry.clipX = area;
       if (entry.clipX && entry.box.x < area.from - 0.5) entry.clipX = area;
       const visibleEnd = cutAt ?? endOfVisible(entry, run, text);

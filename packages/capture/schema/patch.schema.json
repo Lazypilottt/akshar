@@ -1,0 +1,48 @@
+{
+  "title": "Akshar patch",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.\\d+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "description": "The translation that the report was made with"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "key",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "name",
+    "changes"
+  ],
+  "additionalProperties": false
+}

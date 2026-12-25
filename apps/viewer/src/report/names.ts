@@ -1,4 +1,4 @@
-import { en, renderMessage } from '@akshar/checkers/messages';
+import { en, renderMessage, renderReason } from '@akshar/checkers/messages';
 import { getLanguage } from '@akshar/script/languages';
 import type { MessageKey, Translate } from '../i18n';
 import type { ListFilter, Report, Run, Screen } from './model';
@@ -14,6 +14,8 @@ export const routeName = (run: Pick<Run, 'routes'>, id: string): string =>
   run.routes.find((route) => route.id === id)?.name ?? id;
 
 export const findingText = (message: Parameters<typeof renderMessage>[0]) => renderMessage(message);
+
+export const reasonText = (reason: Parameters<typeof renderReason>[0]) => renderReason(reason);
 
 const ENGINES: Record<string, string> = {
   chromium: 'Chromium',

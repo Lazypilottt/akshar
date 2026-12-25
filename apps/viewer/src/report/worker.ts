@@ -1,10 +1,10 @@
-import type { Findings, Run } from '@akshar/capture/schema';
+import type { Findings, Fixes, Run } from '@akshar/capture/schema';
 import { cellKey } from './model';
 
 /** Reads and searches the big files of a report without blocking the page. */
 export type Request = { type: 'load'; base: string } | { type: 'search'; id: number; text: string };
 export type Reply =
-  | { type: 'loaded'; run: Run; findings: Findings }
+  | { type: 'loaded'; run: Run; findings: Findings; fixes: Fixes | undefined }
   | { type: 'none' }
   | { type: 'version'; found: string }
   | { type: 'broken'; detail: string }
@@ -33,15 +33,17 @@ const readable = ({ schemaVersion }: { schemaVersion: string }) =>
   String(schemaVersion).startsWith('1.');
 
 async function load() {
-  const [run, findings] = await Promise.all([
+  const [run, findings, fixes] = await Promise.all([
     read<Run>('run.json'),
     read<Findings>('findings.json'),
+    // Missing in reports of older versions.
+    read<Fixes>('fixes.json'),
   ]);
   if (!run) return reply({ type: 'none' });
   if (!readable(run)) return reply({ type: 'version', found: String(run.schemaVersion) });
   if (!findings) return reply({ type: 'broken', detail: 'findings.json is missing.' });
   if (!readable(findings)) return reply({ type: 'version', found: findings.schemaVersion });
-  reply({ type: 'loaded', run, findings });
+  reply({ type: 'loaded', run, findings, fixes });
 }
 
 /** All texts of a screen joined into one, in lower case. */

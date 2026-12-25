@@ -20,7 +20,7 @@
     "changeset": "changeset",
     "build:fonts": "tsx scripts/build-fonts.ts",
     "build": "pnpm build:fonts && pnpm -r build",
-    "sample-report": "pnpm akshar run --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar --languages hi,ta,te,ur --routes /,/product,/cart,/checkout,/profile --viewports phone-small,desktop && pnpm akshar run --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar/browsers --languages hi,ta,ur --routes /,/search,/order --viewports phone --engines chromium,firefox,webkit",
+    "sample-report": "pnpm akshar run --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar --languages hi,ta,te,ur --routes /,/product,/cart,/checkout,/profile --viewports phone-small,desktop && pnpm akshar fix --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar && pnpm akshar run --config apps/bugbazaar/akshar.config.ts --out apps/viewer/.akshar/browsers --languages hi,ta,ur --routes /,/search,/order --viewports phone --engines chromium,firefox,webkit",
     "large-report": "tsx scripts/large-report.ts apps/viewer/.akshar/run apps/viewer/.akshar/large",
     "serve": "tsx scripts/serve.ts",
     "build:stories": "pnpm --filter @akshar/viewer build-storybook",
@@ -33,6 +33,9 @@
   },
   "devDependencies": {
     "@akshar/capture": "workspace:*",
+    "@akshar/checkers": "workspace:*",
+    "@akshar/fixer": "workspace:*",
+    "@akshar/pseudo": "workspace:*",
     "@akshar/script": "workspace:*",
     "@axe-core/playwright": "^4.14.1",
     "@changesets/cli": "^3.2.0",

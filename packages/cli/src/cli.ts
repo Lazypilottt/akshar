@@ -3,15 +3,15 @@ import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { captureRun, loadConfig, type ResolvedConfig } from '@akshar/capture';
 import { analyseCode, checkRun, codeFile, onlyInCode } from '@akshar/checkers';
+import { questionsFor, suggestCss, suggestTranslations } from '@akshar/fixer';
 import { STRESS_LANGUAGES } from '@akshar/pseudo';
 import { stressText } from '@akshar/pseudo/page';
 import { SEVERITIES } from '@akshar/capture/schema';
 import { evaluateRun, formatEvaluation } from './eval';
-import { buildReport } from './report';
+import { buildReport, updateFixes } from './report';
 import { version } from '../package.json' with { type: 'json' };
 
 const PLANNED: [name: string, description: string][] = [
-  ['fix', 'suggest CSS fixes and shorter translations'],
   ['baseline', 'accept known findings, with a reason and an expiry date'],
   ['compare', 'compare two runs: new, fixed and unchanged findings'],
 ];
@@ -148,9 +148,54 @@ export function createProgram(): Command {
       if (inCode.length > 0) {
         console.log(`${inCode.length} more in the code, which no screen of this run shows`);
       }
+      const { css } = await suggestCss(folder, note);
+      console.log(`${css.length} of them can be fixed in the style sheet`);
       await buildReport(folder, join(config.out, 'report'));
       console.log(`Report: ${config.out}/report`);
       if (failed.length > 0) process.exitCode = 1;
+    });
+  program
+    .command('fix')
+    .description('ask for shorter translations for what does not fit, and measure them')
+    .option('-c, --config <file>', 'config file', 'akshar.config.ts')
+    .option('-o, --out <folder>', 'folder with the results of "akshar run"')
+    .option('--show', 'print what would be sent, and send nothing')
+    .action(async (flags: { config: string; out?: string; show?: boolean }) => {
+      const { fixer, ...config } = await loadConfig(flags.config);
+      const out = flags.out ? resolve(flags.out) : config.out;
+      const folder = join(out, 'run');
+      const onNote = (note: string) => console.error(note);
+      if (flags.show) {
+        const questions = await questionsFor(folder, fixer ?? { provider: 'claude' }, onNote);
+        console.log(JSON.stringify(questions, null, 2));
+        console.error(`${questions.length} texts would be sent. Nothing was sent.`);
+        return;
+      }
+      if (!fixer) {
+        throw new Error(
+          'The config has no "fixer", so nobody is asked for translations. "akshar fix --show" prints what would be sent.',
+        );
+      }
+      const { translations, provider } = await suggestTranslations(folder, fixer, {
+        onNote,
+        onProgress: (done, total) => console.error(`${done} of ${total} texts`),
+      });
+      for (const { language, key, current, size, candidates } of translations) {
+        console.log(
+          `${language} ${key}: “${current}”, ${size.need.toFixed()} of ${size.room.toFixed()} ${size.unit}`,
+        );
+        for (const { text, size, meaning, back } of candidates) {
+          console.log(
+            `  “${text}”, ${size.need.toFixed()} ${size.unit}, ${meaning} meaning: “${back}”`,
+          );
+        }
+        if (candidates.length === 0) console.log('  nothing that fits');
+      }
+      const helped = translations.filter(({ candidates }) => candidates.length > 0).length;
+      console.log(
+        `${helped} of ${translations.length} texts have a shorter translation that fits, from ${provider!.name}. Let someone who reads the language choose.`,
+      );
+      if (await updateFixes(folder, join(out, 'report'))) console.log(`Report: ${out}/report`);
     });
   program
     .command('strings')

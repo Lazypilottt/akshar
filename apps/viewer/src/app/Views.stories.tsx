@@ -1,4 +1,4 @@
-import type { Findings, Run } from '@akshar/capture/schema';
+import type { Findings, Fixes, Run } from '@akshar/capture/schema';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { useMemo } from 'react';
@@ -52,7 +52,7 @@ const sample = (
         await read<Run>('run.json'),
         await read<Findings>('findings.json'),
       );
-      return { report: createReport(run, findings) };
+      return { report: createReport(run, findings, await read<Fixes>('fixes.json')) };
     },
   ],
   render: (_, { loaded }) => (
@@ -103,6 +103,8 @@ export const FindingsOnlyInCode = sample('/findings', (run, findings) => [
   { ...findings, findings: [] },
 ]);
 export const Inspector = sample('/screen/home/ta');
+export const InspectorSuggestions = sample('/screen/profile/hi?finding=9a376f67af74');
+export const InspectorNothingShorter = sample('/screen/cart/te?finding=d1e29c25f7ec');
 export const InspectorDesktop = sample(
   '/screen/home/ur?variant=desktop--chromium--contrast&show=target',
 );

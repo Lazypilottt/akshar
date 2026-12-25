@@ -1,7 +1,18 @@
 import { SEVERITIES, type FailureClass, type Severity } from '@akshar/capture/kinds';
-import type { CodeFinding, Finding, Findings, Rect, Run, Screen } from '@akshar/capture/schema';
+import type {
+  CodeFinding,
+  CssFix,
+  Finding,
+  Findings,
+  Fixes,
+  Rect,
+  Run,
+  Screen,
+  Size,
+  TranslationFix,
+} from '@akshar/capture/schema';
 
-export type { CodeFinding, Finding, Rect, Run, Screen };
+export type { CodeFinding, CssFix, Finding, Fixes, Rect, Run, Screen, Size, TranslationFix };
 export type Occurrence = Finding['occurrences'][number];
 
 /** Everything the viewer knows after loading, before it opens a single screen. */
@@ -12,6 +23,11 @@ export interface Report {
   findings: Finding[];
   /** Findings of the source code that no screen shows. */
   inCode: CodeFinding[];
+  /** What would fix the findings, by the id of the finding. */
+  css: Map<string, CssFix>;
+  shorter: Map<string, TranslationFix>;
+  /** Who suggested the shorter translations. */
+  provider: string | undefined;
 }
 
 /** Reports of older versions have no findings from the source code. */
@@ -20,9 +36,16 @@ type SomeFindings = Omit<Findings, 'inCode'> & Partial<Pick<Findings, 'inCode'>>
 export function createReport(
   { screens, ...run }: Run,
   { findings, inCode = [] }: SomeFindings,
+  fixes?: Fixes,
 ): Report {
   const screen = new Map(screens.map((item) => [item.id, item]));
-  return { run, screens, screen, findings, inCode };
+  const { css = [], translations = [], provider } = fixes ?? {};
+  return {
+    ...{ run, screens, screen, findings, inCode },
+    css: new Map(css.map((fix) => [fix.finding, fix])),
+    shorter: new Map(translations.flatMap((fix) => fix.findings.map((id) => [id, fix]))),
+    provider: provider && [provider.name, provider.model].filter(Boolean).join(', '),
+  };
 }
 
 /** What the reader wants to see. An empty list means "all". */

@@ -1,0 +1,24 @@
+{
+  "name": "@akshar/fixer",
+  "version": "0.2.0",
+  "description": "Suggests CSS and shorter translations for what Akshar finds",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./print": "./src/print.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@akshar/capture": "workspace:*",
+    "@akshar/checkers": "workspace:*",
+    "@akshar/script": "workspace:*",
+    "@anthropic-ai/sdk": "^1.25.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

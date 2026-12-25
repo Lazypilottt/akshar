@@ -16,6 +16,9 @@ interface Reach {
   below: number;
 }
 
+/** Rounded up, as people write line heights. */
+const asLineHeight = (value: number) => Math.ceil(value * 10 - 0.01) / 10;
+
 const inPixels = ({ above, below }: Reach, fontSize: number): Reach => ({
   above: above * fontSize,
   below: below * fontSize,
@@ -65,7 +68,12 @@ export const clipping: Checker = ({ capture, language, sourceOf, typeset }) => {
       below: Math.max(usual.below, ...lines.map((line) => line.below)),
     };
     const place = shortSelector(text.clipY?.selector ?? text.panel?.selector ?? text.selector);
-    const minimum = Math.ceil(((reach.above + reach.below) / fontSize) * 10) / 10;
+    // Extra line height is shared evenly above and below the letters of the font, wherever the
+    // marks need it (CSS Inline Layout 3, 4.2). So the side with the least room decides.
+    const { ascent, descent } = text;
+    const missing = Math.max(reach.above - ascent, reach.below - descent);
+    const enough = ascent + descent + 2 * missing;
+    const minimum = asLineHeight(enough / fontSize);
     const add = (
       id: `clipping.${'lines' | 'line-height' | 'height' | 'spill' | 'touching'}`,
       severity: Problem['severity'],
@@ -99,7 +107,7 @@ export const clipping: Checker = ({ capture, language, sourceOf, typeset }) => {
       const cut = Math.max(above, below);
       const edge = top && below > TOLERANCE ? 'both' : top ? 'top' : 'bottom';
       // With enough space between the lines, the height of the box is what cuts the text.
-      const id = lineHeight < reach.above + reach.below - TOLERANCE ? 'line-height' : 'height';
+      const id = lineHeight < enough - TOLERANCE ? 'line-height' : 'height';
       const room = text.clipY!.to - text.clipY!.from;
       add(`clipping.${id}`, cut > fontSize * MARK_LOST ? 'serious' : 'minor', { cut, edge, room });
       continue;
@@ -116,7 +124,8 @@ export const clipping: Checker = ({ capture, language, sourceOf, typeset }) => {
     }
     const tight = lineHeight < reach.above + reach.below - TOLERANCE;
     if (text.lines.length > 1 && (layout.complete ? layout.linesTouch() : tight)) {
-      add('clipping.touching', 'minor', { need: reach.above + reach.below });
+      const need = reach.above + reach.below;
+      add('clipping.touching', 'minor', { need, minimum: asLineHeight(need / fontSize) });
     }
   }
   return problems;

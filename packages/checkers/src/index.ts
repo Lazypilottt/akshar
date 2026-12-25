@@ -1,7 +1,11 @@
 export { checkedIn, checkRun, checkScreen, fingerprint, group, onlyInCode } from './check';
 export { CodeOnScreen } from './concatenated';
 export { analyseCode, codeFile, type CodeConfig } from './code';
-export { renderMessage } from './messages';
-export { FontShelf, type Typeset } from './typeset';
-export { Wording } from './wording';
+export { findLibrary, shapeOf, type Library } from './code/library';
+export { renderMessage, renderReason, type MessageId, type ReasonId } from './messages';
+export { tooNarrow } from './overflow';
+export { scriptOfText } from './script';
+export { familiesOf, FontShelf, isGeneric, type Typeset } from './typeset';
+export { shortSelector } from './types';
+export { fixedParts, loosely, Wording } from './wording';
 export type { Checker, Problem, ScreenInput } from './types';

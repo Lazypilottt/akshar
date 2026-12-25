@@ -49,6 +49,17 @@ describe('config', () => {
   });
 });
 
+test('asks for shorter translations only when the config says whom and which model', () => {
+  expect(resolve().fixer).toBeUndefined();
+  const fixer = { provider: 'claude', model: 'some-model' } as const;
+  expect(resolve({ fixer }).fixer).toMatchObject(fixer);
+  expect(() => resolve({ fixer: { provider: 'claude' } })).toThrow('model');
+  // Whom to ask does not change what is captured.
+  expect(configHash(resolve({ fixer }), 'translations')).toBe(
+    configHash(resolve(), 'translations'),
+  );
+});
+
 test('puts the language where the app expects it', () => {
   const address = (switchLanguage: AksharConfig['switchLanguage']) =>
     addressFor(resolve({ switchLanguage }), '/cart?step=2', 'hi');

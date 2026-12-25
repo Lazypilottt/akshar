@@ -15,12 +15,24 @@ function cutBy({ box, clipX }: CapturedText) {
   return clipX ? Math.max(clipX.from - box.x, right(box) - clipX.to) : 0;
 }
 
+/** The box that a text runs over: one that can be seen, such as a button, or else its block. */
+const spilledBox = ({ box, panel, frame }: CapturedText) =>
+  [panel, frame].find(
+    (item) => item && Math.max(item.box.x - box.x, right(box) - right(item.box)) > TOLERANCE,
+  );
+
+/** What keeps a text from getting wider: the area that cuts it off, or the box that it leaves. */
+export const tooNarrow = (text: CapturedText) =>
+  text.clipX && (text.visibleEnd !== undefined || cutBy(text) > TOLERANCE)
+    ? text.clipX
+    : spilledBox(text);
+
 /** Class 1: text that is wider than the place it has. */
 export const overflow: Checker = ({ capture, viewport, language, sourceOf }) => {
   const problems: Problem[] = [];
   for (const text of capture.texts) {
     const source = sourceOf(text);
-    const { box, clipX, panel, frame } = text;
+    const { box, clipX, panel } = text;
     const common = {
       role: text.role,
       text: text.text,
@@ -72,10 +84,7 @@ export const overflow: Checker = ({ capture, viewport, language, sourceOf }) => 
       add('overflow.cut', severity, { room: area.width, place: clipX.selector }, area);
       continue;
     }
-    // A box that can be seen, such as a button, first; then the block that lays out the text.
-    const spilled = [panel, frame].find(
-      (item) => item && Math.max(item.box.x - box.x, right(box) - right(item.box)) > TOLERANCE,
-    );
+    const spilled = spilledBox(text);
     if (spilled) {
       const sourceBox = spilled === panel ? source?.panel : source?.frame;
       const english = source && sourceBox && right(source.box) - right(sourceBox.box) > TOLERANCE;

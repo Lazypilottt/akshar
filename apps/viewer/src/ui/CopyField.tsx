@@ -1,8 +1,7 @@
 import { Copy } from 'lucide-react';
-import { useT } from '../i18n';
 import { IconButton } from './Button';
 import styles from './CopyField.module.css';
-import { useToast } from './Toast';
+import { useCopy } from './useCopy';
 
 /** A piece of code with a button that copies it. With an address it is a link as well. */
 export function CopyField({
@@ -17,16 +16,7 @@ export function CopyField({
   copied: string;
   href?: string | undefined;
 }) {
-  const t = useT();
-  const toast = useToast();
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(copied);
-    } catch {
-      toast(t('copy.failed'));
-    }
-  };
+  const copy = useCopy();
   return (
     <span className={styles.field}>
       {href ? (
@@ -36,7 +26,7 @@ export function CopyField({
       ) : (
         <code>{text}</code>
       )}
-      <IconButton size="sm" label={label} onClick={() => void copy()}>
+      <IconButton size="sm" label={label} onClick={() => void copy(text, copied)}>
         <Copy />
       </IconButton>
     </span>

@@ -295,6 +295,26 @@ export const en = {
       fix: 'Add {names} to the {language} translation.',
     },
   },
+  css: {
+    'css.width':
+      'The box has a fixed width of {width} px. With min-width it keeps that size for short texts and grows with longer ones. The text wraps when there is no more room.',
+    'css.max-width':
+      'The box may be no wider than {width} px. This gives it all the width there is, and lets the text wrap when that is not enough.',
+    'css.wrap': 'The text may not wrap. This lets it take another line.',
+    'css.lines': 'This shows up to {lines} lines instead of {visible}.',
+    'css.height':
+      'The box has a fixed height[ of {height} px]. With min-height it keeps that size for short texts and grows with longer ones.',
+    'css.max-height': 'The box may be no higher than {height} px. This lets it grow with the text.',
+    'css.line-height':
+      'The marks of {language} need a line height of {minimum} here.[ The rule is only for {only}, so other languages stay as they are.]',
+    'css.font': 'Letters that {family} does not have come from {font}, and not from the device.',
+    'css.font-first':
+      '{family} has {script} letters, but not the rules that join them, so {font} has to come first.',
+    'css.font-page': 'The page already loads {font} for other texts.',
+    'css.font-load': 'The page does not load {font} yet. It also needs an @font-face rule for it.',
+    'css.break': 'Words stay whole, unless one is wider than a whole line.',
+    'css.word': 'This makes the box at least as wide as its longest word.',
+  },
   edges: {
     top: 'at the top',
     bottom: 'at the bottom',
@@ -339,6 +359,7 @@ export const en = {
   },
 } as const satisfies {
   findings: Record<string, FindingText>;
+  css: Record<string, string>;
   edges: Record<string, string>;
   roles: Record<string, string>;
   languages: Record<string, string>;
@@ -346,6 +367,8 @@ export const en = {
 };
 
 export type MessageId = keyof typeof en.findings;
+/** Why a rule for the style sheet helps. */
+export type ReasonId = keyof typeof en.css;
 export type FindingCatalog = {
   [Part in keyof typeof en]: Record<
     keyof (typeof en)[Part],

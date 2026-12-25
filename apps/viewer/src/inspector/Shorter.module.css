@@ -1,0 +1,100 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.section h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.section p,
+.left {
+  color: var(--text-muted);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius);
+}
+
+.option {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3);
+  cursor: pointer;
+}
+
+.option + .option {
+  border-top: var(--hairline) solid var(--line);
+}
+
+.option:hover {
+  background: var(--bg-hover);
+}
+
+.option:has(:checked) {
+  background: var(--accent-soft);
+}
+
+.option input {
+  width: var(--icon);
+  height: var(--icon);
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.words {
+  font-size: var(--text-lg);
+  overflow-wrap: break-word;
+}
+
+.size {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* The bar is as long as the text is wide. The line marks the end of the room. */
+.bar {
+  position: relative;
+  grid-column: 2 / -1;
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: linear-gradient(var(--good), var(--good)) no-repeat 0 0 / var(--need) 100% var(--line);
+}
+
+.bar[data-too-wide] {
+  background: linear-gradient(var(--critical), var(--critical)) no-repeat 0 0 / var(--need) 100%
+    var(--line);
+}
+
+.bar::after {
+  content: '';
+  position: absolute;
+  inset-block: calc(-1 * var(--space-half));
+  inset-inline-start: calc(var(--room) - var(--ring));
+  width: var(--ring);
+  background: var(--text);
+}
+
+.note {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.patch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}

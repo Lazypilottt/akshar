@@ -121,7 +121,6 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
   const stopServer = await startServer(config);
   const browsers = new Map<string, Promise<Browser>>();
   try {
-    const earlier = await store.prepare(hash, options.fresh ?? false);
     const local = isLocal(config.storybook ?? config.baseURL);
     const routes = await planRoutes(config);
     if (!local) {
@@ -194,16 +193,17 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
       }
     }
 
-    // The browsers start before anything is written, so that a browser that is not installed does
-    // not leave half a run behind.
+    // The browsers start and the messages are read before anything is written, so that a browser
+    // that is not installed does not leave half a run behind.
     const engines = await Promise.all(
       config.engines.map(async (name) => ({
         name,
         version: (await launch(name, profiles[0]!)).version(),
       })),
     );
-    const messages: Run['messages'] = {};
     const files = mode === 'pseudo' ? {} : await readMessages(config, note);
+    const earlier = await store.prepare(hash, options.fresh ?? false);
+    const messages: Run['messages'] = {};
     for (const [language, texts] of Object.entries(files)) {
       messages[language] = await store.writeMessages(language, texts);
     }
@@ -240,6 +240,7 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
     }
     if (earlier) note(`Continuing an unfinished run: ${done} of ${jobs.length} screens are there.`);
 
+    await store.writeRun(run);
     let saved = Date.now();
     const work = async () => {
       for (let job = waiting.shift(); job; job = waiting.shift()) {

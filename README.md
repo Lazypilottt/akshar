@@ -91,6 +91,44 @@ shows on which screens the sentences stand.
 Check only apps that are yours or that you may test. On sites that are not on your machine,
 Akshar follows `robots.txt`, opens one page at a time and waits between pages.
 
+## Fixing what it finds
+
+Every finding says in a sentence how to fix it. Where a style sheet can help, the report also has the
+CSS to copy, with the selector and the reason. Akshar makes it on your machine during `akshar run`.
+
+For a translation that is too long, Akshar can ask a language model for shorter ones:
+
+```js
+  // In akshar.config.mjs. "messages" has to be set too, so that Akshar knows the whole message.
+  fixer: {
+    provider: 'claude',
+    model: '...', // The name of a model of the Claude API
+    glossary: { hi: { Order: 'ऑर्डर' } },
+    tone: 'friendly',
+  },
+```
+
+```bash
+pnpm akshar fix --show -c path/to/akshar.config.mjs
+```
+
+prints what would be sent, and sends nothing. With `ANTHROPIC_API_KEY` in the environment,
+
+```bash
+pnpm akshar fix -c path/to/akshar.config.mjs
+```
+
+asks for suggestions. It measures each one with the font of the page, drops those that do not fit, and
+has the rest translated back to see whether the meaning is still there. The report shows what is left.
+Let someone who reads the language choose. "Download the patch" saves the choices as a JSON file with
+the language, the key, the old and the new text. Akshar never changes the files of your app.
+
+Only the message with its placeholders, its translation, the name of the screen, the kind of element,
+the glossary and the tone are sent, never what the screen shows in the placeholders. Each request
+costs money on your API account. Another service or model can take the place of Claude: `provider`
+can also be an object with the three functions of
+[`Provider`](packages/capture/src/provider.ts).
+
 ## Before there are translations
 
 ```bash
@@ -134,7 +172,7 @@ Malayalam and Urdu.
 - The **wall** shows every screen in every language. The worst screens come first. You can drag
   it like a map, and zoom with Ctrl or ⌘ and the wheel, with two fingers, or with `+` and `-`.
 - The **inspector** shows one screen next to the English one, with the exact place, the cause
-  and a fix for each finding. After a run in several browsers it can also show them side by
+  and a fix for each finding, often with CSS to copy and shorter translations. After a run in several browsers it can also show them side by
   side, and names the findings that only some of them have.
 - The **microscope** shows how the font builds one syllable: which characters it has, how they
   change places, which rule joins them, and where a dotted circle or a box comes from. Open it
@@ -154,6 +192,9 @@ same project planted these bugs and wrote the checkers, so expect worse results 
 ## Limits
 
 - It checks what the browser draws. It does not judge whether a translation is good.
+- The suggested CSS was tried on the demo shop only. Look at it before you use it.
+- `akshar fix` has not been used with a real language model yet, so nobody knows how good the
+  suggestions are. The shop uses examples that were written by a machine in advance.
 - The translations of the demo shop were written by a machine. No fluent reader has checked
   them yet.
 - Only Chromium says which fonts of the system it used. In Firefox and WebKit, texts in such fonts

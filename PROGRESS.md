@@ -597,6 +597,46 @@ sentences of the demo shop in a second. In a report, open "Findings" and filter 
 **Limits.** The source language has to be English. Translation files have to be JSON. Svelte and
 Angular templates are not read. Text that comes from a server is not in the code.
 
+## 18. Suggested fixes
+
+**What was built.** Two kinds of suggestions, both in the Inspector of the report:
+
+- **CSS.** For text that is too wide or cut off, for letters without a font and for broken syllables,
+  the report shows the CSS that fixes it, with a button to copy it and the reason. It follows fixed
+  rules, needs no network and is made in every run. Rules for fonts and line heights apply only to
+  the language that needs them.
+- **Shorter translations.** `akshar fix` asks a language model, measures every suggestion with the font
+  of the page, and drops what does not fit, loses a placeholder or has a typing mistake. Another
+  request translates the rest back without knowing the original, and a third compares the meaning. A
+  reader chooses in the report and saves the choices as a file. The app itself is never changed.
+
+**How to try it.** `pnpm sample-report && pnpm serve apps/viewer/.akshar/report` and open
+`/#/screen/profile/hi`. `pnpm akshar fix --show -c apps/bugbazaar/akshar.config.ts` prints what would
+be sent for the demo shop, after a run.
+
+**What was tested.**
+
+- All 41 CSS suggestions for the shop were added at once and the 624 screens captured again. All 41
+  findings were gone and none was new. The same with stress text: 46 of 46.
+- 11 of the 12 texts that are too wide have a shorter one that fits. With these in the shop, the 11
+  findings are gone. The texts are examples that a machine wrote in advance.
+- Tests for each CSS rule, which check a page, add the rule and check again. Tests for the search for
+  shorter texts, with a made-up provider. One makes sure that a name on the screen is never sent.
+- The part that talks to the Claude API was tested only against a small server on the same machine,
+  with good answers, declined ones, cut-off ones and a wrong key.
+
+**What went wrong.**
+
+- The line height that Akshar advised was too small in four scripts. The browser puts half of the
+  extra height above the line and half below, and the old rule added it on one side.
+- The first font rules applied to all languages and broke other pages. They now name the language.
+- One Urdu heading had two mistakes, and the second showed only when the first was fixed. The
+  suggestion now covers both.
+- When a browser was not installed, a run left an empty folder that blocked the next run.
+
+**Limits.** The model was never asked, because that needs an API key and costs money. So the goal of
+this part, the share of suggestions that a reader accepts in each language, is **not measured**.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
@@ -608,7 +648,15 @@ Angular templates are not read. Text that comes from a server is not in the code
    and the picture of that language's planted bugs. Then set the status in `reviews.json`.
    Name a reader only if they agree. Ask the same readers to read the file of their script in
    `packages/script/test/syllables`, and note it in the table in part 9.
-4. Run `pnpm test:speed` on a laptop with a graphics card. It prints the frame rate of the wall for
+4. Try `akshar fix` with a real model. This needs an API key of the Claude API and costs a little
+   money: at most 60 short requests for the demo shop. In the folder of the repository, run
+   `pnpm akshar run -c apps/bugbazaar/akshar.config.ts`, then set `ANTHROPIC_API_KEY` and
+   `AKSHAR_MODEL` (the name of a model) in the environment and run
+   `pnpm akshar fix -c apps/bugbazaar/akshar.config.ts`. Ask the readers of point 3 to choose in the
+   report and to send you the file from "Download the patch". Then
+   `pnpm exec tsx scripts/accepted-fixes.ts apps/bugbazaar/.akshar/run <files>` prints the table for
+   [docs/accuracy.md](docs/accuracy.md).
+5. Run `pnpm test:speed` on a laptop with a graphics card. It prints the frame rate of the wall for
    PixiJS and for the page. If both reach 60, PixiJS could go, which would make the code simpler.
 
 ## Blocked

@@ -1,11 +1,13 @@
+import { printRule } from '@akshar/fixer/print';
 import { LANGUAGES } from '@akshar/script/languages';
 import { Microscope } from 'lucide-react';
 import { useT } from '../i18n';
 import { CloseUp, CloseUpSkeleton } from '../report/CloseUp';
 import type { Finding, Occurrence, Rect, Report, Screen } from '../report/model';
-import { findingText, languageName, variantLabel } from '../report/names';
-import { Badge, Button, CopyField } from '../ui';
+import { findingText, languageName, reasonText, variantLabel } from '../report/names';
+import { Badge, Button, CodeBlock, CopyField } from '../ui';
 import styles from './FindingDetails.module.css';
+import { Shorter } from './Shorter';
 
 /** Texts without a letter of an Indian script have nothing for the Microscope. */
 const INDIAN = new RegExp(
@@ -35,6 +37,8 @@ export function FindingDetails({
 }) {
   const t = useT();
   const { cause, fix } = findingText(place?.message ?? finding.message);
+  const css = report.css.get(finding.id);
+  const shorter = report.shorter.get(finding.id);
   const others = [...new Set(finding.occurrences.map((item) => item.screen))]
     .filter((id) => id !== screen.id)
     .map((id) => report.screen.get(id)!);
@@ -49,6 +53,19 @@ export function FindingDetails({
       <div className={styles.fix}>
         <h3>{t('inspect.fix')}</h3>
         <p>{fix}</p>
+        {css && (
+          <div className={styles.css}>
+            <h4>{t('fix.css')}</h4>
+            <CodeBlock
+              code={css.rules.map(printRule).join('\n')}
+              label={t('fix.copy')}
+              copied={t('fix.copied')}
+            />
+            {css.reasons.map((reason) => (
+              <p key={reason.id}>{reasonText(reason)}</p>
+            ))}
+          </div>
+        )}
       </div>
       {place && (
         <div className={styles.closeUps}>
@@ -85,6 +102,7 @@ export function FindingDetails({
           {t('micro.open')}
         </Button>
       )}
+      {shorter && <Shorter fix={shorter} report={report} />}
       <dl className={styles.facts}>
         <dt>{t(report.run.mode === 'pseudo' ? 'inspect.stressText' : 'inspect.text')}</dt>
         <dd lang={finding.language}>{finding.text}</dd>

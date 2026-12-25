@@ -48,13 +48,22 @@ export async function buildReport(run: string, out: string): Promise<void> {
   for (const part of ['run.json', 'findings.json', 'captures', 'screenshots']) {
     await cp(join(run, part), join(out, 'data', part), { recursive: true });
   }
-  // Runs that were checked by an older version have no shapes for the Microscope.
-  if (await exists(join(run, 'shaping'))) {
-    await cp(join(run, 'shaping'), join(out, 'data/shaping'), { recursive: true });
+  // Runs that were checked by an older version have no shapes for the Microscope, and no fixes.
+  for (const part of ['shaping', 'fixes.json']) {
+    if (await exists(join(run, part))) {
+      await cp(join(run, part), join(out, 'data', part), { recursive: true });
+    }
   }
   const captured = screens.filter((screen) => screen.status === 'ok');
   await writeThumbnails({ ...info, screens: captured }, run, join(out, 'data/thumbs'));
   await writeFile(join(out, 'data/strings.json'), JSON.stringify(await strings(captured, run)));
+}
+
+/** Puts new fixes into a report that is there already. */
+export async function updateFixes(run: string, out: string): Promise<boolean> {
+  if (!(await exists(join(out, 'akshar-report')))) return false;
+  await cp(join(run, 'fixes.json'), join(out, 'data/fixes.json'));
+  return true;
 }
 
 /**
