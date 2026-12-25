@@ -84,6 +84,11 @@ export class Font {
     return this.#face.getName(6, 'en');
   }
 
+  /** Every character that the font has a glyph for. */
+  get characters(): number[] {
+    return [...this.#characters];
+  }
+
   /** Whether the font has a glyph for a character. Invisible characters need none. */
   has(codePoint: number): boolean {
     return this.#characters.has(codePoint) || isInvisible(codePoint);

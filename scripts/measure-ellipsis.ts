@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { inPage } from '@akshar/capture';
 import { graphemes, LANGUAGES, syllables } from '@akshar/script';
-import { browser, engine, openPage, shelf } from './bench';
+import { browser, drawnBy, engine, openPage, shelf } from './bench';
 import { root } from './lib';
 
 const TEXTS = 40;
@@ -50,7 +50,7 @@ async function measure(language: (typeof LANGUAGES)[number]) {
 
   /** Where the glyphs of every text start. */
   const starts = capture.texts.map((text) =>
-    shelf.typeset(text, capture, engine).pieces.flatMap(({ font, ...piece }) => {
+    shelf.typeset(text, capture, drawnBy).pieces.flatMap(({ font, ...piece }) => {
       const glyphs = font?.font.shape(text.text, { ...piece, language: code }) ?? [];
       return glyphs.map((glyph) => glyph.start);
     }),
@@ -80,7 +80,7 @@ async function measure(language: (typeof LANGUAGES)[number]) {
   };
   const room = capture.texts.map((text) => text.visibleEnd ?? text.text.length);
   const glyphs = capture.texts.map(
-    (text) => shelf.typeset(text, capture, engine).visibleEnd ?? text.text.length,
+    (text) => shelf.typeset(text, capture, drawnBy).visibleEnd ?? text.text.length,
   );
   const seen = [await colours(room), await colours(glyphs)];
   await page.close();

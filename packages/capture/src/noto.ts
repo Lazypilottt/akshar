@@ -3,7 +3,7 @@ import { access, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FONT_PROFILES, type FontProfile } from './font-profiles';
+import { familyOf } from './font-profiles';
 import fonts from './generated/noto.json' with { type: 'json' };
 
 const inRepository = fileURLToPath(new URL('../../../data/cache/fonts', import.meta.url));
@@ -14,12 +14,11 @@ const exists = (path: string) =>
   );
 
 /**
- * Returns a folder with the Noto fonts a profile needs. Missing files are downloaded once, checked
+ * Returns a folder that has the Noto fonts of these families. Missing files are downloaded once, checked
  * against their pinned SHA-256, and kept in the user's cache folder.
  */
-export async function notoFonts(profiles: FontProfile[]): Promise<string> {
-  const prefixes: string[] = profiles.flatMap((profile) => [...FONT_PROFILES[profile]]);
-  const needed = fonts.filter(({ file }) => prefixes.some((prefix) => file.startsWith(prefix)));
+export async function notoFonts(families: string[]): Promise<string> {
+  const needed = fonts.filter(({ file }) => families.includes(familyOf(file)));
   const complete = async (folder: string) =>
     (await Promise.all(needed.map(({ file }) => exists(join(folder, file))))).every(Boolean);
   if (await complete(inRepository)) return inRepository;

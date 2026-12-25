@@ -38,7 +38,7 @@ export class CheckedRun {
   static async open(folder: string, onNote?: (note: string) => void): Promise<CheckedRun> {
     const run = await readRun(folder);
     const { findings } = await readFindings(folder);
-    return new CheckedRun(folder, run, findings, new FontShelf(folder, run.systemFonts, onNote));
+    return new CheckedRun(folder, run, findings, new FontShelf(folder, run, onNote));
   }
 
   /** Every place where a finding shows, with its fonts ready to measure. */
@@ -52,7 +52,7 @@ export class CheckedRun {
         await this.fonts.prepare(capture);
         this.#captures.set(id, capture);
       }
-      places.push({ text: capture.texts[text]!, capture, engine: screen.engine, message });
+      places.push({ text: capture.texts[text]!, capture, screen, message });
     }
     return places;
   }

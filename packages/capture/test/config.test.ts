@@ -38,6 +38,32 @@ describe('config', () => {
     );
   });
 
+  test('a phone with few fonts can be given others', () => {
+    const fonts = (profile: NonNullable<AksharConfig['fontProfiles']>[number]) =>
+      resolve({ fontProfiles: [profile] }).fontProfiles[0]!.fonts;
+    const latin = ['Noto Sans', 'Noto Sans Mono'];
+    expect(fonts('low-end-android')).toEqual([...latin, 'Noto Sans Devanagari']);
+    expect(fonts({ name: 'low-end-android', viewports: ['phone'] })).toEqual([
+      ...latin,
+      'Noto Sans Devanagari',
+    ]);
+    expect(fonts({ name: 'low-end-android', fonts: ['Noto Sans Tamil'] })).toEqual([
+      ...latin,
+      'Noto Sans Tamil',
+    ]);
+    expect(fonts({ name: 'low-end-android', fonts: [] })).toEqual(latin);
+
+    expect(() => fonts({ name: 'low-end-android', fonts: ['Arial'] })).toThrow(
+      /fontProfiles\.0\.fonts\.0: .*"Noto Sans Tamil"/,
+    );
+    expect(() => fonts({ name: 'noto', fonts: ['Noto Sans Tamil'] })).toThrow(
+      'can only be chosen for low-end-android',
+    );
+    expect(() => resolve({ fontProfiles: ['noto', { name: 'noto' }] })).toThrow(
+      '"noto" is there twice',
+    );
+  });
+
   test('the hash changes with what is captured, not with how fast', () => {
     const hash = configHash(resolve(), 'translations');
     expect(configHash(resolve({ concurrency: 1, out: 'elsewhere' }), 'translations')).toBe(hash);

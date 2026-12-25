@@ -10,5 +10,5 @@ export {
   type ScriptCode,
 } from './languages';
 export { graphemes, syllables, type Segment } from './segment';
-export { scriptOf, scriptsOf, syllabicCategoryOf } from './unicode';
+export { isPictographic, scriptOf, scriptsOf, syllabicCategoryOf } from './unicode';
 export { words, type Word } from './words';

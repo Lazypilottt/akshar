@@ -10,7 +10,7 @@ import { chromium, type Browser } from 'playwright';
 import sharp from 'sharp';
 import { parse } from 'yaml';
 import { getLanguage } from '@akshar/script';
-import { prepareFontProfile, type FontProfile } from '@akshar/capture';
+import { FONT_PROFILES, prepareFonts, type FontProfile } from '@akshar/capture';
 import type { Plant } from '../apps/bugbazaar/src/plants/types';
 import { root } from './lib';
 
@@ -22,16 +22,13 @@ const { plants } = parse(await readFile(join(root, 'apps/bugbazaar/planted.yaml'
   plants: Plant[];
 };
 const open = async (profile: FontProfile) =>
-  chromium.launch({
-    env: {
-      ...process.env,
-      ...(await prepareFontProfile(
-        profile,
-        join(root, 'data/cache/fonts'),
-        join(root, 'data/cache/font-profiles'),
-      )),
-    },
-  });
+  chromium.launch(
+    await prepareFonts(
+      FONT_PROFILES[profile],
+      join(root, 'data/cache/fonts'),
+      join(root, 'data/cache/font-profiles', profile),
+    ),
+  );
 const [contrast, lowEnd, noto] = await Promise.all([
   open('contrast'),
   open('low-end-android'),

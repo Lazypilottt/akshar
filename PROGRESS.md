@@ -675,6 +675,39 @@ open "Compare". It shows two builds of the demo shop with different bugs.
 
 **Not tested.** The action has never run on GitHub. CI will do that with the first push.
 
+## 20. Phones with few fonts
+
+**What was built.** The font profile `low-end-android` was there since part 4, with a fixed list. Its
+fonts can now be chosen, and letters that no font has are also found in Firefox and WebKit.
+[docs/low-end-phones.md](docs/low-end-phones.md) explains what the profile shows, what it does not, and
+which scripts each version of Android has a font for.
+
+**How to try it.** The demo shop uses the profile on its small phone. Run
+`pnpm akshar run -c apps/bugbazaar/akshar.config.ts --viewports phone-small --languages ml` and open
+"One order": the same heading is fine with one set of fonts, and boxes with the other.
+
+**What was tested.**
+
+- The 4 planted headings show only with this profile. `akshar eval` now checks that: a bug that also
+  shows with other fonts does not count as found.
+- The whole shop in 12 languages: Chromium, Firefox and WebKit each find 108 of 108 planted bugs with
+  no false alarm. Firefox and WebKit found 104 before.
+- The shop with the fonts of Android 4.4: boxes in Gujarati, Odia and Punjabi, and in no other
+  language. Those are the scripts that Android 4.4 has no font for.
+- The shop without planted bugs in Firefox and WebKit, with translations and with stress text: no
+  finding.
+- A test in each browser that a word is as wide as the font of the profile makes it.
+
+**What went wrong.** Firefox had never seen the fonts of a profile. Its sandbox does not let pages read
+fonts in unusual folders, so every text without a web font was a row of boxes. No test looked at that,
+and I found it only when a word had the same width with and without its font. The earlier results of
+Firefox were right only because the demo shop uses web fonts nearly everywhere. With the fonts in place,
+one false alarm showed a second mistake: Firefox gives Urdu and numbers boxes of different heights, and
+Akshar took them for separate lines. Both are fixed and have tests.
+
+**Not tested.** A real phone. The table of Android versions comes from the source code of Android, not
+from phones.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the

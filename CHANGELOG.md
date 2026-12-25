@@ -15,6 +15,12 @@
 - `akshar baseline` accepts known findings, with a reason and a last day.
 - A GitHub Action checks pull requests, writes one comment with the new findings, and fails only for
   those that are bad enough.
+- The font profile `low-end-android` can be given the fonts of a certain phone. Letters that no font
+  has are now found in Firefox and WebKit, too.
+- Firefox did not see the fonts of the font profile. Every text without a web font was drawn as boxes,
+  also with the full set of fonts.
+- In Firefox, a line with Urdu and numbers was counted as several lines.
+- The width of the boxes for missing letters is no longer reported as text that is too wide.
 - The advised line height was too small for Telugu, Tamil, Malayalam and Kannada. It is now measured
   on both sides of the line.
 - A run that cannot start, for example without a browser, leaves the folder of the last run alone.

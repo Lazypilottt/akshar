@@ -28,9 +28,11 @@ export const tooNarrow = (text: CapturedText) =>
     : spilledBox(text);
 
 /** Class 1: text that is wider than the place it has. */
-export const overflow: Checker = ({ capture, viewport, language, sourceOf }) => {
+export const overflow: Checker = ({ capture, viewport, language, sourceOf, typeset }) => {
   const problems: Problem[] = [];
   for (const text of capture.texts) {
+    // The boxes of letters that no font has are not as wide as the letters.
+    if (typeset(text).missingLetters.length > 0) continue;
     const source = sourceOf(text);
     const { box, clipX, panel } = text;
     const common = {

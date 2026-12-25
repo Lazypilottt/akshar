@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { INK, LANGUAGES } from '@akshar/script';
-import { browser, engine, openPage, shelf } from './bench';
+import { browser, drawnBy, openPage, shelf } from './bench';
 import { root } from './lib';
 
 const TEXTS = 60;
@@ -69,7 +69,7 @@ async function samplesOf(language: (typeof LANGUAGES)[number]): Promise<Sample[]
     return {
       truth: Math.max(stickingOut(clipY!.from, -1), stickingOut(clipY!.to, 1)),
       usual: cut({ above: above * style.fontSize, below: below * style.fontSize }),
-      measured: cut(shelf.typeset(text, capture, engine).reach()[0]!),
+      measured: cut(shelf.typeset(text, capture, drawnBy).reach()[0]!),
     };
   });
 }

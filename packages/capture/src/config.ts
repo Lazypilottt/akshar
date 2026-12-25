@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Page } from 'playwright';
 import { z } from 'zod';
-import { FONT_PROFILES, type FontProfile } from './font-profiles';
+import { FONT_PROFILES, LATIN_FAMILIES, NOTO_FAMILIES, type FontProfile } from './font-profiles';
 import type { Provider } from './provider';
 import { SCHEMA_VERSION, viewport, type Engine, type Viewport } from './schema';
 
@@ -16,6 +16,18 @@ export interface RouteConfig {
   name?: string;
   /** Screens that need a few steps after the page opens, for example an open menu. */
   states?: { name: string; steps: Steps }[];
+}
+
+/** A set of system fonts, much like those of a certain kind of phone or computer. */
+export interface FontProfileChoice {
+  name: FontProfile;
+  /** Names of the viewports that show it. The default is all. */
+  viewports?: string[];
+  /**
+   * Only for low-end-android: the fonts that the phone has besides Noto Sans and Noto Sans Mono,
+   * for example Noto Sans Tamil. The default is Noto Sans Devanagari.
+   */
+  fonts?: string[];
 }
 
 /** How the app is told which language to show. `values` maps a code such as hi to the app's own. */
@@ -61,8 +73,8 @@ export interface AksharConfig {
   switchLanguage: LanguageSwitch;
   viewports?: (Omit<Viewport, 'scale'> & { scale?: number })[];
   engines?: Engine[];
-  /** System fonts the browser can see. A profile may be limited to some viewports. */
-  fontProfiles?: (FontProfile | { name: FontProfile; viewports: string[] })[];
+  /** System fonts the browser can see. */
+  fontProfiles?: (FontProfile | FontProfileChoice)[];
   /** Wait for this selector before a screen is captured. */
   ready?: string;
   /** Attribute that holds the message key of an element, for example data-i18n. */
@@ -110,7 +122,21 @@ const provider = z.custom<Provider>(
     ),
   'must be "claude" or an object with the functions shorten, translateBack and compare',
 );
-const profile = z.enum(Object.keys(FONT_PROFILES) as [FontProfile, ...FontProfile[]]);
+const profile = z
+  .strictObject({
+    name: z.enum(Object.keys(FONT_PROFILES) as [FontProfile, ...FontProfile[]]),
+    viewports: z.array(z.string()).optional(),
+    fonts: z.array(z.enum(NOTO_FAMILIES)).optional(),
+  })
+  .refine(({ name, fonts }) => name === 'low-end-android' || !fonts, {
+    path: ['fonts'],
+    error: 'can only be chosen for low-end-android. The other profiles have a fixed list.',
+  })
+  .transform(({ name, viewports, fonts }) => ({
+    name,
+    ...(viewports && { viewports }),
+    fonts: fonts ? [...new Set([...LATIN_FAMILIES, ...fonts])] : FONT_PROFILES[name],
+  }));
 
 const schema = z.strictObject({
   name: z.string().optional(),
@@ -165,10 +191,9 @@ const schema = z.strictObject({
     .min(1)
     .default(['chromium']),
   fontProfiles: z
-    .array(z.union([profile, z.strictObject({ name: profile, viewports: z.array(z.string()) })]))
+    .array(z.preprocess((item) => (typeof item === 'string' ? { name: item } : item), profile))
     .min(1)
-    .default(['noto'])
-    .transform((list) => list.map((item) => (typeof item === 'string' ? { name: item } : item))),
+    .default([{ name: 'noto', fonts: FONT_PROFILES.noto }]),
   ready: z.string().optional(),
   keyAttribute: z.string().optional(),
   stableAttributes: z.array(z.string()).default(['data-testid', 'data-test', 'data-cy']),
@@ -210,8 +235,11 @@ export function resolveConfig(config: unknown, folder: string): ResolvedConfig {
   if (data.routes.length === 0 && !data.storybook) {
     throw new Error('The config needs at least one route, or a Storybook address.');
   }
-  for (const profile of data.fontProfiles) {
-    for (const name of 'viewports' in profile ? profile.viewports : []) {
+  for (const [index, profile] of data.fontProfiles.entries()) {
+    if (data.fontProfiles.findIndex(({ name }) => name === profile.name) < index) {
+      throw new Error(`fontProfiles: "${profile.name}" is there twice.`);
+    }
+    for (const name of profile.viewports ?? []) {
       if (!data.viewports.some((item) => item.name === name)) {
         throw new Error(`fontProfiles: there is no viewport called "${name}".`);
       }

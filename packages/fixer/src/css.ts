@@ -2,19 +2,13 @@
  * Rules for the style sheet that take the cause of a finding away. They follow from what was
  * measured and need no model. Each names only the properties that have to change.
  */
-import type {
-  Capture,
-  CapturedText,
-  CssFix,
-  CssRule,
-  Engine,
-  Finding,
-} from '@akshar/capture/schema';
+import type { Capture, CapturedText, CssFix, CssRule, Finding } from '@akshar/capture/schema';
 import {
   familiesOf,
   isGeneric,
   shortSelector,
   tooNarrow,
+  type DrawnBy,
   type MessageId,
   type ReasonId,
   type Typeset,
@@ -25,7 +19,7 @@ import { getLanguage, LANGUAGES } from '@akshar/script';
 export interface Place {
   text: CapturedText;
   capture: Capture;
-  engine: Engine;
+  screen: DrawnBy;
   message: Finding['message'];
 }
 
@@ -35,7 +29,7 @@ type Rule = {
   reason: { id: ReasonId; params: Record<string, string | number> };
 };
 type Limit = NonNullable<CapturedText['clipY']> | NonNullable<CapturedText['panel']>;
-type TypesetOf = (text: CapturedText, capture: Capture, engine: Engine) => Typeset;
+type TypesetOf = (text: CapturedText, capture: Capture, screen: DrawnBy) => Typeset;
 
 const px = (value: number) => `${Math.round(value * 100) / 100}px`;
 const defined = <T>(items: (T | undefined)[]) => items.filter((item) => item !== undefined);
@@ -127,14 +121,14 @@ function lineHeight(places: Place[], language: string): Rule {
 }
 
 /** The web font that the page uses for a script in its other texts, if it has all the letters. */
-function fontOfPage({ text, capture, engine }: Place, script: string, typesetOf: TypesetOf) {
+function fontOfPage({ text, capture, screen }: Place, script: string, typesetOf: TypesetOf) {
   const own = familiesOf(text.style.fontFamily).map((name) => name.toLowerCase());
   const letters = Array.from(text.text)
     .filter((char) => /\p{L}/u.test(char))
     .map((char) => char.codePointAt(0)!);
   const counts = new Map<string, number>();
   for (const other of capture.texts) {
-    for (const { font: used, script: written } of typesetOf(other, capture, engine).pieces) {
+    for (const { font: used, script: written } of typesetOf(other, capture, screen).pieces) {
       if (!used || used.source !== 'web' || written !== script) continue;
       if (own.includes(used.family.toLowerCase()) || !used.font.joins(script)) continue;
       if (!letters.every((letter) => used.font.has(letter))) continue;
@@ -211,7 +205,7 @@ function rulesFor(finding: Finding, places: Place[], typesetOf: TypesetOf): Rule
         return [lineHeight(places, language), ...rules];
       }
       // Firefox does not say that a height is given, but nothing else cuts a single box off.
-      if (rules.length > 0 || !limits[0] || first.engine !== 'firefox') return rules;
+      if (rules.length > 0 || !limits[0] || first.screen.engine !== 'firefox') return rules;
       const css = { height: 'auto', 'min-height': px(Number(params['room'] ?? 0)) };
       const selector = selectorFor(limits[0].selector);
       return [{ selector, css, reason: { id: 'css.height', params: {} } }];

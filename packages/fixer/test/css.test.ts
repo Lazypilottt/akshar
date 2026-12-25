@@ -14,7 +14,7 @@ async function repair(language: string, html: string, english?: string) {
   const [problem] = problems;
   if (!problem) throw new Error('There is nothing to repair.');
   const { text, message } = problem;
-  const place = { text, capture, engine: screen.engine, message };
+  const place = { text, capture, screen, message };
   const finding = { id: 'one', language, message } as Finding;
   const fix = cssFix(finding, [place], (...args) => shelf.typeset(...args));
   const css = fix?.rules.map(printRule).join('\n');

@@ -5,11 +5,12 @@ import {
   webkit,
   type Browser,
   type BrowserContext,
+  type LaunchOptions,
   type Page,
 } from 'playwright';
 import sharp from 'sharp';
 import { configHash, type ResolvedConfig, type Steps } from './config';
-import { prepareFontProfile, type FontProfile } from './font-profiles';
+import { charactersOf, prepareFonts } from './font-profiles';
 import { parseFontFaces, usedFonts, watchFonts } from './fonts';
 import { readMessages } from './messages';
 import { notoFonts, systemFontFile } from './noto';
@@ -28,6 +29,7 @@ import { startServer } from './server';
 import { Store } from './store';
 
 const ENGINES = { chromium, firefox, webkit };
+type Profile = ResolvedConfig['fontProfiles'][number];
 /** WebP images can be at most 16,383 pixels high. */
 const MAX_IMAGE_HEIGHT = 16_000;
 const PAGE_TIMEOUT = 30_000;
@@ -49,7 +51,7 @@ interface Job {
   route: Route;
   steps: Steps | undefined;
   viewport: Viewport;
-  profile: FontProfile;
+  profile: Profile;
 }
 
 const slug = (text: string) =>
@@ -137,24 +139,22 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
     const profiles = config.fontProfiles.map((profile) => profile.name);
     const linux = process.platform === 'linux';
     if (!linux) note('Font profiles work only on Linux. The fonts of this computer are used.');
-    const fontFolder = linux ? await notoFonts(profiles) : '';
+    const families = config.fontProfiles.flatMap((profile) => profile.fonts);
+    const fontFolder = linux ? await notoFonts(families) : '';
     // Once per profile, because several browsers start at the same time.
-    const environments = new Map<FontProfile, Promise<Record<string, string>>>();
-    const environmentOf = (profile: FontProfile) => {
+    const prepared = new Map<string, Promise<LaunchOptions>>();
+    const optionsFor = ({ name, fonts }: Profile) => {
       const known =
-        environments.get(profile) ??
-        prepareFontProfile(profile, fontFolder, join(config.out, 'font-profiles'));
-      environments.set(profile, known);
+        prepared.get(name) ??
+        prepareFonts(fonts, fontFolder, join(config.out, 'font-profiles', name));
+      prepared.set(name, known);
       return known;
     };
-    const launch = (engine: Engine, profile: FontProfile) => {
-      const key = `${engine} ${profile}`;
+    const launch = (engine: Engine, profile: Profile) => {
+      const key = `${engine} ${profile.name}`;
       const browser =
         browsers.get(key) ??
-        (async () => {
-          const fonts = linux ? await environmentOf(profile) : {};
-          return ENGINES[engine].launch({ env: { ...process.env, ...fonts } as never });
-        })();
+        (async () => ENGINES[engine].launch(linux ? await optionsFor(profile) : {}))();
       browsers.set(key, browser);
       return browser;
     };
@@ -167,7 +167,7 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
         for (const viewport of config.viewports) {
           for (const engine of config.engines) {
             for (const profile of config.fontProfiles) {
-              if ('viewports' in profile && !profile.viewports.includes(viewport.name)) continue;
+              if (profile.viewports && !profile.viewports.includes(viewport.name)) continue;
               const fonts = linux ? profile.name : 'system';
               const id = [route.id, language, viewport.name, engine, fonts].join('--');
               const url = addressFor(config, route.path, shown(language));
@@ -185,7 +185,7 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
                 height: 0,
                 texts: 0,
               };
-              const job = { screen, route: plain, steps, viewport, profile: profile.name };
+              const job = { screen, route: plain, steps, viewport, profile };
               jobs.push({ ...job, shown: shown(language) });
             }
           }
@@ -198,7 +198,7 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
     const engines = await Promise.all(
       config.engines.map(async (name) => ({
         name,
-        version: (await launch(name, profiles[0]!)).version(),
+        version: (await launch(name, config.fontProfiles[0]!)).version(),
       })),
     );
     const files = mode === 'pseudo' ? {} : await readMessages(config, note);
@@ -206,6 +206,12 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
     const messages: Run['messages'] = {};
     for (const [language, texts] of Object.entries(files)) {
       messages[language] = await store.writeMessages(language, texts);
+    }
+    const systemCharacters: Run['systemCharacters'] = {};
+    if (linux && config.engines.some((engine) => engine !== 'chromium')) {
+      for (const { name, fonts } of config.fontProfiles) {
+        systemCharacters[name] = await charactersOf(fonts, fontFolder);
+      }
     }
     const run: Run = {
       schemaVersion: SCHEMA_VERSION,
@@ -221,6 +227,7 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
       engines,
       fontProfiles: linux ? profiles : ['system'],
       systemFonts: earlier?.systemFonts ?? {},
+      systemCharacters,
       messages,
       routes: routes.map(({ steps: _, ...route }) => route),
       screens: jobs.map((job) => job.screen),

@@ -5,12 +5,13 @@ export {
   resolveConfig,
   type AksharConfig,
   type FixerConfig,
+  type FontProfileChoice,
   type LanguageSwitch,
   type ResolvedConfig,
   type RouteConfig,
   type Steps,
 } from './config';
-export { FONT_PROFILES, prepareFontProfile, type FontProfile } from './font-profiles';
+export { charactersOf, FONT_PROFILES, prepareFonts, type FontProfile } from './font-profiles';
 export { usedFonts } from './fonts';
 export { notoFonts } from './noto';
 export { inPage, probe } from './probe';

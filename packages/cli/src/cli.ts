@@ -54,9 +54,7 @@ export function applyFlags(config: ResolvedConfig, flags: RunFlags): ResolvedCon
       typeof route === 'string' ? route : route.path,
     ),
     viewports,
-    fontProfiles: config.fontProfiles.filter(
-      (profile) => !('viewports' in profile) || profile.viewports.some(kept),
-    ),
+    fontProfiles: config.fontProfiles.filter(({ viewports: only }) => !only || only.some(kept)),
     engines: flags.engines ?? config.engines,
     concurrency: flags.concurrency ?? config.concurrency,
     // A run with stress text does not replace the one with translations.

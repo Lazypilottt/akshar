@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { expect, test } from 'vitest';
 import {
+  FONT_PROFILES,
   NoAnswer,
   notoFonts,
   type BackTask,
@@ -35,7 +36,7 @@ async function makeRun(html: string, english: string) {
   const folder = await mkdtemp(join(tmpdir(), 'akshar-fix-'));
   const { problems, capture, screen } = await check.inspect('hi', html, english);
   for (const part of ['captures', 'messages', 'fonts']) await mkdir(join(folder, part));
-  const noto = await notoFonts(['noto']);
+  const noto = await notoFonts(FONT_PROFILES.noto);
   const systemFonts: Record<string, string> = {};
   for (const { postScriptName } of capture.texts.flatMap((text) => text.fonts)) {
     const file = `fonts/${postScriptName}.ttf`;

@@ -3,20 +3,20 @@ import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, firefox, webkit, type Page } from 'playwright';
-import { inPage, notoFonts, prepareFontProfile, probe } from '@akshar/capture';
+import { FONT_PROFILES, inPage, notoFonts, prepareFonts, probe } from '@akshar/capture';
 import { SCHEMA_VERSION, type Capture, type Engine } from '@akshar/capture/schema';
 import type { LANGUAGES } from '@akshar/script';
 import { FontShelf } from '../packages/checkers/src/typeset';
 
 /** The browser named on the command line. */
 export const engine = (process.argv[2] ?? 'chromium') as Engine;
-const folder = await notoFonts(['noto']);
+export const drawnBy = { engine, fonts: 'noto' };
+const folder = await notoFonts(FONT_PROFILES.noto);
 const work = await mkdtemp(join(tmpdir(), 'akshar-measure-'));
-const env = await prepareFontProfile('noto', folder, work);
-export const browser = await { chromium, firefox, webkit }[engine].launch({
-  env: { ...process.env, ...env } as never,
-});
-export const shelf = new FontShelf(folder, {});
+export const browser = await { chromium, firefox, webkit }[engine].launch(
+  await prepareFonts(FONT_PROFILES.noto, folder, work),
+);
+export const shelf = new FontShelf(folder, { systemFonts: {}, systemCharacters: {} });
 
 const fileOf = (family: string) => `${family.replaceAll(/["' ]/g, '')}-Regular.ttf`;
 const face = async (family: string) => {

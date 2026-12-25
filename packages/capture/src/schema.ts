@@ -75,6 +75,11 @@ export const run = z.object({
   fontProfiles: z.array(z.string()),
   /** System fonts that drew text, by PostScript name, with their copy in the run folder. */
   systemFonts: z.record(z.string(), z.string()),
+  /**
+   * The characters that the system fonts of a profile have, as a unicode-range. Only in runs with
+   * Firefox or WebKit, which do not say which font they used.
+   */
+  systemCharacters: z.record(z.string(), z.string()).default({}),
   /** Copies of the translation files, by language: one list of keys and texts each. */
   messages: z.record(z.string(), z.string()).default({}),
   routes: z.array(route),

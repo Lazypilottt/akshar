@@ -289,6 +289,17 @@ export function probe(options: ProbeOptions): ProbeResult {
   const texts: ProbeResult['texts'] = [];
   const nodes: Node[] = [];
 
+  /**
+   * Whether two letters are on one line. Where Urdu and Latin meet, Firefox gives each of them a box
+   * as tall as its own font, so their tops differ although they stand on the same line.
+   */
+  function isSameLine(a: { top: number; bottom: number }, b: { top: number; bottom: number }) {
+    if (Math.abs(a.top - b.top) <= 1) return true;
+    const heights = [a.bottom - a.top, b.bottom - b.top] as const;
+    if (Math.abs(heights[0] - heights[1]) <= 1) return false;
+    return Math.abs(a.top + a.bottom - b.top - b.bottom) < Math.min(...heights);
+  }
+
   /** One entry per run of neighbouring text nodes, which is what a reader sees as one string. */
   function addText(run: Text[]) {
     const element = run[0]!.parentElement ?? (run[0]!.getRootNode() as ShadowRoot).host;
@@ -322,8 +333,10 @@ export function probe(options: ProbeOptions): ProbeResult {
         if (!box) continue;
         if (box.width > 0) lastWide = at + 1;
         const last = lines.at(-1);
-        if (last && Math.abs(last.box.top - box.top) <= 1) {
+        if (last && isSameLine(last.box, box)) {
           last.end = at + 1;
+          last.box.top = Math.min(last.box.top, box.top);
+          last.box.bottom = Math.max(last.box.bottom, box.bottom);
           last.box.left = Math.min(last.box.left, box.left);
           last.box.right = Math.max(last.box.right, box.right);
         } else if (box.height > 0) {

@@ -35,7 +35,7 @@ test('flags narrow the config', () => {
   expect(narrow.languages).toEqual(['ta']);
   expect(narrow.routes).toEqual([{ path: '/cart' }]);
   expect(narrow.viewports.map((viewport) => viewport.name)).toEqual(['desktop']);
-  expect(narrow.fontProfiles).toEqual([{ name: 'noto' }]);
+  expect(narrow.fontProfiles.map((profile) => profile.name)).toEqual(['noto']);
   expect(narrow.concurrency).toBe(2);
 });
 

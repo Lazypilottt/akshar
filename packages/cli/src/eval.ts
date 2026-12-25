@@ -21,7 +21,7 @@ const plantSchema = z.object({
   description: z.string(),
   /** Other classes that the same mistake also causes. */
   also: z.array(z.int()).default([]),
-  /** Only visible with this font profile. */
+  /** Shows only with this font profile. Seen with another one, it is a different bug. */
   profile: z.string().optional(),
   /** Whether a run with stress text shows it: only such a run, or that one and translations. */
   mode: z.enum(['pseudo', 'both']).optional(),
@@ -52,10 +52,11 @@ const classOf = (number: number) => FAILURE_CLASSES[number - 1]!;
 /**
  * Compares findings with a list of planted bugs. A finding matches a bug when route, language and
  * class are the same and the selector names the same element. Everything else is a false alarm,
- * also when it stands at a planted place but has the wrong class.
+ * also when it stands at a planted place but has the wrong class, or shows with fonts that should
+ * hide it.
  */
 export function evaluate(
-  run: Pick<Run, 'routes' | 'languages' | 'mode' | 'fontProfiles'>,
+  run: Pick<Run, 'routes' | 'languages' | 'mode' | 'fontProfiles' | 'screens'>,
   findings: Finding[],
   plants: Plant[],
   checked: readonly FailureClass[],
@@ -85,6 +86,9 @@ export function evaluate(
     return !reason;
   });
 
+  const fontsOf = new Map(run.screens.map((screen) => [screen.id, screen.fonts]));
+  const onlyWith = (profile: string, { occurrences }: Finding) =>
+    occurrences.every(({ screen }) => fontsOf.get(screen) === profile);
   const at = (finding: Finding, plant: Plant) =>
     path.get(finding.route) === plant.route &&
     finding.language === plant.language &&
@@ -94,7 +98,10 @@ export function evaluate(
   const falseAlarms: Finding[] = [];
   for (const finding of findings) {
     const here = plants.filter((plant) => at(finding, plant));
-    const matches = here.filter((plant) => kindOf(plant) === finding.class);
+    const matches = here.filter(
+      (plant) =>
+        kindOf(plant) === finding.class && (!plant.profile || onlyWith(plant.profile, finding)),
+    );
     if (matches.length > 0) {
       matches.forEach((plant) => found.add(plant));
       right.set(finding.class, (right.get(finding.class) ?? 0) + 1);

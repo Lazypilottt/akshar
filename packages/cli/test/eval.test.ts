@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { FailureClass, Finding } from '@akshar/capture/schema';
+import type { FailureClass, Finding, Screen } from '@akshar/capture/schema';
 import { evaluate, findingsIn, formatEvaluation, type Plant } from '../src/eval';
 
 const run = {
@@ -10,6 +10,7 @@ const run = {
   languages: ['hi', 'ta'],
   mode: 'translations' as const,
   fontProfiles: ['noto'],
+  screens: [],
 };
 const plant = (id: string, changes: Partial<Plant> = {}): Plant => ({
   ...{ id, class: 1, language: 'hi', route: '/', selector: '[data-i18n="a"]' },
@@ -84,6 +85,20 @@ test('bugs that this run cannot show are listed with the reason, not counted', (
     'its class has no checker yet',
   ]);
   expect(formatEvaluation(result)).toContain('| all | 0 | 0 | 0 | – | – |');
+});
+
+test('a bug that needs few fonts must not show with others', () => {
+  const place = (screen: string) => ({ screen }) as Finding['occurrences'][number];
+  const screens = ['noto', 'low-end-android'].map((fonts) => ({ id: fonts, fonts }) as Screen);
+  const both = { ...run, fontProfiles: ['noto', 'low-end-android'], screens };
+  const plants = [plant('font', { profile: 'low-end-android' })];
+  const only = finding({ occurrences: [place('low-end-android')] });
+  expect(evaluate(both, [only], plants, checked)).toMatchObject({ missed: [], falseAlarms: [] });
+  const everywhere = finding({ occurrences: [place('low-end-android'), place('noto')] });
+  expect(evaluate(both, [everywhere], plants, checked)).toMatchObject({
+    missed: plants,
+    falseAlarms: [everywhere],
+  });
 });
 
 test('every browser is scored on its own', () => {

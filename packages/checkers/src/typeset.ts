@@ -4,8 +4,8 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Capture, CapturedText, Engine, FontFace, Run } from '@akshar/capture/schema';
-import { graphemes } from '@akshar/script';
+import type { Capture, CapturedText, Engine, FontFace, Run, Screen } from '@akshar/capture/schema';
+import { graphemes, isLetterScript, isPictographic, scriptOf } from '@akshar/script';
 import { isInvisible, pieces, type Font, type Glyph, type Piece } from '@akshar/script/shape';
 import { readFont } from '@akshar/script/read-font';
 
@@ -73,21 +73,30 @@ function rangeTest(descriptor: string): (codePoint: number) => boolean {
   return (codePoint) => ranges.some(([from, to]) => codePoint >= from! && codePoint <= to!);
 }
 
+type SystemFonts = Pick<Run, 'systemFonts' | 'systemCharacters'>;
+/** What decides how a text is drawn, besides its fonts. */
+export type DrawnBy = Pick<Screen, 'engine' | 'fonts'>;
+
 /** The fonts of a run. Each file is read once. */
 export class FontShelf {
   readonly #folder: string;
   readonly #systemFonts: Run['systemFonts'];
+  /** Whether the system fonts of a profile have a character. */
+  readonly #profiles: Map<string, (codePoint: number) => boolean>;
   readonly #files = new Map<string, Promise<Font | undefined>>();
   readonly #fonts = new Map<string, Font | undefined>();
   readonly #onNote: (note: string) => void;
 
   constructor(
     folder: string,
-    systemFonts: Run['systemFonts'],
+    { systemFonts, systemCharacters }: SystemFonts,
     onNote: (note: string) => void = () => undefined,
   ) {
     this.#folder = folder;
     this.#systemFonts = systemFonts;
+    this.#profiles = new Map(
+      Object.entries(systemCharacters).map(([name, ranges]) => [name, rangeTest(ranges)]),
+    );
     this.#onNote = onNote;
   }
 
@@ -155,7 +164,7 @@ export class FontShelf {
     return [...listed, ...system];
   }
 
-  typeset(text: CapturedText, capture: Capture, engine: Engine = 'chromium'): Typeset {
+  typeset(text: CapturedText, capture: Capture, { engine, fonts }: DrawnBy): Typeset {
     const stack = this.#stack(text, capture.fontFaces);
     const fontFor = (syllable: string) => {
       const codePoints = Array.from(syllable, (char) => char.codePointAt(0)!);
@@ -164,16 +173,23 @@ export class FontShelf {
       )?.used;
     };
     const found = pieces(text.text, fontFor);
-    // Only Chromium names the fonts of the system, and only on Linux can they be read. Without
-    // them nobody can say that a character is missing.
+    // Chromium names the fonts of the system, and on Linux they can be read. The other browsers do
+    // not, but there the profile decides which characters the system has. Without either nobody can
+    // say that a character is missing.
+    const inProfile = engine === 'chromium' ? undefined : this.#profiles.get(fonts);
     const known =
-      text.fonts.length > 0 &&
-      text.fonts.every(({ source, postScriptName }) => {
-        return source === 'web' || postScriptName in this.#systemFonts;
-      });
+      inProfile !== undefined ||
+      (text.fonts.length > 0 &&
+        text.fonts.every(({ source, postScriptName }) => {
+          return source === 'web' || postScriptName in this.#systemFonts;
+        }));
     const has = (char: string) => {
       const codePoint = char.codePointAt(0)!;
-      return stack.some(({ used, covers }) => used.font.has(codePoint) && covers(codePoint));
+      if (stack.some(({ used, covers }) => used.font.has(codePoint) && covers(codePoint))) {
+        return true;
+      }
+      // Firefox brings its own font for emoji.
+      return inProfile?.(codePoint) || (engine === 'firefox' && isPictographic(codePoint));
     };
     const missing = found
       .filter((piece) => !piece.font && known)
@@ -240,6 +256,11 @@ export class Typeset implements FontFacts {
     this.first = facts.first;
     this.webFamily = facts.webFamily;
     this.isWaiting = facts.isWaiting;
+  }
+
+  /** The missing characters that are letters of a script, and not signs or emoji. */
+  get missingLetters(): string[] {
+    return this.missing.filter((char) => isLetterScript(scriptOf(char.codePointAt(0)!)));
   }
 
   /**

@@ -12,7 +12,7 @@ export function widthOf(words: string, place: Place, fonts: FontShelf): number |
     text: words,
     lines: [{ box: rest.box, start: 0, end: words.length }],
   };
-  const layout = fonts.typeset(text, place.capture, place.engine);
+  const layout = fonts.typeset(text, place.capture, place.screen);
   if (!layout.complete) return undefined;
   const { fontSize, letterSpacing } = text.style;
   const advance = layout.lines.flat().reduce((sum, glyph) => sum + glyph.advance, 0);

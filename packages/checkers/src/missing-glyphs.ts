@@ -1,4 +1,4 @@
-import { isLetterScript, LANGUAGES, scriptOf } from '@akshar/script';
+import { LANGUAGES, scriptOf } from '@akshar/script';
 import { params, type Checker, type Problem } from './types';
 import { familiesOf, isGeneric, type TextPiece } from './typeset';
 
@@ -27,7 +27,7 @@ export const missingGlyphs: Checker = ({ capture, language, typeset }) => {
         },
       });
 
-    const letter = layout.missing.find((char) => isLetterScript(scriptOf(char.codePointAt(0)!)));
+    const [letter] = layout.missingLetters;
     if (letter) {
       const script = scriptOf(letter.codePointAt(0)!);
       const inScript = (char: string) =>

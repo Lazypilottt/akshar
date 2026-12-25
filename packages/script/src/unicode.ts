@@ -37,6 +37,7 @@ function lookup({ values, data }: PackedTable): (codePoint: number) => string | 
 
 export const graphemeBreakOf = lookup(tables.graphemeBreak);
 export const conjunctBreakOf = lookup(tables.conjunctBreak);
+/** Whether a character is an emoji, or may become one. */
 export const isPictographic = lookup(tables.pictographic);
 export const syllabicCategoryOf = lookup(tables.syllabicCategory);
 export const positionalCategoryOf = lookup(tables.positionalCategory);

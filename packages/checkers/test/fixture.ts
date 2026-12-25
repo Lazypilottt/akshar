@@ -3,7 +3,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, firefox, webkit, type Browser } from 'playwright';
 import { afterAll, beforeAll } from 'vitest';
-import { inPage, notoFonts, prepareFontProfile, probe, usedFonts } from '@akshar/capture';
+import {
+  charactersOf,
+  FONT_PROFILES,
+  inPage,
+  notoFonts,
+  prepareFonts,
+  probe,
+  usedFonts,
+  type FontProfile,
+} from '@akshar/capture';
 import {
   SCHEMA_VERSION,
   type Capture,
@@ -15,24 +24,27 @@ import { checkScreen, FontShelf, type Problem, type Wording } from '../src';
 
 const VIEWPORT = { name: 'phone', width: 360, height: 640, scale: 1 };
 
-/** Opens small pages in one browser with the Noto fonts and runs the checkers on them. */
-export function fixtures(engine: Engine = 'chromium') {
+/** Opens small pages in one browser with a fixed set of fonts and runs the checkers on them. */
+export function fixtures(engine: Engine = 'chromium', profile: FontProfile = 'noto') {
+  const families = FONT_PROFILES[profile];
+  const drawnBy = { engine, fonts: profile };
   let browser: Browser;
   let shelf: FontShelf;
   let work: string;
   beforeAll(async () => {
     work = await mkdtemp(join(tmpdir(), 'akshar-fonts-'));
-    const folder = await notoFonts(['noto']);
+    const folder = await notoFonts(families);
     const files = await readdir(folder);
     // Fonts of the system come from the cache, and those of a page from a new folder.
-    shelf = new FontShelf(
-      '/',
-      Object.fromEntries(files.map((file) => [file.slice(0, -4), join(folder, file)])),
+    const systemFonts = Object.fromEntries(
+      files.map((file) => [file.slice(0, -4), join(folder, file)]),
     );
-    const env = await prepareFontProfile('noto', folder, work);
-    browser = await { chromium, firefox, webkit }[engine].launch({
-      env: { ...process.env, ...env } as Record<string, string>,
-    });
+    const systemCharacters =
+      engine === 'chromium' ? {} : { [profile]: await charactersOf(families, folder) };
+    shelf = new FontShelf('/', { systemFonts, systemCharacters });
+    browser = await { chromium, firefox, webkit }[engine].launch(
+      await prepareFonts(families, folder, work),
+    );
   });
   afterAll(() => browser.close());
 
@@ -79,8 +91,8 @@ export function fixtures(engine: Engine = 'chromium') {
     mode: Run['mode'] = 'translations',
   ) {
     const screen: Screen = {
-      ...{ id: language, route: 'home', language, viewport: 'phone', engine },
-      ...{ fonts: 'noto', url: '', status: 'ok', width: 360, height: 640, texts: 0 },
+      ...{ id: language, route: 'home', language, viewport: 'phone' },
+      ...{ ...drawnBy, url: '', status: 'ok', width: 360, height: 640, texts: 0 },
     };
     const run = { mode, viewports: [VIEWPORT], allowWords };
     const source = english === undefined ? undefined : (await open(english, 'en')).capture;
@@ -94,7 +106,7 @@ export function fixtures(engine: Engine = 'chromium') {
   /** The first text of a page as Akshar lays it out, and a picture of the page. */
   async function layout(language: string, html: string) {
     const { capture, picture } = await open(html, language);
-    return { layout: shelf.typeset(capture.texts[0]!, capture, engine), picture };
+    return { layout: shelf.typeset(capture.texts[0]!, capture, drawnBy), picture };
   }
   /** The problems on a page with stress text. */
   const stress = (language: string, html: string, english: string) =>

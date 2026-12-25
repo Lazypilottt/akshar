@@ -21,7 +21,7 @@ viewport.
 ## Results
 
 Chromium, 12 screens, 12 languages and English, 3 viewports and one more with the fonts of a
-low-end Android phone.
+low-end Android phone ([what that means](low-end-phones.md)).
 
 | Kind of bug     | Planted | Found | False alarms |  Recall | Precision |
 | --------------- | ------: | ----: | -----------: | ------: | --------: |
@@ -47,15 +47,13 @@ were also run on 255,144 words of real translations, and gave no false alarm the
 The same list, on the smallest viewport only, also with the fonts of a low-end phone. `akshar eval`
 scores every browser on its own.
 
-| Browser     | Planted | Found | False alarms | Recall | Precision |
-| ----------- | ------: | ----: | -----------: | -----: | --------: |
-| Firefox 155 |     108 |   104 |            1 | 96.3 % |    99.0 % |
-| WebKit 26.6 |     108 |   104 |            0 | 96.3 % |   100.0 % |
+| Browser     | Planted | Found | False alarms |  Recall | Precision |
+| ----------- | ------: | ----: | -----------: | ------: | --------: |
+| Firefox 155 |     108 |   108 |            0 | 100.0 % |   100.0 % |
+| WebKit 26.6 |     108 |   108 |            0 | 100.0 % |   100.0 % |
 
-Both miss the same 4 bugs: headings that show boxes on a phone without a font for their script. Only
-Chromium says which font of the system it used. The false alarm in Firefox is one of these
-headings. Its boxes are wider than the letters, so the page scrolls sideways. That is true, but it
-is not the planted bug.
+Four of the bugs are headings that show boxes on a phone without a font for their script. They count as
+found only when they do not show with the other fonts. Version 0.2 missed them in both browsers.
 
 The shop without planted bugs, with stress text in all languages, gives no finding in either.
 

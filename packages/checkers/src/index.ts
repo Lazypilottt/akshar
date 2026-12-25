@@ -6,7 +6,7 @@ export { findLibrary, shapeOf, type Library } from './code/library';
 export { renderMessage, renderReason, type MessageId, type ReasonId } from './messages';
 export { tooNarrow } from './overflow';
 export { scriptOfText } from './script';
-export { familiesOf, FontShelf, isGeneric, type Typeset } from './typeset';
+export { familiesOf, FontShelf, isGeneric, type DrawnBy, type Typeset } from './typeset';
 export { shortSelector } from './types';
 export { fixedParts, loosely, Wording } from './wording';
 export type { Checker, Problem, ScreenInput } from './types';

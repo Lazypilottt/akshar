@@ -78,6 +78,14 @@ pnpm exec playwright install firefox webkit
 pnpm akshar run -c path/to/akshar.config.mjs --engines chromium,firefox,webkit
 ```
 
+To see where a phone without fonts for your languages would show empty boxes, check one screen size
+with fewer system fonts. [docs/low-end-phones.md](docs/low-end-phones.md) explains the list and what
+it leaves out:
+
+```js
+  fontProfiles: ['noto', { name: 'low-end-android', viewports: ['phone'] }],
+```
+
 ```bash
 pnpm akshar strings -c path/to/akshar.config.mjs
 ```
@@ -228,6 +236,8 @@ same project planted these bugs and wrote the checkers, so expect worse results 
   them yet.
 - Only Chromium says which fonts of the system it used. In Firefox and WebKit, texts in such fonts
   are checked less closely.
+- The font profile for low-end Android phones shows which texts need a font of the phone. It is not a
+  copy of a certain phone: [docs/low-end-phones.md](docs/low-end-phones.md) says what differs.
 - WebKit on Linux draws Urdu in Nastaliq with letters in the wrong places. Safari uses other code
   for this, so look at Urdu in Safari itself.
 - Text that the app itself cuts or wraps in a syllable is recognised with the translation files,

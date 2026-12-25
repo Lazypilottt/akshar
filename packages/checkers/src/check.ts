@@ -73,7 +73,7 @@ export function checkScreen(
   const pair = pairTexts(source);
   const laidOut = new Map<CapturedText, Typeset>();
   const typeset = (text: CapturedText) => {
-    const known = laidOut.get(text) ?? fonts.typeset(text, capture, screen.engine);
+    const known = laidOut.get(text) ?? fonts.typeset(text, capture, screen);
     laidOut.set(text, known);
     return known;
   };
@@ -193,7 +193,7 @@ export function onlyInCode(problems: readonly CodeProblem[]): CodeFinding[] {
 /** Checks every screen of a run. Writes findings.json and the shaping folder next to run.json. */
 export async function checkRun(folder: string, onNote?: (note: string) => void): Promise<Findings> {
   const run = await readRun(folder);
-  const fonts = new FontShelf(folder, run.systemFonts, onNote);
+  const fonts = new FontShelf(folder, run, onNote);
   const captured = run.screens.filter((screen) => screen.status === 'ok');
   const groups = Map.groupBy(captured, ({ route, viewport, engine, fonts }) =>
     [route, viewport, engine, fonts].join('\n'),
@@ -243,14 +243,14 @@ export async function checkRun(folder: string, onNote?: (note: string) => void):
   await writeFile(join(folder, 'findings.json'), `${JSON.stringify(findings, null, 1)}\n`);
 
   const microscopes = new Map<string, Microscope>();
-  const engines = new Map(run.screens.map(({ id, engine }) => [id, engine]));
+  const screens = new Map(run.screens.map((screen) => [screen.id, screen]));
   for (const finding of findings.findings) {
     const worst = finding.occurrences[0]!;
     const capture = captures.get(worst.screen)!;
     const microscope = microscopes.get(finding.language) ?? new Microscope(finding.language);
     microscopes.set(finding.language, microscope);
     const text = capture.texts[worst.text]!;
-    microscope.add(finding, fonts.typeset(text, capture, engines.get(worst.screen)));
+    microscope.add(finding, fonts.typeset(text, capture, screens.get(worst.screen)!));
   }
   await rm(join(folder, 'shaping'), { recursive: true, force: true });
   await mkdir(join(folder, 'shaping'));
