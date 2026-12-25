@@ -73,6 +73,18 @@ test(`answers every action within ${BUDGET_MS} ms`, async ({ page }) => {
     .waitFor();
   await measure('next finding', press('j'));
   await measure('next language', press(']'));
+  await page.goto('/#/screen/home/ta');
+  const microscope = page.getByRole('button', { name: /^See how the font/ });
+  await microscope.waitFor();
+  await measure('open the microscope', () => microscope.click());
+  await measure('move through the steps', async () => {
+    await page.getByRole('slider', { name: 'Step' }).focus();
+    for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'Home']) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(100);
+    }
+  });
+  await measure('close the microscope', press('Escape'));
   await measure('findings', async () => {
     await page.keyboard.press('g');
     await page.keyboard.press('f');

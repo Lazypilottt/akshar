@@ -125,6 +125,9 @@ Malayalam and Urdu.
 - The **inspector** shows one screen next to the English one, with the exact place, the cause
   and a fix for each finding. After a run in several browsers it can also show them side by
   side, and names the findings that only some of them have.
+- The **microscope** shows how the font builds one syllable: which characters it has, how they
+  change places, which rule joins them, and where a dotted circle or a box comes from. Open it
+  from a finding with the button "See how the font builds the letters".
 - The **table of findings** has the same content for reading in order and for screen readers.
 
 Filters, search and the open finding are part of the address, so you can send a link to any
@@ -148,6 +151,9 @@ same project planted these bugs and wrote the checkers, so expect worse results 
 - Text that the app itself cuts or wraps in a syllable is recognised with the translation files,
   or when the same text stands complete on another screen. Without either, only the clear cases
   are found.
+- The microscope shapes each syllable on its own. A font may draw it a little differently next to
+  other letters. It needs to know the font, so it does not work for fonts of the system in Firefox
+  and WebKit.
 - Stress text is only as wide as most translations. A translation can still be longer.
 - Fonts of the system can be examined only on Linux.
 

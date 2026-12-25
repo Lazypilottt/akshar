@@ -1,0 +1,148 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.intro {
+  line-height: var(--leading-indic);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.syllable {
+  font-size: var(--text-lg);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--steps-width);
+  gap: var(--space-6);
+  width: 100%;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.caption {
+  min-height: var(--caption-height);
+}
+
+.caption h3 {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-lg);
+}
+
+.caption p {
+  line-height: var(--leading-indic);
+}
+
+/* Some marks reach over the edge of their box. */
+.mark {
+  display: inline-block;
+  margin-inline-end: var(--space-1);
+}
+
+.rules {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.rules code {
+  margin-inline-start: var(--space-1);
+  padding: var(--space-half) var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+}
+
+.heading {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.characters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.character {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--text-xs);
+  transition: border-color var(--slow) var(--ease);
+}
+
+.active {
+  border-color: var(--accent);
+}
+
+.letter {
+  font-size: var(--text-xl);
+}
+
+.role {
+  display: block;
+  color: var(--text-muted);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) var(--space-3);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius);
+  text-align: start;
+  background: none;
+  cursor: pointer;
+}
+
+.step:hover {
+  background: var(--bg-hover);
+}
+
+.step[aria-current] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.number {
+  min-width: var(--space-4);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+@media (width < 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -157,12 +157,13 @@ export class FontShelf {
 
   typeset(text: CapturedText, capture: Capture, engine: Engine = 'chromium'): Typeset {
     const stack = this.#stack(text, capture.fontFaces);
-    const found = pieces(text.text, (syllable) => {
+    const fontFor = (syllable: string) => {
       const codePoints = Array.from(syllable, (char) => char.codePointAt(0)!);
       return stack.find(({ used, covers }) =>
         codePoints.every((char) => used.font.has(char) && (covers(char) || isInvisible(char))),
       )?.used;
-    });
+    };
+    const found = pieces(text.text, fontFor);
     // Only Chromium names the fonts of the system, and only on Linux can they be read. Without
     // them nobody can say that a character is missing.
     const known =
@@ -190,7 +191,9 @@ export class FontShelf {
       .filter((face) => !face.file)
       .map((face) => rangeTest(face.unicodeRange));
     const isWaiting = (codePoint: number) => absent.some((covers) => covers(codePoint));
-    return new Typeset(text, found, { missing, webFamily, isWaiting, engine });
+    const first = stack[0]?.used;
+    const facts = { missing, fontFor, first, webFamily, isWaiting, engine };
+    return new Typeset(text, found, facts);
   }
 }
 
@@ -206,6 +209,10 @@ interface FontFacts {
   engine: Engine;
   /** The characters that no font has, so that the reader sees boxes. Empty when nobody knows. */
   missing: string[];
+  /** The font that a browser takes for a syllable. */
+  fontFor: (syllable: string) => UsedFont | undefined;
+  /** The first font of the list. It draws the boxes for characters that no font has. */
+  first: UsedFont | undefined;
   /** The first family of the font list that comes from the page. */
   webFamily: string | undefined;
   /** Whether the page has a font file for a character that the browser did not get. */
@@ -218,6 +225,8 @@ export class Typeset implements FontFacts {
   readonly pieces: TextPiece[];
   readonly engine: Engine;
   readonly missing: string[];
+  readonly fontFor: FontFacts['fontFor'];
+  readonly first: UsedFont | undefined;
   readonly webFamily: string | undefined;
   readonly isWaiting: (codePoint: number) => boolean;
   #lines: PlacedGlyph[][] | undefined;
@@ -227,6 +236,8 @@ export class Typeset implements FontFacts {
     this.pieces = found;
     this.engine = facts.engine;
     this.missing = facts.missing;
+    this.fontFor = facts.fontFor;
+    this.first = facts.first;
     this.webFamily = facts.webFamily;
     this.isWaiting = facts.isWaiting;
   }

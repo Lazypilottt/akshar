@@ -22,6 +22,19 @@ test('opens the command palette and runs a command', async ({ page }) => {
   await page.getByRole('combobox').fill('find');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#\/findings$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Findings' })).toBeFocused();
+});
+
+test('gives the focus back when a dialog closes', async ({ page }) => {
+  await open(page);
+  for (const name of ['Search and commands', 'Keyboard shortcuts']) {
+    const button = page.getByRole('button', { name });
+    await button.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(button).toBeFocused();
+  }
 });
 
 test('lists the shortcuts and lets people turn single keys off', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readCapture, readRun, readRunMessages } from '@akshar/capture';
 import {
@@ -20,6 +20,7 @@ import { format } from './format';
 import { renderMessage } from './messages';
 import { missingGlyphs } from './missing-glyphs';
 import { lengthRisk } from './length-risk';
+import { Microscope } from './microscope';
 import { overflow } from './overflow';
 import { pairTexts } from './pair';
 import { shaping } from './shaping';
@@ -158,7 +159,7 @@ export function group(
   );
 }
 
-/** Checks every screen of a run and writes findings.json next to run.json. */
+/** Checks every screen of a run. Writes findings.json and the shaping folder next to run.json. */
 export async function checkRun(folder: string, onNote?: (note: string) => void): Promise<Findings> {
   const run = await readRun(folder);
   const fonts = new FontShelf(folder, run.systemFonts, onNote);
@@ -196,5 +197,22 @@ export async function checkRun(folder: string, onNote?: (note: string) => void):
   }
   const findings = { schemaVersion: SCHEMA_VERSION, findings: group(run, found) };
   await writeFile(join(folder, 'findings.json'), `${JSON.stringify(findings, null, 1)}\n`);
+
+  const microscopes = new Map<string, Microscope>();
+  const engines = new Map(run.screens.map(({ id, engine }) => [id, engine]));
+  for (const finding of findings.findings) {
+    const worst = finding.occurrences[0]!;
+    const capture = captures.get(worst.screen)!;
+    const microscope = microscopes.get(finding.language) ?? new Microscope(finding.language);
+    microscopes.set(finding.language, microscope);
+    const text = capture.texts[worst.text]!;
+    microscope.add(finding, fonts.typeset(text, capture, engines.get(worst.screen)));
+  }
+  await rm(join(folder, 'shaping'), { recursive: true, force: true });
+  await mkdir(join(folder, 'shaping'));
+  for (const [language, microscope] of microscopes) {
+    if (microscope.isEmpty) continue;
+    await writeFile(join(folder, `shaping/${language}.json`), JSON.stringify(microscope));
+  }
   return findings;
 }

@@ -13,16 +13,20 @@ export function Segmented({
   segments,
   value,
   onValueChange,
+  dir = 'ltr',
 }: {
   label: string;
   segments: Segment[];
   value: string;
   onValueChange: (value: string) => void;
+  /** The direction in which the segments follow each other. */
+  dir?: 'ltr' | 'rtl';
 }) {
   return (
     <ToggleGroup.Root
       type="single"
       className={styles.group}
+      dir={dir}
       aria-label={label}
       value={value}
       onValueChange={(next) => {

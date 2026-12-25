@@ -11,6 +11,9 @@ export function shorten(text: string, limit = 60): string {
   return end > 0 ? `${text.slice(0, end)} …` : text;
 }
 
+/** Keeps Urdu that starts with a number from changing the order of the sentence around it. */
+const isolate = (text: string) => (/\p{Script=Arabic}/u.test(text) ? `\u2068${text}\u2069` : text);
+
 /** Fills in a message of a finding in the language of the catalogue. */
 export function renderMessage(
   { id, params }: Message,
@@ -29,8 +32,8 @@ export function renderMessage(
     const param = params[name];
     if (param === undefined) return undefined;
     if (typeof param === 'number') return number.format(param);
-    if (name === 'text' || name === 'hidden') return shorten(param);
-    return named[name]?.[param] ?? param;
+    const short = name === 'text' || name === 'hidden' ? shorten(param) : param;
+    return named[name]?.[param] ?? isolate(short);
   };
   const fill = (template: string) =>
     template

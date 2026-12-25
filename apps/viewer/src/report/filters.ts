@@ -18,6 +18,10 @@ export interface Search {
   variant?: string;
   finding?: string;
   show?: string;
+  /** Opens the Microscope on one syllable of the finding, by its place in the list. */
+  syllable?: string;
+  /** The step that the Microscope shows, from 1. */
+  step?: string;
 }
 
 export const LIST_FILTERS: readonly ListFilter[] = [
@@ -29,7 +33,17 @@ export const LIST_FILTERS: readonly ListFilter[] = [
   'engine',
   'fonts',
 ];
-const NAMES = [...LIST_FILTERS, 'text', 'order', 'zoom', 'variant', 'finding', 'show'] as const;
+const NAMES = [
+  ...LIST_FILTERS,
+  'text',
+  'order',
+  'zoom',
+  'variant',
+  'finding',
+  'show',
+  'syllable',
+  'step',
+] as const;
 
 /** Keeps known names with a value, so that a mistyped address does no harm. */
 export function validateSearch(search: Record<string, unknown>): Search {
@@ -71,6 +85,9 @@ export function withValue(search: Search, name: keyof Search, value: string): Se
   const { [name]: _, ...rest } = search;
   return value === '' ? rest : { ...rest, [name]: value };
 }
+
+/** The address without the Microscope. */
+export const withoutMicroscope = ({ syllable: _, step: __, ...rest }: Search): Search => rest;
 
 export function withoutFilters(search: Search): Search {
   const next = { ...search };

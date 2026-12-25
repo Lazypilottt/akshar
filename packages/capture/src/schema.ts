@@ -1,6 +1,6 @@
 /**
  * The artifact format. A run is a folder with `run.json`, one capture file per screen, the
- * screenshots, and `findings.json`. These definitions are the single source: the JSON Schema files
+ * screenshots, `findings.json`, and one file per language in `shaping`. These definitions are the single source: the JSON Schema files
  * in ../schema are generated from them (pnpm gen), and the TypeScript types below as well.
  */
 import { z } from 'zod';
@@ -211,8 +211,91 @@ export const findings = z.object({
   findings: z.array(finding),
 });
 
+export const characterRole = z.enum([
+  'consonant',
+  'vowel',
+  'vowel-sign',
+  'virama',
+  'nukta',
+  'mark',
+  'joiner',
+  'letter',
+  'other',
+]);
+
+export const stepKind = z.enum([
+  'characters',
+  'split',
+  'combine',
+  'syllable',
+  'circle',
+  'reorder',
+  'substitute',
+  'place',
+]);
+
+/** How the fonts build the syllables that the findings of one language quote. */
+export const shaping = z.object({
+  schemaVersion: version,
+  language: z.string(),
+  fonts: z.array(
+    z.object({ family: z.string(), source: z.enum(['web', 'system']), unitsPerEm: z.number() }),
+  ),
+  /** Outlines of glyphs in font units, with y pointing up. Only of those that the steps show. */
+  shapes: z.array(
+    z.object({
+      font: z.int().describe('Index of the font'),
+      path: z.string(),
+      /** The painted area: left, bottom, right and top. */
+      ink: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+    }),
+  ),
+  syllables: z.array(
+    z.object({
+      text: z.string(),
+      script: z.string(),
+      characters: z.array(
+        z.object({
+          char: z.string(),
+          role: characterRole,
+          missing: z.literal(true).optional().describe('The font has only a box for it'),
+        }),
+      ),
+      /** Missing when nobody knows which font the browser used. Then there are no steps either. */
+      font: z.int().optional().describe('Index of the font'),
+      steps: z.array(
+        z.object({
+          kind: stepKind,
+          rules: z.array(z.string()).optional().describe('OpenType features'),
+          glyphs: z.array(
+            z.object({
+              key: z.int().describe('Stays the same from step to step while the shape does'),
+              shape: z.int().optional().describe('Index of the outline. Missing for joiners'),
+              from: z.array(z.int()).describe('Keys of the shapes that it was made of'),
+              of: z.array(z.int()).describe('Indexes of the characters that it stands for'),
+              x: z.number().optional().describe('Place in the last step, in font sizes'),
+              y: z.number().optional(),
+            }),
+          ),
+        }),
+      ),
+    }),
+  ),
+  /** The syllables of each finding by its id, in the order of the text. */
+  findings: z.record(
+    z.string(),
+    z.object({
+      syllables: z.array(z.int()).describe('Indexes of the syllables'),
+      start: z.int().describe('The place in the list of the one that matters most'),
+    }),
+  ),
+});
+
 export type { FailureClass, Severity } from './kinds';
 export type Message = z.infer<typeof message>;
+export type Shaping = z.infer<typeof shaping>;
+export type CharacterRole = z.infer<typeof characterRole>;
+export type StepKind = z.infer<typeof stepKind>;
 export type Finding = z.infer<typeof finding>;
 export type Findings = z.infer<typeof findings>;
 export type Rect = z.infer<typeof rect>;

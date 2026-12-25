@@ -1,0 +1,270 @@
+{
+  "title": "Akshar shaping",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.\\d+$"
+    },
+    "language": {
+      "type": "string"
+    },
+    "fonts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "web",
+              "system"
+            ]
+          },
+          "unitsPerEm": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "family",
+          "source",
+          "unitsPerEm"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "shapes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "font": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Index of the font"
+          },
+          "path": {
+            "type": "string"
+          },
+          "ink": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "font",
+          "path",
+          "ink"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "syllables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "script": {
+            "type": "string"
+          },
+          "characters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "char": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "consonant",
+                    "vowel",
+                    "vowel-sign",
+                    "virama",
+                    "nukta",
+                    "mark",
+                    "joiner",
+                    "letter",
+                    "other"
+                  ]
+                },
+                "missing": {
+                  "description": "The font has only a box for it",
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "char",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "font": {
+            "description": "Index of the font",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "characters",
+                    "split",
+                    "combine",
+                    "syllable",
+                    "circle",
+                    "reorder",
+                    "substitute",
+                    "place"
+                  ]
+                },
+                "rules": {
+                  "description": "OpenType features",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "glyphs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991,
+                        "description": "Stays the same from step to step while the shape does"
+                      },
+                      "shape": {
+                        "description": "Index of the outline. Missing for joiners",
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "from": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "description": "Keys of the shapes that it was made of"
+                      },
+                      "of": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "description": "Indexes of the characters that it stands for"
+                      },
+                      "x": {
+                        "description": "Place in the last step, in font sizes",
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "from",
+                      "of"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "glyphs"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "text",
+          "script",
+          "characters",
+          "steps"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "findings": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "syllables": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "Indexes of the syllables"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The place in the list of the one that matters most"
+          }
+        },
+        "required": [
+          "syllables",
+          "start"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "language",
+    "fonts",
+    "shapes",
+    "syllables",
+    "findings"
+  ],
+  "additionalProperties": false
+}

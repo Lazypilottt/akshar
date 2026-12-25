@@ -8,6 +8,9 @@ export const FindingsView = lazyRouteComponent(
 );
 export const Inspector = lazyRouteComponent(() => import('../inspector/Inspector'), 'Inspector');
 
+const loadMicroscope = () => import('../microscope/Microscope');
+export const Microscope = lazy(async () => ({ default: (await loadMicroscope()).Microscope }));
+
 const loadPalette = () => import('../ui/CommandPalette');
 export const CommandPalette = lazy(async () => ({
   default: (await loadPalette()).CommandPalette,
@@ -21,6 +24,7 @@ export function loadRest() {
     void Promise.all([
       FindingsView.preload?.(),
       Inspector.preload?.(),
+      loadMicroscope(),
       loadPalette(),
       loadSheet(),
     ]).catch(() => undefined); // Whoever needs it later tries again and shows the error.

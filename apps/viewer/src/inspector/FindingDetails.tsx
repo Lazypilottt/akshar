@@ -1,10 +1,17 @@
-import { Copy } from 'lucide-react';
+import { LANGUAGES } from '@akshar/script/languages';
+import { Copy, Microscope } from 'lucide-react';
 import { useT } from '../i18n';
 import { CloseUp, CloseUpSkeleton } from '../report/CloseUp';
 import type { Finding, Occurrence, Rect, Report, Screen } from '../report/model';
 import { findingText, languageName, variantLabel } from '../report/names';
-import { Badge, IconButton, useToast } from '../ui';
+import { Badge, Button, IconButton, useToast } from '../ui';
 import styles from './FindingDetails.module.css';
+
+/** Texts without a letter of an Indian script have nothing for the Microscope. */
+const INDIAN = new RegExp(
+  `[${LANGUAGES.map((item) => `\\p{Script=${item.script}}`).join('')}]`,
+  'u',
+);
 
 /** Everything about one finding: cause, fix, both languages close up, and where to find it. */
 export function FindingDetails({
@@ -14,6 +21,7 @@ export function FindingDetails({
   source,
   report,
   onVariant,
+  onMicroscope,
 }: {
   finding: Finding;
   /** Where it happens on this screen, or undefined when it does not. */
@@ -23,6 +31,7 @@ export function FindingDetails({
   source: { screen: Screen; area: Rect } | 'loading' | undefined;
   report: Report;
   onVariant: (screen: Screen) => void;
+  onMicroscope: () => void;
 }) {
   const t = useT();
   const toast = useToast();
@@ -78,6 +87,12 @@ export function FindingDetails({
             <figcaption>{languageName(screen.language)}</figcaption>
           </figure>
         </div>
+      )}
+      {INDIAN.test(finding.text) && (
+        <Button className={styles.microscope} onClick={onMicroscope}>
+          <Microscope aria-hidden="true" />
+          {t('micro.open')}
+        </Button>
       )}
       <dl className={styles.facts}>
         <dt>{t(report.run.mode === 'pseudo' ? 'inspect.stressText' : 'inspect.text')}</dt>

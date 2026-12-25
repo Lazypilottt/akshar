@@ -1,13 +1,14 @@
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { pairTexts } from '@akshar/checkers/pair';
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Microscope } from '../app/lazy';
 import { Page } from '../app/Page';
 import { keysFor, useShortcuts } from '../app/shortcuts';
 import { useSearchState } from '../app/useSearchState';
 import { useT } from '../i18n';
 import { useCapture, useReport } from '../report/context';
-import { validateSearch, withValue } from '../report/filters';
+import { validateSearch, withoutMicroscope, withValue } from '../report/filters';
 import {
   filterFindings,
   inEveryBrowser,
@@ -72,7 +73,7 @@ export function Inspector() {
       to: '/screen/$route/$language',
       params: { route: finding.route, language: finding.language },
       search: (previous: Record<string, unknown>) => ({
-        ...validateSearch(previous),
+        ...withoutMicroscope(validateSearch(previous)),
         variant: variantName(report.screen.get(place.screen)!),
         finding: finding.id,
       }),
@@ -91,7 +92,7 @@ export function Inspector() {
       to: '/screen/$route/$language',
       params: { route, language: code },
       search: (previous: Record<string, unknown>) =>
-        withValue(validateSearch(previous), 'finding', ''),
+        withoutMicroscope(withValue(validateSearch(previous), 'finding', '')),
       replace: true,
       viewTransition: false,
     });
@@ -212,17 +213,35 @@ export function Inspector() {
               onVariant={(variant) =>
                 setSearch((current) => withValue(current, 'variant', variantName(variant)))
               }
+              onMicroscope={(finding) =>
+                setSearch((current) =>
+                  withValue(withValue(current, 'finding', finding.id), 'syllable', 'main'),
+                )
+              }
             />
           }
         />
       </div>
+      {selected && search.syllable !== undefined && (
+        <Suspense>
+          <Microscope
+            finding={selected}
+            chosen={search.syllable}
+            step={Number(search.step ?? 1) - 1}
+            onChange={(syllable, step) =>
+              setSearch((current) => ({ ...current, syllable, step: String(step + 1) }))
+            }
+            onClose={() => setSearch(withoutMicroscope)}
+          />
+        </Suspense>
+      )}
     </Page>
   );
 }
 
 /** What belongs to the inspector does not go back to the wall. */
 const wallSearch = (search: ReturnType<typeof validateSearch>) => {
-  const { variant: _, finding: __, show: ___, ...rest } = search;
+  const { variant: _, finding: __, show: ___, ...rest } = withoutMicroscope(search);
   return rest;
 };
 
@@ -403,12 +422,14 @@ function Panel({
   selected,
   onOpen,
   onVariant,
+  onMicroscope,
 }: {
   screen: Screen;
   findings: Finding[];
   selected: Finding | undefined;
   onOpen: (finding: Finding) => void;
   onVariant: (screen: Screen) => void;
+  onMicroscope: (finding: Finding) => void;
 }) {
   const t = useT();
   const report = useReport();
@@ -494,6 +515,7 @@ function Panel({
                   }
                   report={report}
                   onVariant={onVariant}
+                  onMicroscope={() => onMicroscope(finding)}
                 />
               )}
             </li>

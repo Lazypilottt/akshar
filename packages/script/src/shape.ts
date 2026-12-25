@@ -5,7 +5,10 @@
 import * as hb from 'harfbuzzjs';
 import { BROKEN_VOWELS } from './generated/unicode';
 import { graphemes, syllables } from './segment';
+import { readSteps, type Step, type TraceEntry } from './trace';
 import { scriptOf, scriptsOf, syllabicCategoryOf } from './unicode';
+
+export type { Step, StepGlyph, StepKind } from './trace';
 
 const DOTTED_CIRCLE = 0x25cc;
 /** HarfBuzz's index for the rules that hold for every language. */
@@ -99,13 +102,28 @@ export class Font {
   }
 
   shape(text: string, options: ShapeOptions): Glyph[] {
-    const { script, language, start = 0, end = text.length } = options;
-    const buffer = new hb.Buffer();
-    buffer.addText(text, start, end - start);
-    buffer.setScript(script);
-    buffer.setLanguage(language);
-    buffer.setDirection(script === 'Arab' ? hb.Direction.RTL : hb.Direction.LTR);
+    const buffer = fill(text, options);
     hb.shape(this.#font, buffer);
+    return this.#read(buffer);
+  }
+
+  /**
+   * How the glyphs of a syllable come about, step by step, from what HarfBuzz reports while it
+   * works. The last step has the same glyphs as `shape`, without those that paint nothing.
+   */
+  trace(text: string, options: Omit<ShapeOptions, 'start' | 'end'>): Step[] {
+    const buffer = fill(text, options);
+    const entries = hb.shapeWithTrace(this.#font, buffer, [], 0, hb.TracePhase.DONT_STOP);
+    const { place } = readSteps(entries as unknown as TraceEntry[], text, {
+      glyph: (codePoint) => this.#font.glyph(codePoint) ?? 0,
+      look: (glyph) => (glyph < 0 || this.ink(glyph) ? this.outline(glyph).path : ''),
+      isCircle: (glyph) => this.isDottedCircle(glyph),
+      isInvisible,
+    });
+    return place(this.#read(buffer), options.script === 'Arab');
+  }
+
+  #read(buffer: hb.Buffer): Glyph[] {
     const positions = buffer.getGlyphPositions();
     let x = 0;
     return buffer.getGlyphInfos().map(({ codepoint, cluster }, index) => {
@@ -135,15 +153,42 @@ export class Font {
     return ink;
   }
 
-  /** The outline of a glyph as an SVG path in font units, with y pointing up. */
+  /**
+   * The outline of a glyph as an SVG path in font units, with y pointing up. For a negative number
+   * it is that of a character on its own, as in the steps of `trace`.
+   */
   outline(glyph: number): { path: string; unitsPerEm: number } {
-    return { path: this.#font.glyphToPath(glyph), unitsPerEm: this.#face.upem };
+    const unitsPerEm = this.#face.upem;
+    if (glyph >= 0) return { path: this.#font.glyphToPath(glyph), unitsPerEm };
+    const character = String.fromCodePoint(-glyph);
+    const script = scriptOf(-glyph);
+    const path = this.shape(character, { script, language: '' })
+      .map(({ id, x, y }) => {
+        const move = (value: string, by: number) => String(Math.round(Number(value) + by));
+        return this.#font
+          .glyphToPath(id)
+          .replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, left: string, up: string) =>
+            [move(left, x * unitsPerEm), move(up, y * unitsPerEm)].join(','),
+          );
+      })
+      .join('');
+    return { path, unitsPerEm };
   }
 
   /** Whether a glyph is the dotted circle that HarfBuzz puts under a mark without a letter. */
   isDottedCircle(glyph: number): boolean {
     return glyph !== 0 && glyph === this.#font.glyph(DOTTED_CIRCLE);
   }
+}
+
+function fill(text: string, options: ShapeOptions): hb.Buffer {
+  const { script, language, start = 0, end = text.length } = options;
+  const buffer = new hb.Buffer();
+  buffer.addText(text, start, end - start);
+  buffer.setScript(script);
+  buffer.setLanguage(language);
+  buffer.setDirection(script === 'Arab' ? hb.Direction.RTL : hb.Direction.LTR);
+  return buffer;
 }
 
 /** Joiners, direction marks and variation selectors: drawn as nothing when a font lacks them. */

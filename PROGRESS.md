@@ -497,6 +497,45 @@ computer with 4 cores (Intel Xeon, 2.1 GHz) and no graphics card, window 1440 ×
 
 **Limits.** The speed with a real graphics card is not measured, because I have none here.
 
+## 15. A microscope for one syllable
+
+**Built.**
+
+- The microscope shows how a font builds one syllable, step by step: the characters, the split of
+  vowel signs, the new order, each rule of the font, and the shapes in their final place. Shapes
+  glide to their new place and keep their identity when they join.
+- The steps come from HarfBuzz's own trace of its work (`font.trace()` in `@akshar/script`). Which
+  old shape became which new one is worked out from its messages.
+- It opens from a finding, on the syllable that has the problem. Every other syllable of the text
+  can be chosen. Play, a slider, a list of steps and the arrow keys move through the steps.
+- The address holds the syllable and the step, so a link leads to exactly that picture.
+- The report stores the outlines of the shapes it needs, not the fonts.
+
+**Try it.** Run the demo shop as in the README, open a finding with Indian letters, and press "See
+how the font builds the letters". Or `pnpm sample-report && pnpm serve apps/viewer/.akshar/report`
+and open `/#/screen/checkout/te?finding=844c8f7d080d&syllable=main`.
+
+**Tested.**
+
+- For the 425 syllables of the ten syllable files, every step is compared with what HarfBuzz has at
+  that moment, and the last one with the normal result of shaping. I planted two mistakes, a wrong
+  order in Urdu and wrong origins of joined shapes. The tests noticed both.
+- One syllable per script has all its steps written out in the test. I checked these against the
+  OpenType rules, but no fluent reader has seen them yet.
+- Browser tests use the button, keyboard, Play, the address, less motion, missing data, and axe on a
+  phone and a desktop. Every state is a story with pictures in both themes.
+- Opening it takes 32 ms and a step 40 ms on the cloud computer of part 14, or 56 and 72 ms at a
+  quarter of its speed. At that speed, one old action, the first filter on the wall, takes 152 ms.
+
+**What went wrong.**
+
+- In Noto Nastaliq Urdu the plain letters have no shape of their own. The first step draws each
+  letter as if it stood alone.
+- Closing a dialog lost the place of the keyboard. The button that opened it has the focus again.
+
+**Limits.** The microscope shapes one syllable alone, or in Urdu one group of joined letters. In the
+whole text a font may draw it a little differently. System fonts in Firefox and WebKit are unknown, and it says so.
+
 ## Needs you
 
 1. Look at the design system: run `pnpm --filter @akshar/viewer storybook`, or open the
