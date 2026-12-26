@@ -853,9 +853,18 @@ The website and the demo shop needed no change.
 - Pictures that three tests of the website and three stories compare with were older than the last changes. The tests of the stories
   passed in my folder, where the sample report was old as well, and failed in the clone.
 
+**The first run of CI on GitHub.** Six of ten jobs passed, among them the whole shop with 108 of 108 planted bugs and no
+false alarm, the GitHub Action in this repository, the wall at 60 frames a second and the npm packages. One job hung while
+it was set up, so jobs have a time limit now. Three failed, and showed things that my computer had hidden:
+
+- Its Chromium is set not to move letters to whole pixels. Without that, texts are up to a pixel wider or narrower, and the advice
+  can differ from computer to computer. Akshar now sets this itself.
+- Chromium drew a square ring around the round button of a suggestion. The ring is now around the whole suggestion.
+- On the website, a shortcut did nothing when it came within a few milliseconds after a dialog closed.
+
 **Not tested.**
 
-- CI and the GitHub Action have not run on GitHub yet.
+- The GitHub Action in another repository, and its comment on a real pull request.
 - `akshar fix` has not asked a real language model. Its tests use a small server on the same machine.
 - No real phone, no macOS, no Windows, no Safari.
 - No fluent reader has checked the translations, the syllables, or the Hindi and Tamil texts of the report.
