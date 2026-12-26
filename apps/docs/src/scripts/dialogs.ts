@@ -89,7 +89,11 @@ document.addEventListener('keydown', (event) => {
     else open(search);
     return;
   }
-  const isTyping = event.target instanceof HTMLInputElement && event.target.type !== 'checkbox';
+  // For a moment, the field of a dialog that has just closed still has the focus.
+  const isTyping =
+    event.target instanceof HTMLInputElement &&
+    event.target.type !== 'checkbox' &&
+    event.target.checkVisibility();
   if (isTyping || !singleKeys.checked) return;
   if (event.key === '/' || event.key === '?') {
     event.preventDefault();
