@@ -50,6 +50,16 @@
   accent-color: var(--accent);
 }
 
+/* Around the whole choice, because browsers draw different rings around the button. */
+.option input:focus-visible {
+  outline: none;
+}
+
+.option:has(input:focus-visible) {
+  outline: var(--ring) solid var(--focus);
+  outline-offset: calc(-1 * var(--ring));
+}
+
 .words {
   font-size: var(--text-lg);
   overflow-wrap: break-word;
