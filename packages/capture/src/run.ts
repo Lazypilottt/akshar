@@ -1,14 +1,7 @@
 import { join } from 'node:path';
-import {
-  chromium,
-  firefox,
-  webkit,
-  type Browser,
-  type BrowserContext,
-  type LaunchOptions,
-  type Page,
-} from 'playwright';
+import type { Browser, BrowserContext, LaunchOptions, Page } from 'playwright';
 import sharp from 'sharp';
+import { openBrowser } from './browsers';
 import { configHash, type ResolvedConfig, type Steps } from './config';
 import { charactersOf, prepareFonts } from './font-profiles';
 import { parseFontFaces, usedFonts, watchFonts } from './fonts';
@@ -28,7 +21,6 @@ import {
 import { startServer } from './server';
 import { Store } from './store';
 
-const ENGINES = { chromium, firefox, webkit };
 type Profile = ResolvedConfig['fontProfiles'][number];
 /** WebP images can be at most 16,383 pixels high. */
 const MAX_IMAGE_HEIGHT = 16_000;
@@ -154,7 +146,7 @@ export async function captureRun(config: ResolvedConfig, options: RunOptions = {
       const key = `${engine} ${profile.name}`;
       const browser =
         browsers.get(key) ??
-        (async () => ENGINES[engine].launch(linux ? await optionsFor(profile) : {}))();
+        (async () => openBrowser(engine, linux ? await optionsFor(profile) : {}))();
       browsers.set(key, browser);
       return browser;
     };

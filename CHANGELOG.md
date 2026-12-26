@@ -34,6 +34,8 @@ All ten kinds of bugs have a checker, runs can be compared, and pull requests ca
   in the middle, and the panel beside them keeps a width that is easy to read.
 - The sentence and the CSS of a finding now ask for the same line height, one that is enough at every
   size of the window.
+- Chromium no longer moves letters to whole pixels, which some computers do and others do not. A text is
+  now as wide on every computer as it is on a phone.
 - What a page shows late, such as a dialog whose code is loaded first, could be in the picture and
   not in the measurements. Akshar now measures again when the page changed before the picture.
 - A phrase marked with `translate="no"`, code and names of keys are no longer checked for their

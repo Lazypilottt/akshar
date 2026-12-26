@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { CHROMIUM_ARGS } from './packages/capture/src/browsers';
 
 const PORTS = {
   ...{ stories: 4801, viewer: 4802, bugbazaar: 4803 },
@@ -25,6 +26,7 @@ export default defineConfig({
   use: {
     browserName: 'chromium',
     viewport: { width: 1000, height: 600 },
+    launchOptions: { args: CHROMIUM_ARGS },
     trace: 'off',
     actionTimeout: 5_000,
   },

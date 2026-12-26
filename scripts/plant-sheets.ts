@@ -6,11 +6,11 @@
  */
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chromium, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import sharp from 'sharp';
 import { parse } from 'yaml';
 import { getLanguage } from 'akshar-script';
-import { FONT_PROFILES, prepareFonts, type FontProfile } from '@akshar/capture';
+import { FONT_PROFILES, openBrowser, prepareFonts, type FontProfile } from '@akshar/capture';
 import type { Plant } from '../apps/bugbazaar/src/plants/types';
 import { root } from './lib';
 
@@ -22,7 +22,8 @@ const { plants } = parse(await readFile(join(root, 'apps/bugbazaar/planted.yaml'
   plants: Plant[];
 };
 const open = async (profile: FontProfile) =>
-  chromium.launch(
+  openBrowser(
+    'chromium',
     await prepareFonts(
       FONT_PROFILES[profile],
       join(root, 'data/cache/fonts'),

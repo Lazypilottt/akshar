@@ -78,8 +78,9 @@ test('a limit of lines is raised to what the text needs', async () => {
 });
 
 test('a line height and a height that both cut marks off', async () => {
+  // Not bold, because builds of Chromium choose different fonts of the system for bold letters.
   const heading = (text: string, css: string) =>
-    `<h1 data-key="title" style="font-size:30px;overflow:hidden;${css}">${text}</h1>`;
+    `<h1 data-key="title" style="font-size:30px;font-weight:400;overflow:hidden;${css}">${text}</h1>`;
   const both = await repair('te', heading('క్ష్మ స్త్రీ', 'line-height:1;max-height:30px'));
   expect(both).toMatchObject({ ids: ['clipping.line-height'], after: [] });
   expect(both.css).toBe(
@@ -90,7 +91,7 @@ test('a line height and a height that both cut marks off', async () => {
   const text = 'کیڑوں نے بنایا، آپ کے لیے بنایا گیا ہے اور آپ کے گھر کے لیے';
   const lines = await repair('ur', heading(text, 'line-height:1.6;height:48px'));
   expect(lines).toMatchObject({ ids: ['clipping.lines'], after: [] });
-  expect(lines.css).toContain('line-height: 2.8;');
+  expect(lines.css).toContain('line-height: 2.7;');
   const height = await repair('te', heading('క్ష్మ స్త్రీ', 'line-height:2;height:36px'));
   expect(height).toMatchObject({ ids: ['clipping.height'], after: [] });
   expect(height.css).toBe('[data-key="title"] {\n  height: auto;\n  min-height: 36px;\n}');

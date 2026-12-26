@@ -2,8 +2,15 @@
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, firefox, webkit, type Page } from 'playwright';
-import { FONT_PROFILES, inPage, notoFonts, prepareFonts, probe } from '@akshar/capture';
+import type { Page } from 'playwright';
+import {
+  FONT_PROFILES,
+  inPage,
+  notoFonts,
+  openBrowser,
+  prepareFonts,
+  probe,
+} from '@akshar/capture';
 import { SCHEMA_VERSION, type Capture, type Engine } from '@akshar/capture/schema';
 import type { LANGUAGES } from 'akshar-script';
 import { FontShelf } from '../packages/checkers/src/typeset';
@@ -13,7 +20,8 @@ export const engine = (process.argv[2] ?? 'chromium') as Engine;
 export const drawnBy = { engine, fonts: 'noto' };
 const folder = await notoFonts(FONT_PROFILES.noto);
 const work = await mkdtemp(join(tmpdir(), 'akshar-measure-'));
-export const browser = await { chromium, firefox, webkit }[engine].launch(
+export const browser = await openBrowser(
+  engine,
   await prepareFonts(FONT_PROFILES.noto, folder, work),
 );
 export const shelf = new FontShelf(folder, { systemFonts: {}, systemCharacters: {} });

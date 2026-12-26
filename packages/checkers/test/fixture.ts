@@ -1,13 +1,14 @@
 import { mkdtemp, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, firefox, webkit, type Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { afterAll, beforeAll } from 'vitest';
 import {
   charactersOf,
   FONT_PROFILES,
   inPage,
   notoFonts,
+  openBrowser,
   prepareFonts,
   probe,
   usedFonts,
@@ -42,9 +43,7 @@ export function fixtures(engine: Engine = 'chromium', profile: FontProfile = 'no
     const systemCharacters =
       engine === 'chromium' ? {} : { [profile]: await charactersOf(families, folder) };
     shelf = new FontShelf('/', { systemFonts, systemCharacters });
-    browser = await { chromium, firefox, webkit }[engine].launch(
-      await prepareFonts(families, folder, work),
-    );
+    browser = await openBrowser(engine, await prepareFonts(families, folder, work));
   });
   afterAll(() => browser.close());
 
